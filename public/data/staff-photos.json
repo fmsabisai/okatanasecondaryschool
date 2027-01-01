@@ -81,7 +81,8 @@
   {
    "name": "Julia Shikongo",
    "file": "julia-shikongo.jpg",
-   "source": "https://okatanass.com/assets/images/staff-27.jpg"
+   "source": "https://okatanass.com/assets/images/staff-27.jpg",
+   "portrait": "julia-shikongo"
   },
   {
    "name": "Paulinus Kakelo",
@@ -140,7 +141,8 @@
   {
    "name": "Frans Nelongo",
    "file": "frans-nelongo.jpg",
-   "source": "https://okatanass.com/assets/images/staff-25.jpg"
+   "source": "https://okatanass.com/assets/images/staff-25.jpg",
+   "portrait": "frans-nelongo"
   },
   {
    "name": "Paskali Nelumbu",
