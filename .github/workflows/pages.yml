@@ -2,7 +2,7 @@
 # An upload called site.zip replaces the source files first; the school pictures and the large files of
 # Teacher Hub are kept. Uploads called hub-1.zip, hub-2.zip, ... bring new files for public/hub.
 # The films of the guide live in public/media (only here, not on Firebase). They come as media.part-aa, media.part-ab, ...:
-# the pieces of one tar file. The pictures and booklets in public/guide come in a hub zip too.
+# the pieces of one tar file. root-1.zip, ... is unpacked at the top, for the pictures of README.md in .github/readme. The pictures and booklets in public/guide come in a hub zip too.
 name: Build and publish
 on:
   push:
@@ -29,18 +29,22 @@ jobs:
             unzip -q site.zip -d /tmp/new
             cp public/*.png public/*.jpg public/*.ico /tmp/pics/ 2>/dev/null || true
             mkdir -p /tmp/hub && cp -r public/hub/data public/hub/vendor public/hub/fonts /tmp/hub/ 2>/dev/null || true
-            for d in media guide; do mkdir -p /tmp/keep/$d && cp -r public/$d/. /tmp/keep/$d/ 2>/dev/null || true; done
-            mv hub-*.zip media.part-* /tmp/ 2>/dev/null || true
+            for d in media guide portraits; do mkdir -p /tmp/keep/$d && cp -r public/$d/. /tmp/keep/$d/ 2>/dev/null || true; done
+            mv hub-*.zip root-*.zip media.part-* /tmp/ 2>/dev/null || true
             find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
             cp -r /tmp/new/. .
             cp -n /tmp/pics/* public/ 2>/dev/null || true
             mkdir -p public/hub && cp -rn /tmp/hub/. public/hub/ 2>/dev/null || true
-            for d in media guide; do mkdir -p public/$d && cp -rn /tmp/keep/$d/. public/$d/ 2>/dev/null || true; done
-            mv /tmp/hub-*.zip /tmp/media.part-* . 2>/dev/null || true
+            for d in media guide portraits; do mkdir -p public/$d && cp -rn /tmp/keep/$d/. public/$d/ 2>/dev/null || true; done
+            mv /tmp/hub-*.zip /tmp/root-*.zip /tmp/media.part-* . 2>/dev/null || true
           fi
           for z in hub-*.zip; do
             [ -f "$z" ] || continue
             unzip -qo "$z" -d public && rm "$z"
+          done
+          for z in root-*.zip; do
+            [ -f "$z" ] || continue
+            unzip -qo "$z" && rm "$z"
           done
           if ls media.part-* >/dev/null 2>&1; then
             mkdir -p public/media
