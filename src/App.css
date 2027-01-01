@@ -7120,7 +7120,7 @@ input.is-invalid {
   object-position: 50% 15%;
 }
 
-.staff-list > * > span:not(.button-row):not(.avatar) {
+.staff-list > * > span:not(.button-row):not(.avatar):not(.sign) {
   flex: 1;
   min-width: 0;
 }
@@ -8445,4 +8445,102 @@ input.is-invalid {
   .behind {
     display: none;
   }
+}
+
+/* ---------- Positions without a person ---------- */
+
+.is-vacant .staff-tile__photo,
+.staff-card__shield.is-plain .staff-card__photo > .icon,
+.is-vacant .staff-tile__photo > .icon {
+  color: #2a5fa8;
+}
+
+.staff-tile.is-vacant .staff-tile__shield.is-plain .staff-tile__photo {
+  background: repeating-linear-gradient(135deg, #e6eef9 0 12px, #f4f8fd 12px 24px);
+}
+
+.staff-tile__open {
+  margin-top: 4px;
+  color: #f6d88c;
+  font-weight: 600;
+}
+
+.staff-list > .is-open-post {
+  border: 1.5px dashed #c99a33;
+  background: var(--accent-soft);
+}
+
+.staff-list > .is-removed-post {
+  background: var(--surface-muted);
+}
+
+.staff-list .sign {
+  flex: none;
+}
+
+.post-fields {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.post-fields legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.post-fields__kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+}
+
+.post-fields__kinds label {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.post-fields__kinds label:hover {
+  border-color: #d5a83f;
+}
+
+.post-fields__kinds label.is-chosen {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1.5px var(--brand);
+}
+
+.post-fields__kinds label:focus-within {
+  outline: 3px solid var(--ochre-400);
+  outline-offset: 2px;
+}
+
+.post-fields__kinds input {
+  position: absolute;
+  opacity: 0;
+}
+
+.post-fields__kinds .sign {
+  flex: none;
+}
+
+.post-fields__kinds strong,
+.post-fields__kinds small {
+  display: block;
+  line-height: 1.35;
+}
+
+.post-fields__kinds small {
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }

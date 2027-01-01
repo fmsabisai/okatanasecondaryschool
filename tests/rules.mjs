@@ -98,3 +98,8 @@ test('staff changes: only the management sees them, and the principal hands over
     await yes(getDocs(query(collection(F('pr'), k), where('owner', '==', 'no')))); await no(updateDoc(D('t2', k + '/old'), { owner: 't2' })); await no(updateDoc(D('ad', k + '/old'), { owner: 't2' })); await no(updateDoc(D('pr', k + '/old'), { owner: 'l1' })); await no(updateDoc(D('pr', k + '/old'), { owner: 't2', year: 2020 })); await yes(updateDoc(D('pr', k + '/old'), { owner: 't2' })); await yes(getDoc(D('t2', k + '/old')));
   }
 });
+test('open positions: everybody sees them, only the management changes them, and nothing about who left comes in', async () => {
+  const post = { label: 'Awaiting replacement (Mathematics)', role: 'teacher', position: 'Teacher', designations: [], department: 'Mathematics', subjects: ['Mathematics'], classes: ['9B'], advertised: true, closing: '2027-02-12', at: 1 }, anyone = env.unauthenticatedContext().firestore();
+  for (const u of ['pr', 'ad']) await yes(setDoc(D(u, 'staffPosts/' + u), post)); await yes(getDocs(collection(anyone, 'staffPosts'))); await no(setDoc(D('pr', 'staffPosts/x'), { ...post, name: 'Somebody Who Left' })); await no(setDoc(D('pr', 'staffPosts/x'), { ...post, reason: 'Resigned' }));
+  for (const u of ['t1', 'h1', 'p1', 'l1', 'st', 'stranger']) { await no(setDoc(D(u, 'staffPosts/x'), post)); await no(updateDoc(D(u, 'staffPosts/pr'), { closing: '' })); await no(deleteDoc(D(u, 'staffPosts/pr'))); } await no(setDoc(doc(anyone, 'staffPosts/x'), post)); await yes(deleteDoc(D('ad', 'staffPosts/pr')));
+});

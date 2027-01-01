@@ -1090,7 +1090,7 @@
             ]
           },
           {
-            "t": "Choose Add a replacement. Nobody yet? Then choose Left the school, and add the replacement later.",
+            "t": "Is the new person known already? Then choose Add a replacement.",
             "img": "principal-5-2.webp",
             "size": [
               1040,
@@ -1108,6 +1108,14 @@
           {
             "t": "Press Publish. Then email the personal code, so that the new person can make an account.",
             "img": "principal-5-4.webp",
+            "size": [
+              1040,
+              650
+            ]
+          },
+          {
+            "t": "Is nobody recruited yet? Then choose Left the school, and Awaiting a replacement. The website shows the position as open, and you find it under Positions when the new person comes. Did the government take the position away? Then choose Position removed.",
+            "img": "principal-5-5.webp",
             "size": [
               1040,
               650

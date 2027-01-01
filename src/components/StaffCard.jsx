@@ -4,11 +4,12 @@ import Icon, { subjectIcon } from './Icon.jsx';
 import CrestStage from './crest/CrestStage.jsx';
 import TimetableViewer from './TimetableViewer.jsx';
 import { designationLabel } from '../services/roles.js';
+import { openLine } from '../services/staffDirectory.js';
 import { usePortrait } from '../services/staffPhotos.js';
 
 /** The people next to somebody: the department, the heads of department for the principal, or the own teachers for a head. */
 function teamOf(person, staff) {
-  const others = staff.filter((item) => item.id !== person.id);
+  const others = staff.filter((item) => item.id !== person.id && !item.vacant);
   if (person.position === 'Principal') return { title: 'Heads of department', people: others.filter((item) => (item.designations || []).some((one) => one.title === 'Head of Department')) };
   if (!person.department) return { title: '', people: [] };
   const leads = (person.designations || []).some((one) => one.title === 'Head of Department');
@@ -52,7 +53,7 @@ export default function StaffCard({ person, staff, order, timetable, onSelect, o
       <div className="staff-card__side">
         <div className={`staff-card__shield ${portrait ? '' : 'is-plain'}`}>
           <div className="staff-card__photo" key={id}>
-            {portrait ? <img src={portrait} alt={`Portrait of ${person.displayName}`} width="640" height="960" /> : <Avatar name={person.displayName} photoURL={person.photoURL} size={168} />}
+            {portrait ? <img src={portrait} alt={`Portrait of ${person.displayName}`} width="640" height="960" /> : person.vacant ? <Icon name="hourglass-medium" size={130} /> : <Avatar name={person.displayName} photoURL={person.photoURL} size={168} />}
           </div>
         </div>
         {facts.length > 0 && (
@@ -85,6 +86,7 @@ export default function StaffCard({ person, staff, order, timetable, onSelect, o
             </ul>
           </section>
         )}
+        {person.vacant && <p className="staff-card__bio"><Icon name="info" size={22} />{openLine(person)}</p>}
         {person.bio && <p className="staff-card__bio">{person.bio}</p>}
         {person.qualifications && <p className="staff-card__bio"><Icon name="certificate" size={22} />{person.qualifications}</p>}
 

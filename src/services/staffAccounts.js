@@ -74,6 +74,8 @@ export function contentOf(person) {
 
 export const staffAccounts = {
   subscribeRoster: (callback, onError) => listen('staffRoster', (list) => callback(list.sort((a, b) => a.name.localeCompare(b.name))), onError),
+  /** Positions that wait for a new person. */
+  subscribePosts: (callback, onError) => listen('staffPosts', callback, onError),
   subscribeClaims: (callback, onError) => listen('staffClaims', (list) => callback(list.sort((a, b) => a.name.localeCompare(b.name))), onError),
   subscribeStartLogin: (callback) => onSnapshot(doc(db, 'config', 'startLogin'), (snapshot) => callback(snapshot.exists() ? snapshot.data() : null), () => callback(null)),
 

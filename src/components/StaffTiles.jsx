@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { Avatar } from './ui.jsx';
 import Icon, { subjectIcon } from './Icon.jsx';
 import StaffCard from './StaffCard.jsx';
-import { timetableOf } from '../services/staffDirectory.js';
+import { openLine, timetableOf } from '../services/staffDirectory.js';
 import { designationLabel } from '../services/roles.js';
 import { cardPhotoOf } from '../services/staffPhotos.js';
 
@@ -54,11 +54,11 @@ export function StaffTile({ person, timetable, onSelect }) {
   const duties = (person.designations || []).map(designationLabel).filter((label) => label !== person.position);
   const photo = cardPhotoOf(person);
   return (
-    <button type="button" className="staff-tile" onPointerMove={lean} onPointerLeave={rest} onClick={(event) => onSelect(person, event)}>
+    <button type="button" className={`staff-tile ${person.vacant ? 'is-vacant' : ''}`} onPointerMove={lean} onPointerLeave={rest} onClick={(event) => onSelect(person, event)}>
       <span className="staff-tile__body">
         <span className={`staff-tile__shield ${photo ? '' : 'is-plain'}`}>
           <span className="staff-tile__photo">
-            {photo ? <img src={photo} alt="" width="480" height="514" loading="lazy" decoding="async" /> : <Avatar name={person.displayName} photoURL={person.photoURL} size={112} />}
+            {photo ? <img src={photo} alt="" width="480" height="514" loading="lazy" decoding="async" /> : person.vacant ? <Icon name="hourglass-medium" size={92} /> : <Avatar name={person.displayName} photoURL={person.photoURL} size={112} />}
           </span>
         </span>
         <span className="staff-tile__emblem" aria-hidden="true">
@@ -73,6 +73,7 @@ export function StaffTile({ person, timetable, onSelect }) {
           {[leads, ...duties].filter(Boolean).map((line) => <span key={line}>{line}</span>)}
           {person.subjects?.length > 0 && <span>{person.subjects.join(', ')}</span>}
           {person.classes?.length > 0 && <span className="staff-tile__class"><Icon name="chalkboard-teacher" size={20} />Class teacher of {person.classes.join(', ')}</span>}
+          {person.vacant && <span className="staff-tile__open">{openLine(person)}</span>}
           {timetable && <span className="staff-tile__class"><Icon name="calendar-dots" size={20} />Timetable</span>}
         </span>
         <span className="staff-tile__light" aria-hidden="true" />

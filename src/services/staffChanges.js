@@ -6,6 +6,9 @@
  * the staff page and the home page, the class, the timetables, the sign-in of who left and the
  * personal code of who comes. Marks and record sheets of earlier terms keep the name of who gave them.
  *
+ * When somebody leaves, the office says what happens with the position (`post`): it waits for a replacement
+ * ('vacant': staffPosts shows it to everybody), or the government removed it ('removed': only in staffChanges).
+ *
  * What a new teacher takes over from the Teacher Hub (classes, marks, tasks) can only be handed over
  * when the new account exists: handOver runs by itself as soon as the principal opens the hub after that.
  */
@@ -13,7 +16,7 @@ import { collection, deleteDoc, doc, getDocs, onSnapshot, query, serverTimestamp
 import { db } from './firebase.js';
 import { auditRecord, authRepository } from './authService.js';
 import { accountOf, contentOf, designationsOf, staffAccounts } from './staffAccounts.js';
-import { sameName } from './names.js';
+import { AWAITING, NOBODY, sameName } from './names.js';
 import { asset } from '../utils/asset.js';
 import { ROLES, headOf, rolesOf } from './roles.js';
 
@@ -22,7 +25,11 @@ export const KINDS = [
   { id: ROLES.HOSTEL, label: 'Hostel staff' },
   { id: 'office', label: 'Office or support staff' }
 ];
-export const REASONS = ['Resigned', 'Retired', 'Transferred to another school', 'Contract ended', 'Passed away', 'Another reason'];
+export const REASONS = ['Resigned', 'Retired', 'Transferred to another school', 'Contract ended', 'Passed away', 'Position removed by the government', 'Another reason'];
+export const POSTS = [
+  { id: 'vacant', icon: 'hourglass-medium', label: 'Awaiting a replacement', text: 'The position stays. The website shows it as open until you add the new person.' },
+  { id: 'removed', icon: 'prohibit', label: 'Position removed', text: 'The government took this position away from the school. It is not there any more.' }
+];
 const STAFF_ROLES = [ROLES.TEACHER, ROLES.HOSTEL, ROLES.ADMIN, ROLES.PRINCIPAL];
 /** Work that a new teacher can take over. */
 const WORK = ['hubClasses', 'hubActivities', 'hubSchemes', 'hubAssess', 'hubMarks', 'hubSyllabi', 'testDates', 'recordSheets'];
@@ -125,10 +132,41 @@ function classOperations({ oldPerson, oldAccount, keep = [], name, uid = '', wan
   ];
 }
 
-/** The same lessons, another teacher: the own timetable and the timetables of the classes. */
-function timetableOperations({ from, to, uid = '', timetables }) {
+/** The work that belongs to a position, whoever has it. */
+export function placeOf(old) {
+  const item = old.roster;
+  return {
+    role: item?.role || (old.roles?.includes(ROLES.HOSTEL) && !old.roles.includes(ROLES.TEACHER) ? ROLES.HOSTEL : ROLES.TEACHER),
+    designations: old.designations?.length ? old.designations : item ? designationsOf(item) : [],
+    department: old.department || '',
+    subjects: old.subjects || [],
+    classTeacher: old.classNames?.[0] || ''
+  };
+}
+
+/** The name of the lessons while nobody has the position. Every position has its own, also two of the same subject. */
+function labelFor(old, post, taken) {
+  const about = old.subjects?.[0] || old.department || old.position || 'Teacher';
+  for (const letter of ['', ...'BCDEFGHIJKLMNOPQRSTUVWXYZ']) {
+    const label = `${post === 'removed' ? NOBODY : AWAITING} (${about}${letter && ` ${letter}`})`;
+    if (!taken.some((other) => sameName(other, label))) return label;
+  }
+  throw new Error('There are too many open positions for this subject.');
+}
+
+/** What a position without a person looks like in the database: open for everybody to see, or gone. */
+function postOperation(id, old, { post, label, advertised, closing }) {
+  const { classTeacher, ...place } = placeOf(old);
+  return (batch) =>
+    post === 'vacant'
+      ? batch.set(doc(db, 'staffPosts', id), { ...place, label, position: old.position || '', classes: old.classNames || [], advertised: Boolean(advertised), closing: (advertised && closing) || '', at: Date.now() })
+      : batch.delete(doc(db, 'staffPosts', id));
+}
+
+/** The same lessons, another teacher: the own timetable and the timetables of the classes. `also`: another name the own timetable can still have. */
+function timetableOperations({ from, also, to, uid = '', timetables }) {
   const operations = [];
-  const own = ownTimetable(from, timetables);
+  const own = ownTimetable(from, timetables) || (also && ownTimetable(also, timetables));
   if (own) {
     const { id, key, ...timetable } = own;
     const nextId = uid || `name-${slug(to)}`;
@@ -144,11 +182,12 @@ function timetableOperations({ from, to, uid = '', timetables }) {
 
 /** What publishing will do, in words, so that nothing comes as a surprise. */
 export function effectsOf(change, { classes, users, board, timetables }) {
-  const { old, person } = change;
+  const { old, person, post } = change;
   const name = person?.name?.trim() || 'The new person';
+  const waiting = change.label || '';
   const list = [];
   const say = (icon, text, tone = '') => list.push({ icon, text, tone });
-  say('users-three', old && person ? `The staff page, the home page and the department show ${name} instead of ${old.name}.` : person ? `The staff page, the home page and the department show ${name} as a new member of staff.` : `${old.name} disappears from the staff page, the home page and the department.`);
+  say('users-three', old && person ? `The staff page, the home page and the department show ${name} instead of ${old.name}.` : person ? `The staff page, the home page and the department show ${name} as a new member of staff.` : post === 'vacant' ? `The staff page shows “${AWAITING}” in the place of ${old.name}, with the same subjects.` : `${old.name} disappears from the staff page, the home page and the department.${post === 'removed' ? ' The position too.' : ''}`);
   if (person?.role === ROLES.TEACHER && person.classTeacher) {
     const group = classes.find((item) => upper(item.name) === upper(person.classTeacher));
     const other = group?.classTeacherName && !(old && sameName(group.classTeacherName, old.name)) ? group.classTeacherName : '';
@@ -159,9 +198,11 @@ export function effectsOf(change, { classes, users, board, timetables }) {
   if (open.length) say('chalkboard-teacher', `${open.join(' and ')} will have no class teacher.`, 'warn');
   if (old && timetables) {
     const own = ownTimetable(old, timetables);
-    const groups = timetables.ofClasses.filter((item) => renameLessons(item.days, old.name, '').hits);
+    const groups = timetables.ofClasses.filter((item) => renameLessons(item.days, waiting || old.name, '').hits);
+    const many = groups.length === 1 ? 'one class' : `${groups.length} classes`;
     if (person && (own || groups.length)) say('calendar-dots', `The timetable of ${old.name}${own ? ` (${lessonsIn(own)} lessons)` : ''} goes to ${name}${groups.length ? `, also in the timetables of ${groups.length === 1 ? 'one class' : `${groups.length} classes`}` : ''}.`);
-    if (!person && groups.length) say('calendar-dots', `The timetables of ${groups.length === 1 ? 'one class' : `${groups.length} classes`} keep the name ${old.name} until you add the replacement.`, 'warn');
+    if (!person && groups.length && post === 'vacant') say('calendar-dots', `In the timetables of ${many} the lessons of ${old.name} say “${AWAITING}”. The new teacher gets exactly these lessons.`);
+    if (!person && groups.length && post === 'removed') say('calendar-dots', `In the timetables of ${many} the lessons of ${old.name} say “${NOBODY}”. Give them to other teachers.`, 'warn');
   }
   const account = old?.uid && !change.leftId && users.find((user) => user.uid === old.uid);
   if (account) {
@@ -179,6 +220,7 @@ export function problemsOf(change) {
   const { person, old } = change;
   const list = [];
   if (old && !change.reason) list.push(`Choose why ${old.name} left.`);
+  if (old && !person && !POSTS.some((item) => item.id === change.post)) list.push('Choose what happens with the position.');
   if (person) {
     const words = person.name.trim().replace(/^(Mr|Ms|Mrs|Miss|Dr)\.?\s+/i, '').split(/\s+/).filter(Boolean);
     if (words.length < 2) list.push('Type the name and the surname of the new person.');
@@ -229,9 +271,14 @@ export const staffChanges = {
     if (problem) throw new Error(problem);
     const { old, person } = change;
     const roster = await staffChanges.fullRoster(known, users);
-    const timetables = old && person ? await loadTimetables() : null;
+    const timetables = old ? await loadTimetables() : null;
+    const open = old ? (await docs(collection(db, 'staffChanges'))).filter((item) => item.state === 'published' && item.old && !item.person) : [];
+    // The position that the new person fills. A draft can be older than the day somebody left.
+    const left = open.find((item) => (change.leftId ? item.id === change.leftId : (old.rosterId && item.old.rosterId === old.rosterId) || (old.uid && item.old.uid === old.uid)));
+    if (change.leftId && !left) throw new Error(`The position of ${old.name} is not open any more. Look under “Left the school”.`);
+    if (left && !person) throw new Error(`${old.name} left the school already.`);
     const account = old?.uid ? users.find((user) => user.uid === old.uid) : null;
-    const closing = account && !change.leftId && rolesOf(account).some((role) => STAFF_ROLES.includes(role));
+    const closing = account && !left && rolesOf(account).some((role) => STAFF_ROLES.includes(role));
 
     // First the door: whoever left cannot sign in any more, also if something later goes wrong.
     if (closing) {
@@ -241,7 +288,7 @@ export const staffChanges = {
 
     const operations = [];
     const changeRef = change.id ? doc(db, 'staffChanges', change.id) : doc(collection(db, 'staffChanges'));
-    if (old && !change.leftId) {
+    if (old && !left) {
       if (old.rosterId) {
         operations.push((batch) => batch.delete(doc(db, 'staffRoster', old.rosterId)), (batch) => batch.delete(doc(db, 'staffClaims', old.rosterId)));
         codes.filter((code) => code.personId === old.rosterId).forEach((code) => operations.push((batch) => batch.delete(doc(db, 'staffCodes', code.id))));
@@ -249,6 +296,7 @@ export const staffChanges = {
     }
 
     let personId = '';
+    const label = person || !old ? '' : labelFor(old, change.post, open.map((item) => item.label || ''));
     if (person) {
       const taken = new Set([...roster.map((item) => item.id), ...(old?.rosterId ? [old.rosterId] : [])]);
       const base = slug(person.name);
@@ -258,9 +306,12 @@ export const staffChanges = {
       operations.push((batch) => batch.set(doc(db, 'staffRoster', personId), { ...record, uid: '', changeId: changeRef.id }));
       if (person.photo) operations.push((batch) => batch.set(doc(db, 'staffPhotos', personId), { image: change.photoLarge || person.photo, at: Date.now() }));
       operations.push(...classOperations({ oldPerson: old, oldAccount: old, keep: old?.classes, name: record.name, wanted: record.classTeacher, classes }));
-      if (old) operations.push(...timetableOperations({ from: old, to: record.name, timetables }));
+      if (old) operations.push(...timetableOperations({ from: left?.label ? { name: left.label } : old, also: old, to: record.name, timetables }));
+      if (left) operations.push((batch) => batch.delete(doc(db, 'staffPosts', left.id)));
     } else {
       operations.push(...classOperations({ oldPerson: old, oldAccount: old, name: '', wanted: '', classes }));
+      operations.push(...timetableOperations({ from: old, to: label, timetables }));
+      operations.push(postOperation(changeRef.id, old, { ...change, label }));
     }
 
     const { id, key, photoLarge, ...record } = change;
@@ -269,6 +320,8 @@ export const staffChanges = {
         ...record,
         ...(person ? { person: { ...person, photo: '' } } : {}),
         leftId: '',
+        label,
+        post: person ? '' : change.post,
         state: 'published',
         personId,
         handOver: Boolean(old?.uid && person?.role === ROLES.TEACHER && change.handOver !== false),
@@ -278,11 +331,30 @@ export const staffChanges = {
         byName: actor.displayName || ''
       })
     );
-    if (change.leftId && change.leftId !== changeRef.id) operations.push((batch) => batch.delete(doc(db, 'staffChanges', change.leftId)));
-    const said = old && person ? `${person.name.trim()} replaces ${old.name}` : person ? `${person.name.trim()} is a new member of staff` : `${old.name} left the school`;
+    if (left && left.id !== changeRef.id) operations.push((batch) => batch.delete(doc(db, 'staffChanges', left.id)));
+    const said = old && person ? `${person.name.trim()} replaces ${old.name}` : person ? `${person.name.trim()} is a new member of staff` : `${old.name} left the school. ${change.post === 'removed' ? 'The position was removed' : 'The position waits for a replacement'}`;
     operations.push((batch) => batch.set(doc(collection(db, 'auditLogs')), auditRecord(actor, 'staff.changed', said, { personId, targetUid: old?.uid || '' })));
     await commit(operations);
     return personId;
+  },
+
+  /** The position of somebody who left: open, advertised, removed, or there again. */
+  async setPost(change, details, actor) {
+    const { old } = change;
+    const { post, advertised = false, closing = '', removedOn = '', removedRef = '' } = details;
+    if (!POSTS.some((item) => item.id === post)) throw new Error('Choose what happens with the position.');
+    const operations = [];
+    let { label } = change;
+    if (post !== change.post || !label) {
+      const others = (await docs(collection(db, 'staffChanges'))).filter((item) => item.state === 'published' && !item.person && item.id !== change.id);
+      label = labelFor(old, post, others.map((item) => item.label || ''));
+      operations.push(...timetableOperations({ from: change.label ? { name: change.label } : old, also: old, to: label, timetables: await loadTimetables() }));
+    }
+    operations.push(postOperation(change.id, old, { post, label, advertised, closing }));
+    operations.push((batch) => batch.update(doc(db, 'staffChanges', change.id), { post, label, advertised: post === 'vacant' && advertised, closing: post === 'vacant' && advertised ? closing : '', removedOn: post === 'removed' ? removedOn : '', removedRef: post === 'removed' ? removedRef.trim() : '', postAt: Date.now() }));
+    const what = (old.position || 'Teacher').split(' — ')[0];
+    operations.push((batch) => batch.set(doc(collection(db, 'auditLogs')), auditRecord(actor, 'staff.position', post === 'removed' ? `The position of ${old.name} (${what}) was removed` : `The position of ${old.name} (${what}) waits for a replacement${advertised ? ' and is advertised' : ''}`, { changeId: change.id, post })));
+    await commit(operations);
   },
 
   /** Corrects the details of somebody who works here: in the list, in the account and everywhere their name stands. */
@@ -329,6 +401,10 @@ export const staffChanges = {
     const account = old.uid && users.find((user) => user.uid === old.uid);
     if (account) await authRepository.saveAccount(account, { roles: old.roles, designations: old.designations, subjects: old.accountSubjects }, actor);
     classes.filter((item) => old.classes?.includes(item.id) && !item.classTeacherName && !item.classTeacherUid).forEach((item) => operations.push((batch) => batch.update(doc(db, 'classes', item.id), { classTeacherUid: old.uid || '', classTeacherName: old.name })));
+    if (!change.person) {
+      if (change.label) operations.push(...timetableOperations({ from: { name: change.label }, also: old, to: old.name, uid: old.uid || '', timetables: await loadTimetables() }));
+      operations.push((batch) => batch.delete(doc(db, 'staffPosts', change.id)));
+    }
     operations.push((batch) => batch.delete(doc(db, 'staffChanges', change.id)));
     operations.push((batch) => batch.set(doc(collection(db, 'auditLogs')), auditRecord(actor, 'staff.changed', `${old.name} is a member of staff again`, { targetUid: old.uid || '' })));
     await commit(operations);

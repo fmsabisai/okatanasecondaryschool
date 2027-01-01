@@ -4,6 +4,7 @@ import { EmptyState, Spinner, Alert, Modal, Field } from './ui.jsx';
 import Icon, { subjectIcon } from './Icon.jsx';
 import Sign from './Sign.jsx';
 import { departmentOf } from '../services/roles.js';
+import { shownName } from '../services/names.js';
 
 export const DEFAULT_PERIODS = [
   { id: 'p1', label: 'Period 1', start: '07:30', end: '08:10' },
@@ -188,7 +189,7 @@ export default function TimetableViewer({
           <span className="tt-cell__sign" aria-hidden="true"><Icon name={lesson.subject === 'Elective block' ? 'list-checks' : subjectIcon(mainSubject(lesson.subject))} size={16} /></span>
           <span className="tt-cell__subject">{title}</span>
         </span>
-        {(isTeacherTimetable ? title !== lesson.subject && lesson.subject : lesson.teacherName) && <span className="tt-cell__more">{isTeacherTimetable ? lesson.subject : lesson.teacherName}</span>}
+        {(isTeacherTimetable ? title !== lesson.subject && lesson.subject : lesson.teacherName) && <span className="tt-cell__more">{isTeacherTimetable ? lesson.subject : shownName(lesson.teacherName)}</span>}
         {lesson.room && <span className="tt-cell__more">{lesson.room}</span>}
         {!isTeacherTimetable && stored.options && !mine && stored.options.length > 2 && <span className="tt-cell__more">{stored.options.length} options</span>}
         {isNow && <span className="tt-cell__now">Now</span>}
@@ -403,7 +404,7 @@ export default function TimetableViewer({
                   <ul className="plain-list">
                     {detail.lesson.options.map((option) => (
                       <li key={`${option.teacherName}-${option.code}`} className={detail.mine === option ? 'is-mine' : ''}>
-                        <strong>{option.teacherSubject || (option.subject === 'Elective block' ? 'Subject not recorded' : option.subject)}</strong> · {option.teacherName}
+                        <strong>{option.teacherSubject || (option.subject === 'Elective block' ? 'Subject not recorded' : option.subject)}</strong> · {shownName(option.teacherName)}
                         {option.room ? ` · ${option.room}` : ''}
                         {detail.mine === option ? ' (your lesson)' : ''}
                       </li>
@@ -424,7 +425,7 @@ export default function TimetableViewer({
                   </>
                 )}
                 <dt>Teacher</dt>
-                <dd>{detail.lesson.teacherName || 'Not specified'}</dd>
+                <dd>{shownName(detail.lesson.teacherName) || 'Not specified'}</dd>
               </>
             )}
             <dt>Venue</dt>

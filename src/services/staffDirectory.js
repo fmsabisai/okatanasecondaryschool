@@ -9,10 +9,11 @@
  */
 import { lms } from './lmsService.js';
 import { ROLES, designationLabel, staffTypeFor } from './roles.js';
-import { sameName } from './names.js';
+import { AWAITING, sameName } from './names.js';
 import { loadStaffPhotos, photoOf } from './staffPhotos.js';
 import { designationsOf, staffAccounts } from './staffAccounts.js';
 import { asset } from '../utils/asset.js';
+import { formatDate } from '../utils/exportHelper.js';
 
 const files = {};
 const load = (file, pick) => (files[file] ||= fetch(asset(`data/${file}`)).then((response) => response.json()).then(pick).catch(() => { delete files[file]; return []; }));
@@ -59,7 +60,35 @@ function cardOf(person) {
   };
 }
 
-export function mergeStaff({ cards, roster, classes, photos }) {
+/** A position that waits for a new person: a card like the others, without a person on it. */
+function cardOfPost(post, taught) {
+  const top = post.position === 'Principal';
+  return {
+    ...cardOf({ ...post, name: AWAITING, id: `post-${post.id}` }),
+    ...(top ? { position: 'Principal', staffType: staffTypeFor([ROLES.PRINCIPAL]) } : {}),
+    vacant: true,
+    postId: post.id,
+    lessonName: post.label,
+    advertised: Boolean(post.advertised),
+    closing: post.closing || '',
+    photo: '',
+    photoId: '',
+    photoURL: '',
+    rosterId: '',
+    classes: (post.classes || []).filter((name) => !taught.has(name.toUpperCase()))
+  };
+}
+
+/** For a position without a person: that it is open, and until when somebody can apply. */
+export function openLine({ advertised, closing }) {
+  if (!advertised) return 'The new person is introduced here soon.';
+  if (!closing) return 'This position is advertised.';
+  const day = formatDate(`${closing}T12:00:00`);
+  return new Date(`${closing}T23:59:59`) < new Date() ? `Applications closed on ${day}.` : `Advertised. Apply until ${day}.`;
+}
+
+/** posts: positions that are open now (staffPosts). */
+export function mergeStaff({ cards, roster, classes, photos, posts = [] }) {
   const belongs = (person, card) => (person.uid && person.uid === card.id) || sameName(person.name, card.displayName);
   const taught = new Set(classes.filter((item) => item.classTeacherUid || item.classTeacherName).map((item) => item.name.toUpperCase()));
   const own = cards
@@ -79,27 +108,26 @@ export function mergeStaff({ cards, roster, classes, photos }) {
       };
     });
   const others = roster.filter((person) => !cards.some((card) => belongs(person, card))).map((person) => ({ ...cardOf(person), person }));
-  return [...own, ...others]
-    .map(({ person, ...card }) => ({
-      ...card,
-      rosterId: person?.id || '',
-      // The photo that the office or the teacher cut for the cards. photoId is the document with the large one.
-      photo: card.photo || person?.photo || '',
-      photoId: card.photo ? card.photoId || '' : person?.photoId || '',
-      // An address of the old small pictures is not an own photo.
-      photoURL: card.photo || person?.photo || (!/\/photos\/staff\//.test(card.photoURL || '') && card.photoURL) || photoOf(card.displayName, photos),
-      classes: [
-        ...classes.filter((item) => (item.classTeacherUid ? item.classTeacherUid === card.id : sameName(item.classTeacherName, card.displayName))).map((item) => item.name),
-        // The portal knows better than the list who has a class now.
-        ...(person?.classTeacher && !taught.has(person.classTeacher.toUpperCase()) ? [person.classTeacher] : [])
-      ]
-    }))
-    .sort((a, b) => rank(a) - rank(b) || a.displayName.localeCompare(b.displayName));
+  const people = [...own, ...others].map(({ person, ...card }) => ({
+    ...card,
+    rosterId: person?.id || '',
+    // The photo that the office or the teacher cut for the cards. photoId is the document with the large one.
+    photo: card.photo || person?.photo || '',
+    photoId: card.photo ? card.photoId || '' : person?.photoId || '',
+    // An address of the old small pictures is not an own photo.
+    photoURL: card.photo || person?.photo || (!/\/photos\/staff\//.test(card.photoURL || '') && card.photoURL) || photoOf(card.displayName, photos),
+    classes: [
+      ...classes.filter((item) => (item.classTeacherUid ? item.classTeacherUid === card.id : sameName(item.classTeacherName, card.displayName))).map((item) => item.name),
+      // The portal knows better than the list who has a class now.
+      ...(person?.classTeacher && !taught.has(person.classTeacher.toUpperCase()) ? [person.classTeacher] : [])
+    ]
+  }));
+  return [...people, ...posts.map((post) => cardOfPost(post, taught))].sort((a, b) => rank(a) - rank(b) || Boolean(a.vacant) - Boolean(b.vacant) || a.displayName.localeCompare(b.displayName));
 }
 
 /** The timetable that belongs to a person: linked to the account, or printed with the same name. */
 export function timetableOf(person, timetables) {
-  return timetables.find((item) => item.teacherUid && item.teacherUid === person.id) || timetables.find((item) => sameName(item.teacherName, person.displayName)) || null;
+  return timetables.find((item) => item.teacherUid && item.teacherUid === person.id) || timetables.find((item) => sameName(item.teacherName, person.lessonName || person.displayName)) || null;
 }
 
 const published = (callback) =>
@@ -114,6 +142,7 @@ export const staffDirectory = {
       {
         cards: (next) => lms.subscribeStaffCards(next, () => next([])),
         roster: (next) => staffAccounts.subscribeRoster((list) => (list.length ? next(list) : load('staff.json', (data) => data.people).then(next)), () => load('staff.json', (data) => data.people).then(next)),
+        posts: (next) => staffAccounts.subscribePosts(next, () => next([])),
         photos: once(loadStaffPhotos()),
         classes: (next) => lms.subscribeClasses(next, () => next([]))
       },

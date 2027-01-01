@@ -162,7 +162,7 @@ export default function Home() {
           {staff.length === 0 ? (
             <p className="muted">Staff profiles will appear here once teachers complete their portal profiles.</p>
           ) : (
-            <StaffTiles people={staff.slice(0, 8)} timetables={timetables} onSelect={show} />
+            <StaffTiles people={staff.filter((person) => !person.vacant).slice(0, 8)} timetables={timetables} onSelect={show} />
           )}
         </div>
       </section>

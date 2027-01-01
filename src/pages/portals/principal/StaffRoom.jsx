@@ -9,7 +9,7 @@ import { friendlyAuthError } from '../../../services/authService.js';
 import { SUBJECTS } from '../../../services/lmsService.js';
 import { DEPARTMENTS, ROLES, STAFF_TYPE_LABELS, designationLabel, rolesOf, staffTypeFor } from '../../../services/roles.js';
 import { accountOf, showCode, staffAccounts } from '../../../services/staffAccounts.js';
-import { KINDS, REASONS, designationsOf, effectsOf, firstName, loadTimetables, problemsOf, readyToHandOver, staffChanges } from '../../../services/staffChanges.js';
+import { KINDS, POSTS, REASONS, designationsOf, effectsOf, firstName, loadTimetables, placeOf, problemsOf, readyToHandOver, staffChanges } from '../../../services/staffChanges.js';
 import { staffDirectory } from '../../../services/staffDirectory.js';
 import { staffMail } from '../../../services/staffMail.js';
 import { slipMessage } from '../../../utils/staffSlips.js';
@@ -257,6 +257,76 @@ function StaffForm({ draft, data, busy, onSave, onPublish, onEdit, onClose }) {
 }
 
 // ===========================================================================
+// A position without a person: it waits for somebody, or it was removed
+// ===========================================================================
+
+const plainPosition = (old) => [(old.position || 'Teacher').split(' — ')[0], old.subjects?.join(', ') || old.department].filter(Boolean).join(', ');
+const advertOf = (change) => (change.advertised ? `Advertised${change.closing ? `, applications until ${formatDate(change.closing)}` : ''}` : 'Not advertised yet');
+
+function PostFields({ value, onChange }) {
+  return (
+    <fieldset className="post-fields">
+      <legend>What happens with the position?</legend>
+      <div className="post-fields__kinds">
+        {POSTS.map((kind) => (
+          <label key={kind.id} className={value.post === kind.id ? 'is-chosen' : ''}>
+            <input type="radio" name="post" checked={value.post === kind.id} onChange={() => onChange({ post: kind.id })} />
+            <Sign icon={kind.icon} size={40} tone={kind.id === 'removed' ? 'slate' : 'gold'} />
+            <span><strong>{kind.label}</strong><small>{kind.text}</small></span>
+          </label>
+        ))}
+      </div>
+      {value.post === 'vacant' && (
+        <div className="form-grid form-grid--two">
+          <label className="checkbox">
+            <input type="checkbox" checked={Boolean(value.advertised)} onChange={(event) => onChange({ advertised: event.target.checked })} />
+            The position is advertised
+          </label>
+          {value.advertised && (
+            <Field label="Applications until (optional)" hint="Shown on the website.">
+              <input type="date" value={value.closing || ''} onChange={(event) => onChange({ closing: event.target.value })} />
+            </Field>
+          )}
+        </div>
+      )}
+      {value.post === 'removed' && (
+        <div className="form-grid form-grid--two">
+          <Field label="Removed from (optional)">
+            <input type="date" value={value.removedOn || ''} onChange={(event) => onChange({ removedOn: event.target.value })} />
+          </Field>
+          <Field label="Letter or reference (optional)" hint="Only the office can see this.">
+            <input value={value.removedRef || ''} onChange={(event) => onChange({ removedRef: event.target.value })} />
+          </Field>
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
+function PostDialog({ change, busy, onFill, onSave, onClose }) {
+  const [form, setForm] = useState({ post: change.post || '', advertised: change.advertised, closing: change.closing, removedOn: change.removedOn, removedRef: change.removedRef });
+  const same = ['post', 'advertised', 'closing', 'removedOn', 'removedRef'].every((key) => (form[key] || '') === (change[key] || ''));
+  return (
+    <Modal open title={`The position of ${change.old.name}`} onClose={onClose}>
+      <form className="stack" onSubmit={(event) => { event.preventDefault(); onSave(form); }}>
+        <p className="muted">{plainPosition(change.old)}{change.old.classNames?.length ? `. Class teacher of ${change.old.classNames.join(', ')}` : ''}</p>
+        {change.post !== 'removed' && (
+          <button type="button" className="staff-room__add" onClick={onFill}>
+            <Icon name="user-plus" size={34} />
+            <span><strong>Add the replacement</strong><small>The new person is recruited</small></span>
+          </button>
+        )}
+        <PostFields value={form} onChange={(values) => setForm({ ...form, ...values })} />
+        <div className="button-row">
+          <button type="submit" className="button" disabled={busy || !form.post || same}>{busy ? 'Saving…' : 'Save'}</button>
+          <button type="button" className="button button--ghost" onClick={onClose}>Close</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+// ===========================================================================
 // One person: what happens with them
 // ===========================================================================
 
@@ -265,7 +335,7 @@ function PersonChoices({ person, account, locked, busy, data, onEdit, onReplace,
   const [timetables, setTimetables] = useState(null);
   const first = firstName(person.displayName);
   const begin = () => {
-    setLeaving({ reason: '', lastDay: '', note: '' });
+    setLeaving({ reason: '', lastDay: '', note: '', post: '' });
     loadTimetables().then(setTimetables).catch(() => {});
   };
   const old = useMemo(() => staffChanges.snapshot(person, account, data.rosterOf(person), data.classes), [person, account, data]);
@@ -297,12 +367,13 @@ function PersonChoices({ person, account, locked, busy, data, onEdit, onReplace,
               <input type="date" value={leaving.lastDay} onChange={(event) => setLeaving({ ...leaving, lastDay: event.target.value })} />
             </Field>
           </div>
+          <PostFields value={leaving} onChange={(values) => setLeaving({ ...leaving, ...values, ...(values.post === 'removed' && !leaving.reason ? { reason: 'Position removed by the government' } : {}) })} />
           <div className="staff-effects">
             <p className="staff-form__label">What changes</p>
-            <ul>{effectsOf({ kind: 'left', old }, { ...data, timetables }).map((item) => <li key={item.text} className={item.tone ? `is-${item.tone}` : ''}><Icon name={item.icon} size={22} />{item.text}</li>)}</ul>
+            <ul>{effectsOf({ kind: 'left', old, post: leaving.post }, { ...data, timetables }).map((item) => <li key={item.text} className={item.tone ? `is-${item.tone}` : ''}><Icon name={item.icon} size={22} />{item.text}</li>)}</ul>
           </div>
           <div className="button-row">
-            <button type="submit" className="button" disabled={busy || !leaving.reason}>{busy ? 'Saving…' : `${first} left the school`}</button>
+            <button type="submit" className="button" disabled={busy || !leaving.reason || !leaving.post}>{busy ? 'Saving…' : `${first} left the school`}</button>
             <button type="button" className="button button--ghost" onClick={() => setLeaving(null)}>Back</button>
           </div>
         </form>
@@ -311,7 +382,7 @@ function PersonChoices({ person, account, locked, busy, data, onEdit, onReplace,
           <div className="staff-choice">
             <button type="button" onClick={onEdit}><Icon name="pencil-simple" size={34} /><strong>Correct the details</strong><span>Name, subjects, class, photo</span></button>
             {!locked && <button type="button" onClick={() => onReplace(old)}><Icon name="user-switch" size={34} /><strong>Add a replacement</strong><span>{first} left, somebody takes this place</span></button>}
-            {!locked && <button type="button" onClick={begin}><Icon name="user-minus" size={34} /><strong>Left the school</strong><span>Nobody takes this place yet</span></button>}
+            {!locked && <button type="button" onClick={begin}><Icon name="user-minus" size={34} /><strong>Left the school</strong><span>The position waits, or was removed</span></button>}
           </div>
           {locked && <p className="muted small">{locked}</p>}
         </>
@@ -324,7 +395,7 @@ function PersonChoices({ person, account, locked, busy, data, onEdit, onReplace,
 // The section
 // ===========================================================================
 
-const VIEWS = [['here', 'Working here'], ['drafts', 'Drafts'], ['left', 'Left the school']];
+const VIEWS = [['here', 'Working here'], ['posts', 'Positions'], ['drafts', 'Drafts'], ['left', 'Left the school']];
 
 /** Everybody who works at the school: correct, replace, say goodbye, welcome. `task` opens a form directly ({ edit: rosterId } or { add: true }). */
 export default function StaffRoom({ users, classes, board, actor, task, onTaskDone }) {
@@ -336,6 +407,7 @@ export default function StaffRoom({ users, classes, board, actor, task, onTaskDo
   const [search, setSearch] = useState('');
   const [chosen, setChosen] = useState(null);
   const [draft, setDraft] = useState(null);
+  const [place, setPlace] = useState(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState(null);
   const [welcome, setWelcome] = useState(null);
@@ -387,7 +459,6 @@ export default function StaffRoom({ users, classes, board, actor, task, onTaskDo
     };
   };
   const replaceDraft = (old, more = {}) => {
-    const item = old.roster;
     return {
       kind: 'replacement',
       key: `for-${old.rosterId || old.uid}`,
@@ -397,16 +468,10 @@ export default function StaffRoom({ users, classes, board, actor, task, onTaskDo
       note: '',
       handOver: true,
       ...more,
-      person: {
-        ...BLANK,
-        role: item?.role || (old.roles?.includes(ROLES.HOSTEL) && !old.roles.includes(ROLES.TEACHER) ? ROLES.HOSTEL : ROLES.TEACHER),
-        designations: old.designations?.length ? old.designations : item ? designationsOf(item) : [],
-        department: old.department,
-        subjects: old.subjects,
-        classTeacher: old.classNames?.[0] || ''
-      }
+      person: { ...BLANK, ...placeOf(old) }
     };
   };
+  const fillPost = (change) => replaceDraft(change.old, { leftId: change.id, label: change.label || '', reason: change.reason, lastDay: change.lastDay || '', note: change.note || '' });
 
   // Somebody came from “Teacher accounts” to change one person, or to add one.
   useEffect(() => {
@@ -436,7 +501,10 @@ export default function StaffRoom({ users, classes, board, actor, task, onTaskDo
     setChosen(null);
     setView('here');
     if (change.person) setWelcome({ id, name: change.person.name.trim(), old: change.old?.name || '', office: change.person.role === 'office', email: change.person.schoolEmail.trim().toLowerCase() });
-    else setNote({ tone: 'success', text: `${change.old.name} is not shown on the website any more, and cannot sign in to the staff hubs. You find this under “Left the school”, where you can add the replacement later.` });
+    else {
+      setView('posts');
+      setNote({ tone: 'success', text: `${change.old.name} is not shown on the website any more, and cannot sign in to the staff hubs. ${change.post === 'removed' ? 'The position is kept below as removed.' : 'The position now waits for a replacement. Press it when the new person is recruited.'}` });
+    }
   };
   const giveCode = () =>
     run(async () => {
@@ -479,17 +547,19 @@ export default function StaffRoom({ users, classes, board, actor, task, onTaskDo
 
   const drafts = changes.filter((change) => change.state === 'draft');
   const gone = changes.filter((change) => change.state === 'published' && change.old);
+  const openPosts = gone.filter((change) => !change.person && change.post !== 'removed');
+  const removedPosts = gone.filter((change) => !change.person && change.post === 'removed');
   const wanted = search.trim().toLowerCase();
   const shown = everybody.filter((person) => !wanted || `${person.displayName} ${person.position} ${person.department} ${(person.subjects || []).join(' ')} ${(person.classes || []).join(' ')}`.toLowerCase().includes(wanted));
   const groups = Object.entries(STAFF_TYPE_LABELS).map(([type, label]) => [label, shown.filter((person) => (person.staffType || 'teaching') === type)]).filter(([, list]) => list.length);
   const chosenAccount = chosen && accountFor(chosen);
-  const counts = { here: everybody.length, drafts: drafts.length, left: gone.length };
+  const counts = { here: everybody.filter((person) => !person.vacant).length, posts: openPosts.length + removedPosts.length, drafts: drafts.length, left: gone.length };
 
   return (
     <div className="stack">
       <section className="staff-room__top">
         <div>
-          <p>Choose somebody to correct the details, to add the person who replaces them, or because they left. What you publish changes the website, the timetables and all hubs at once.</p>
+          <p>Choose somebody to correct the details, to add the person who replaces them, or because they left. A position without a person waits under Positions. What you publish changes the website, the timetables and all hubs at once.</p>
         </div>
         <button type="button" className="staff-room__add" onClick={() => setDraft({ kind: 'new', key: 'new', person: BLANK })}>
           <Icon name="user-plus" size={34} />
@@ -546,6 +616,20 @@ export default function StaffRoom({ users, classes, board, actor, task, onTaskDo
           <h3 className="staff-room__group">{label}</h3>
           <div className="staff-list">
             {list.map((person) => {
+              if (person.vacant) {
+                const change = openPosts.find((item) => item.id === person.postId);
+                return (
+                  <button key={person.id} type="button" className="is-open-post" disabled={!change} onClick={() => setPlace(change)}>
+                    <Sign icon="hourglass-medium" size={52} tone="gold" />
+                    <span>
+                      <strong>Awaiting replacement</strong>
+                      <small>{[(person.position || 'Teacher').split(' — ')[0], person.subjects?.slice(0, 2).join(', ')].filter(Boolean).join(', ')}{person.classes?.length ? ` · ${person.classes.join(', ')}` : ''}</small>
+                      <span className="staff-list__tags"><em>{person.advertised ? 'Advertised' : 'Not advertised yet'}</em></span>
+                    </span>
+                    <Icon name="arrow-right" size={18} />
+                  </button>
+                );
+              }
               const account = accountFor(person);
               return (
                 <button key={person.id} type="button" onClick={() => setChosen(person)}>
@@ -568,6 +652,32 @@ export default function StaffRoom({ users, classes, board, actor, task, onTaskDo
           </div>
         </section>
       )))}
+
+      {view === 'posts' && (openPosts.length + removedPosts.length === 0 ? <EmptyState title="Every position is filled">When somebody leaves, the position waits here until you add the replacement. Positions that the government removed are kept here too.</EmptyState> : (
+        <>
+          {[['Awaiting a replacement', openPosts], ['No longer there', removedPosts]].filter(([, list]) => list.length).map(([label, list]) => (
+            <section key={label}>
+              <h3 className="staff-room__group">{label}</h3>
+              <div className="staff-list staff-list--wide">
+                {list.map((change) => (
+                  <div key={change.id} className={change.post === 'removed' ? 'is-removed-post' : 'is-open-post'}>
+                    <Sign icon={change.post === 'removed' ? 'prohibit' : 'hourglass-medium'} size={52} tone={change.post === 'removed' ? 'slate' : 'gold'} />
+                    <span>
+                      <strong>{plainPosition(change.old)}</strong>
+                      <small>{change.post === 'removed' ? `Removed by the government${change.removedOn ? ` from ${formatDate(change.removedOn)}` : ''}${change.removedRef ? ` · ${change.removedRef}` : ''}` : change.post ? advertOf(change) : 'Not decided yet'}</small>
+                      <small>Was {change.old.name}{change.old.classNames?.length ? `, class teacher of ${change.old.classNames.join(', ')}` : ''}</small>
+                    </span>
+                    <span className="button-row">
+                      {change.post !== 'removed' && <button type="button" className="button button--small" onClick={() => setDraft(fillPost(change))}>Add the replacement</button>}
+                      <button type="button" className="button button--ghost button--small" onClick={() => setPlace(change)}>Change</button>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </>
+      ))}
 
       {view === 'drafts' && (drafts.length === 0 ? <EmptyState title="No drafts">A replacement or a new member of staff that you save as a draft waits here until you publish it.</EmptyState> : (
         <div className="staff-list staff-list--wide">
@@ -595,16 +705,31 @@ export default function StaffRoom({ users, classes, board, actor, task, onTaskDo
               <span>
                 <strong>{change.old.name}</strong>
                 <small>{[change.old.position, change.reason, change.lastDay && `last day ${formatDate(change.lastDay)}`].filter(Boolean).join(' · ')}</small>
-                <small>{change.person ? `Replaced by ${change.person.name.trim()}${change.handedOverAt ? '. Classes and marks were handed over.' : change.handOver ? '. Classes and marks follow after the first sign-in.' : '.'}` : 'Nobody replaces this person yet.'}{change.note ? ` ${change.note}` : ''}</small>
+                <small>{change.person ? `Replaced by ${change.person.name.trim()}${change.handedOverAt ? '. Classes and marks were handed over.' : change.handOver ? '. Classes and marks follow after the first sign-in.' : '.'}` : change.post === 'removed' ? 'The position was removed.' : 'The position waits for a replacement.'}{change.note ? ` ${change.note}` : ''}</small>
               </span>
               <span className="button-row">
-                {!change.person && <button type="button" className="button button--small" onClick={() => setDraft(replaceDraft(change.old, { leftId: change.id, reason: change.reason, lastDay: change.lastDay || '', note: change.note || '' }))}>Add the replacement</button>}
+                {!change.person && <button type="button" className="button button--small" onClick={() => (change.post === 'removed' ? setPlace(change) : setDraft(fillPost(change)))}>{change.post === 'removed' ? 'The position' : 'Add the replacement'}</button>}
                 <ConfirmButton className="button button--ghost button--small" confirmText={change.person ? `Show ${change.old.name} on the website again? ${change.person.name.trim()} stays too.` : `Is ${change.old.name} a member of staff again?`} disabled={busy} onConfirm={() => run(() => staffChanges.bringBack(change, data, actor)).then((ok) => ok && setNote({ tone: 'success', text: `${change.old.name} is a member of staff again.` }))}>Bring back</ConfirmButton>
               </span>
             </div>
           ))}
         </div>
       ))}
+
+      {place && (
+        <PostDialog
+          change={place}
+          busy={busy}
+          onClose={() => setPlace(null)}
+          onFill={() => { setDraft(fillPost(place)); setPlace(null); }}
+          onSave={async (form) => {
+            if (!(await run(() => staffChanges.setPost(place, form, actor)))) { setPlace(null); return; }
+            setPlace(null);
+            setView('posts');
+            setNote({ tone: 'success', text: form.post === 'removed' ? 'The position is marked as removed. The website does not show it any more.' : 'Saved. The website shows that this position awaits a replacement.' });
+          }}
+        />
+      )}
 
       {chosen && (
         <PersonChoices

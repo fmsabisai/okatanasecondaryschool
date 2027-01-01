@@ -291,6 +291,14 @@ service cloud.firestore {
       allow read, write: if isManager();
     }
 
+    // Positions that wait for a new person. The staff page shows them, so nothing about who left comes here.
+    match /staffPosts/{postId} {
+      allow read: if true;
+      allow delete: if isManager();
+      allow create, update: if isManager()
+        && request.resource.data.keys().hasOnly(['label', 'role', 'position', 'designations', 'department', 'subjects', 'classes', 'advertised', 'closing', 'at']);
+    }
+
     // The large portraits of the staff page. Teachers can change their own.
     match /staffPhotos/{photoId} {
       allow read: if true;
