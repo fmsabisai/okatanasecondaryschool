@@ -1,4 +1,5 @@
-# Makes this site from the newest Teachers Hub, saves it here and puts the folder "public" on GitHub Pages.
+# Builds the school website and puts it on GitHub Pages after every push.
+# An upload called site.zip replaces the source files first; the school pictures are kept.
 name: Build and publish
 on:
   push:
@@ -18,23 +19,36 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: fmsabisai/teachers-hub
-          path: teachers-hub
-      - run: node teachers-hub/tools/edition.mjs okatana .
-      - name: Save the copy in this repository
+      - name: Unpack an uploaded site.zip
         run: |
-          FROM=$(git -C teachers-hub rev-parse --short HEAD)
-          rm -rf teachers-hub
-          git checkout -- .github
+          if [ -f site.zip ]; then
+            mkdir -p /tmp/new /tmp/pics
+            unzip -q site.zip -d /tmp/new
+            cp public/*.png public/*.jpg public/*.ico /tmp/pics/ 2>/dev/null || true
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github -exec rm -rf {} +
+            cp -r /tmp/new/. .
+            cp -n /tmp/pics/* public/ 2>/dev/null || true
+          fi
+          for f in logo.png logo-128.png icon-192.png icon-512.png apple-touch-icon.png favicon.ico campus-map.jpg; do
+            [ -f "public/$f" ] || curl -fsS -o "public/$f" "https://okatanasecondaryschool.web.app/$f"
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || { git commit -m "Made from teachers-hub $FROM"; git push; }
+          git diff --cached --quiet || { git commit -m "Update the website source"; git push; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/*.test.mjs
+      - run: npx vite build
+        env:
+          SITE_BASE: /okatanasecondaryschool/
+      - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
