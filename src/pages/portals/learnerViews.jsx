@@ -1,3 +1,6 @@
+import Sign from '../../components/Sign.jsx';
+import { SECTION_ICONS } from '../../components/PortalShell.jsx';
+import { subjectIcon } from '../../components/Icon.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import TimetableViewer from '../../components/TimetableViewer.jsx';
 import NoticeBoard from '../../components/NoticeBoard.jsx';
@@ -109,8 +112,9 @@ export function TaskCard({ activity, learner, canSubmit }) {
   return (
     <article className={`card task-card ${graded ? 'task-card--graded' : submission ? 'task-card--submitted' : overdue ? 'task-card--overdue' : ''}`}>
       <header className="task-card__header">
+        <Sign icon={graded ? 'seal-check' : submission ? 'check-circle' : overdue ? 'warning-circle' : subjectIcon(activity.subject)} tone={graded ? 'green' : submission ? 'gold' : overdue ? 'red' : 'blue'} size={44} />
         <div>
-          <p className="eyebrow">
+          <p className="task-card__kind">
             {activity.subject} · {activity.type}
             {activity.audience === 'subject' ? ` · ${activity.className}` : ''}
           </p>
@@ -307,7 +311,7 @@ export function Home({ learner, entries, activities, unread, onOpen, isOwnAccoun
       <nav className="family-tiles" aria-label="Go to">
         {sections.filter((section) => section.icon !== 'home').map((section) => (
           <button key={section.id} type="button" className="family-tile" onClick={() => onOpen(section.id)}>
-            <SectionIcon name={section.icon} />
+            <Sign icon={SECTION_ICONS[section.id] || 'star'} size={42} />
             <strong>{section.label}</strong>
             <small>{section.icon === 'chat' && unread ? `${unread} new` : section.icon === 'task' && tasksOpen ? `${tasksOpen} due` : section.blurb}</small>
           </button>

@@ -3,6 +3,7 @@
  */
 
 import React, { useEffect, useId, useRef } from 'react';
+import Sign from './Sign.jsx';
 
 export function Spinner({ label = 'Loading', inline = false }) {
   return (
@@ -27,10 +28,13 @@ export function EmptyState({ title, children, action }) {
   );
 }
 
+const ALERT_SIGNS = { info: { icon: 'info', tone: 'blue' }, success: { icon: 'check-circle', tone: 'green' }, warning: { icon: 'warning-circle', tone: 'gold' }, error: { icon: 'warning-circle', tone: 'red' } };
+
 export function Alert({ tone = 'info', children, onDismiss }) {
   if (!children) return null;
   return (
     <div className={`alert alert--${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
+      <Sign {...ALERT_SIGNS[tone]} size={28} />
       <div className="alert__body">{children}</div>
       {onDismiss && (
         <button type="button" className="alert__close" onClick={onDismiss} aria-label="Dismiss message">
@@ -41,11 +45,19 @@ export function Alert({ tone = 'info', children, onDismiss }) {
   );
 }
 
+const STAT_ICONS = [
+  [/teacher(?!.*hub)/i, 'chalkboard-teacher'], [/learner|boarder|girls|boys|gender/i, 'student'], [/parent/i, 'users'], [/hostel staff|room/i, 'bed'], [/approved/i, 'seal-check'], [/grad(e|ing)|mark|waiting|with the principal/i, 'pencil-simple'],
+  [/activit|task|assessment|classes/i, 'list-checks'], [/average/i, 'chart-line-up'], [/subject/i, 'book-open-text'], [/message/i, 'chats-circle'], [/term\b/i, 'calendar-dots'], [/leave|late|absent|excused/i, 'clock'], [/attendance/i, 'check-circle'], [/incident/i, 'warning-circle'], [/teacher/i, 'chalkboard-teacher']
+];
+
 export function StatCard({ label, value, hint, tone = 'default' }) {
   return (
     <div className={`stat-card stat-card--${tone}`}>
-      <span className="stat-card__label">{label}</span>
-      <strong className="stat-card__value">{value}</strong>
+      <Sign icon={(STAT_ICONS.find(([rule]) => rule.test(label)) || [0, 'chart-line-up'])[1]} size={42} tone={tone === 'warn' ? 'gold' : 'blue'} />
+      <span>
+        <span className="stat-card__label">{label}</span>
+        <strong className="stat-card__value">{value}</strong>
+      </span>
       {hint && <span className="stat-card__hint">{hint}</span>}
     </div>
   );

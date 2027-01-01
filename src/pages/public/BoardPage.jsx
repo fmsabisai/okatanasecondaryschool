@@ -1,33 +1,32 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { lms } from '../../services/lmsService.js';
-import { Avatar, EmptyState, Spinner } from '../../components/ui.jsx';
+import { EmptyState, Spinner } from '../../components/ui.jsx';
+import { PageHero, SectionHead } from '../../components/Sign.jsx';
+import KeyButton from '../../components/KeyButton.jsx';
+import { CouncilTile } from '../../components/StaffTiles.jsx';
 
 const LEADERSHIP = ['Chairperson', 'Vice-Chairperson', 'Secretary', 'Treasurer'];
 
+const year = (date) => String(date || '').slice(0, 4);
 function term(member) {
-  if (!member.termStart && !member.termEnd) return '';
-  return `Term ${member.termStart || '…'}–${member.termEnd || '…'}`;
+  const [from, to] = [year(member.termStart), year(member.termEnd)];
+  return from && to ? (from === to ? `In office ${from}` : `In office ${from} to ${to}`) : from ? `In office since ${from}` : to ? `In office until ${to}` : '';
 }
 
-function BoardCard({ member, feature = false }) {
-  return (
-    <article className={`person-card board-card ${feature ? 'board-card--feature' : ''}`}>
-      <Avatar name={member.name} photoURL={member.photoURL} size={feature ? 104 : 84} />
-      <h3>
-        {member.title ? `${member.title} ` : ''}
-        {member.name}
-      </h3>
-      <p className="person-card__role">{member.position}</p>
-      {term(member) && <p className="person-card__dept">{term(member)}</p>}
-      {member.bio && <p className="person-card__quote">{member.bio}</p>}
-      {member.showEmail && member.email && (
-        <a className="small" href={`mailto:${member.email}`}>
-          {member.email}
-        </a>
-      )}
-    </article>
-  );
-}
+const BOARD_ICONS = [[/chair/i, 'medal'], [/secretary/i, 'pencil-simple'], [/treasurer/i, 'coins'], [/principal/i, 'graduation-cap'], [/parent/i, 'users'], [/teacher/i, 'chalkboard-teacher'], [/learner/i, 'student'], [/community/i, 'handshake']];
+
+const BoardCard = ({ member }) => (
+  <CouncilTile
+    name={`${member.title ? `${member.title} ` : ''}${member.name}`}
+    photoURL={member.photoURL}
+    role={member.position}
+    icon={(BOARD_ICONS.find(([rule]) => rule.test(member.position)) || [0, 'buildings'])[1]}
+    lines={[term(member)]}
+    quote={member.bio}
+  >
+    {member.showEmail && member.email && <a href={`mailto:${member.email}`}>{member.email}</a>}
+  </CouncilTile>
+);
 
 export default function BoardPage() {
   const [members, setMembers] = useState(null);
@@ -44,14 +43,10 @@ export default function BoardPage() {
 
   return (
     <main className="page">
-      <header className="page-hero">
-        <p className="eyebrow">Governance</p>
-        <h1>School Board</h1>
-        <p className="lede">
-          The School Board brings parents, teachers, learners and the community together with the principal to guide the governance and
+      <PageHero icon="buildings" title="School Board">
+        The School Board brings parents, teachers, learners and the community together with the principal to guide the governance and
           development of Okatana Secondary School.
-        </p>
-      </header>
+      </PageHero>
 
       <section className="container section">
         {members === null ? (
@@ -62,18 +57,18 @@ export default function BoardPage() {
           <>
             {leadership.length > 0 && (
               <>
-                <h2 className="section-title">Board leadership</h2>
-                <div className="people-grid people-grid--feature">
+                <SectionHead icon="medal" title="Board leadership" />
+                <div className="staff-tiles">
                   {leadership.map((member) => (
-                    <BoardCard key={member.id} member={member} feature />
+                    <BoardCard key={member.id} member={member} />
                   ))}
                 </div>
               </>
             )}
             {others.length > 0 && (
               <>
-                <h2 className="section-title">Members</h2>
-                <div className="people-grid">
+                <SectionHead icon="users-three" title="Members" />
+                <div className="staff-tiles">
                   {others.map((member) => (
                     <BoardCard key={member.id} member={member} />
                   ))}
@@ -85,12 +80,15 @@ export default function BoardPage() {
       </section>
 
       <section className="section section--tint">
-        <div className="container narrow">
-          <h2 className="section-title">Contacting the board</h2>
-          <p>
-            Letters to the School Board can be handed in at the school office or sent to Private Bag 5544, Oshakati, marked for the attention of the
-            Board Secretary. You can also email info@okatanass.com.
-          </p>
+        <div className="container split split--middle">
+          <div>
+            <SectionHead icon="envelope-simple" title="Contacting the board" />
+            <p className="lede">Letters to the School Board can be handed in at the school office or sent by post, marked for the attention of the Board Secretary.</p>
+          </div>
+          <div className="key-list">
+            <KeyButton paper icon="envelope-simple" label="Email" value="info@okatanass.com" move="send" href="mailto:info@okatanass.com" />
+            <KeyButton paper icon="map-pin" label="School office, Okatana" value="By post: Private Bag 5544, Oshakati" move="drop" href="https://www.google.com/maps/dir/?api=1&destination=-17.7418356%2C15.7130234" />
+          </div>
         </div>
       </section>
     </main>

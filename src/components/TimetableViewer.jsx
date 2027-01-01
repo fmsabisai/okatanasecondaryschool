@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { lms, WEEK_DAYS, SUBJECTS, cycleDayFor } from '../services/lmsService.js';
 import { EmptyState, Spinner, Alert, Modal, Field } from './ui.jsx';
+import Icon, { subjectIcon } from './Icon.jsx';
+import Sign from './Sign.jsx';
+import { departmentOf } from '../services/roles.js';
 
 export const DEFAULT_PERIODS = [
   { id: 'p1', label: 'Period 1', start: '07:30', end: '08:10' },
@@ -14,20 +17,11 @@ export const DEFAULT_PERIODS = [
   { id: 'p8', label: 'Period 8', start: '12:40', end: '13:20' }
 ];
 
-const SUBJECT_HUES = SUBJECTS.reduce((map, subject, index) => {
-  map[subject] = (index * 47) % 360;
-  return map;
-}, {});
-
-/** Colour for a subject; subjects outside the list (kept as printed in an imported PDF) get a stable colour from their name. */
-function hueFor(subject) {
-  if (SUBJECT_HUES[subject] !== undefined) return SUBJECT_HUES[subject];
-  let hash = 0;
-  String(subject || '').split('').forEach((character) => {
-    hash = (hash * 31 + character.charCodeAt(0)) % 360;
-  });
-  return hash;
-}
+/** The colour of a lesson is that of its department: science blue, social science and commerce gold, languages green, all others slate. */
+const FAMILIES = { 'Mathematics and Natural Sciences': 'science', 'Social Science and Commerce': 'society', Languages: 'language' };
+const FAMILY_NAMES = [['science', 'Mathematics and science'], ['language', 'Languages'], ['society', 'Social science and commerce'], ['skill', 'Other subjects']];
+const mainSubject = (subject) => String(subject || '').split(' / ')[0];
+const familyOf = (subject) => FAMILIES[departmentOf(mainSubject(subject))] || 'skill';
 
 function timeText(period) {
   return period.start && period.end ? `${period.start}–${period.end}` : '';
@@ -185,33 +179,29 @@ export default function TimetableViewer({
     const mine = personalOption(stored, learnerSubjects);
     const lesson = mine ? { ...stored, subject: mine.teacherSubject, teacherName: mine.teacherName, room: mine.room } : stored;
     const isNow = day === todayName && period.id === currentPeriodId;
-    const hue = lesson ? hueFor(isTeacherTimetable ? lesson.code || lesson.subject : lesson.subject) : 0;
+    const family = lesson ? familyOf(lesson.subject) : '';
     const unmatched = lesson && lesson.matched === false;
+    const title = lesson && (isTeacherTimetable ? (lesson.classes || []).join(', ') || lesson.subject : lesson.subject);
     const content = lesson ? (
-      isTeacherTimetable ? (
-        <>
-          <span className="tt-cell__subject">{(lesson.classes || []).join(', ')}</span>
-          <span className="tt-cell__room">{[lesson.subject, lesson.room].filter(Boolean).join(' · ')}</span>
-        </>
-      ) : (
-        <>
-          <span className="tt-cell__subject">{lesson.subject}</span>
-          {(lesson.teacherName || lesson.room) && (
-            <span className="tt-cell__room">{[lesson.teacherName, lesson.room].filter(Boolean).join(' · ')}</span>
-          )}
-          {stored.options && !mine && <span className="tt-cell__room">{stored.options.length} options</span>}
-          {previewMode && unmatched && <span className="tt-cell__flag">Check subject</span>}
-        </>
-      )
+      <>
+        <span className="tt-cell__head">
+          <span className="tt-cell__sign" aria-hidden="true"><Icon name={lesson.subject === 'Elective block' ? 'list-checks' : subjectIcon(mainSubject(lesson.subject))} size={16} /></span>
+          <span className="tt-cell__subject">{title}</span>
+        </span>
+        {(isTeacherTimetable ? title !== lesson.subject && lesson.subject : lesson.teacherName) && <span className="tt-cell__more">{isTeacherTimetable ? lesson.subject : lesson.teacherName}</span>}
+        {lesson.room && <span className="tt-cell__more">{lesson.room}</span>}
+        {!isTeacherTimetable && stored.options && !mine && stored.options.length > 2 && <span className="tt-cell__more">{stored.options.length} options</span>}
+        {isNow && <span className="tt-cell__now">Now</span>}
+        {previewMode && unmatched && !isTeacherTimetable && <span className="tt-cell__flag">Check subject</span>}
+      </>
     ) : (
-      <span className="tt-cell__free">{draft ? '+ add' : 'Free'}</span>
+      <span className="tt-cell__free">{draft ? 'Add' : 'Free'}</span>
     );
     return (
       <td
         key={`${day}-${period.id}`}
         data-day={day}
-        className={`tt-cell ${lesson ? 'tt-cell--lesson' : ''} ${isNow ? 'is-now' : ''} ${day === shownDay ? 'is-active-day' : ''} ${previewMode && unmatched ? 'tt-cell--unmatched' : ''} ${lesson && lesson.span > 1 ? 'tt-cell--double' : ''}`}
-        style={lesson ? { '--hue': hue } : undefined}
+        className={`tt-cell ${lesson ? `tt-cell--lesson is-${family}` : 'tt-cell--free'} ${day === todayName ? 'is-today' : ''} ${isNow ? 'is-now' : ''} ${day === shownDay ? 'is-active-day' : ''} ${previewMode && unmatched ? 'tt-cell--unmatched' : ''} ${lesson && lesson.span > 1 ? 'tt-cell--double' : ''}`}
         title={lesson && lesson.raw && lesson.raw !== lesson.subject ? `As printed: ${lesson.raw}` : undefined}
       >
         <button
@@ -230,19 +220,7 @@ export default function TimetableViewer({
     <div className="timetable">
       <div className={`timetable__toolbar ${compact ? 'timetable__toolbar--compact' : ''}`}>
         {!previewMode && (allowClassPicker || editable) && classes.length > 0 && (
-          <label className="inline-field">
-            <span>Class</span>
-            <select value={selectedClassId} onChange={(event) => setSelectedClassId(event.target.value)} disabled={Boolean(draft)}>
-              {classes.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {todayName && dayOrder.includes(todayName) && !dayOrder.every((day) => WEEK_DAYS.includes(day)) && (
-          <span className="tag tag--today">Today is {todayName}</span>
+          <ClassPicker classes={classes} value={selectedClassId} onChange={setSelectedClassId} disabled={Boolean(draft)} />
         )}
         <div className="timetable__days" role="group" aria-label="Choose day (mobile)">
           {dayOrder.map((day) => (
@@ -354,14 +332,19 @@ export default function TimetableViewer({
               </div>
             </details>
           )}
+          {!draft && !previewMode && dayOrder.includes(todayName) && <TodayLine day={todayName} lessons={days[todayName] || {}} periods={periods} minutes={nowMinutes} ofTeacher={isTeacherTimetable} learnerSubjects={learnerSubjects} />}
           <div className="table-scroll">
             <table className="tt-table" data-active-day={shownDay}>
+              <colgroup>
+                <col className="tt-col--time" />
+                {dayOrder.map((day) => <col key={day} />)}
+              </colgroup>
               <thead>
                 <tr>
                   <th scope="col">Time</th>
                   {dayOrder.map((day) => (
                     <th key={day} scope="col" className={`${day === todayName ? 'is-today' : ''} ${day === shownDay ? 'is-active-day' : ''}`}>
-                      {day}
+                      <span className="tt-day">{day}{day === todayName && <small>Today</small>}</span>
                     </th>
                   ))}
                 </tr>
@@ -375,7 +358,7 @@ export default function TimetableViewer({
                     </th>
                     {period.isBreak ? (
                       <td colSpan={dayOrder.length} className="tt-cell tt-cell--break">
-                        {period.label}
+                        <span><Icon name="sun" size={20} />{period.label}</span>
                       </td>
                     ) : (
                       dayOrder.map((day) => renderCell(day, period))
@@ -385,6 +368,7 @@ export default function TimetableViewer({
               </tbody>
             </table>
           </div>
+          {!compact && !draft && <Families days={days} />}
           {!previewMode && !compact && timetable && !draft && <TimetableSource timetable={timetable} />}
         </>
       )}
@@ -457,6 +441,66 @@ export default function TimetableViewer({
 
       <LessonEditor editing={editing} onCancel={() => setEditing(null)} onSave={updateLesson} />
     </div>
+  );
+}
+
+/** First the grade, then the class: two taps instead of a long list. */
+function ClassPicker({ classes, value, onChange, disabled }) {
+  const grades = [...new Set(classes.map((item) => String(item.grade)))];
+  const chosen = classes.find((item) => item.id === value);
+  const grade = String(chosen?.grade ?? grades[0]);
+  const nameOf = (item) => (classes.filter((other) => String(other.grade) === item).length === 1 ? classes.find((other) => String(other.grade) === item).name : Number(item) === 12 ? 'AS' : `Grade ${item}`);
+  const group = classes.filter((item) => String(item.grade) === grade);
+  const few = classes.length <= 6;
+  return (
+    <div className="class-picker" role="group" aria-label="Choose a class">
+      {!few && (
+        <div className="class-picker__row">
+          {grades.map((item) => (
+            <button key={item} type="button" className={`chip ${item === grade ? 'is-active' : ''}`} aria-pressed={item === grade} disabled={disabled} onClick={() => onChange(classes.find((other) => String(other.grade) === item).id)}>{nameOf(item)}</button>
+          ))}
+        </div>
+      )}
+      {(few || group.length > 1) && (
+        <div className="class-picker__row class-picker__row--small">
+          {(few ? classes : group).map((item) => (
+            <button key={item.id} type="button" className={`class-shield ${item.id === value ? 'is-active' : ''}`} aria-pressed={item.id === value} aria-label={`Class ${item.name}`} disabled={disabled} onClick={() => onChange(item.id)}><span>{item.name}</span></button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** What is on now, and what comes next. */
+function TodayLine({ day, lessons, periods, minutes, ofTeacher, learnerSubjects }) {
+  const plan = periods.filter((period) => !Number.isNaN(minutesOf(period.start))).map((period) => ({ period, lesson: lessons[period.id] && (personalOption(lessons[period.id], learnerSubjects) || lessons[period.id]) }));
+  if (!plan.some((item) => item.lesson)) return null;
+  const say = (lesson) => (ofTeacher ? [(lesson.classes || []).join(', '), lesson.subject].filter(Boolean).join(', ') : lesson.teacherSubject || lesson.subject);
+  const at = plan.findIndex((item) => minutesOf(item.period.start) <= minutes && minutes < minutesOf(item.period.end));
+  const next = plan.find((item) => item.lesson && minutesOf(item.period.start) > minutes);
+  const now = at >= 0 ? plan[at] : null;
+  const over = !now && !next;
+  return (
+    <p className="today-line">
+      <Sign icon={now?.lesson ? subjectIcon(mainSubject(now.lesson.subject)) : 'clock'} size={38} tone="gold" />
+      <span>
+        <strong>Today is {day}.</strong>{' '}
+        {over && 'The lessons of today are over.'}
+        {now && (now.lesson ? `Now: ${say(now.lesson)}${now.lesson.room ? ` in ${now.lesson.room}` : ''}, until ${now.period.end}. ` : now.period.isBreak ? `Now: ${now.period.label.toLowerCase()}, until ${now.period.end}. ` : `Now: free, until ${now.period.end}. `)}
+        {next && `${now ? 'Next' : 'The next lesson'}: ${say(next.lesson)} at ${next.period.start}.`}
+      </span>
+    </p>
+  );
+}
+
+function Families({ days }) {
+  const used = new Set(Object.values(days || {}).flatMap((cells) => Object.values(cells || {})).filter((cell) => cell?.subject).map((cell) => familyOf(cell.subject)));
+  if (used.size < 2) return null;
+  return (
+    <ul className="tt-families" aria-label="Colours">
+      {FAMILY_NAMES.filter(([id]) => used.has(id)).map(([id, name]) => <li key={id} className={`is-${id}`}>{name}</li>)}
+    </ul>
   );
 }
 

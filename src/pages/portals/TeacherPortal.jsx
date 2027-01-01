@@ -23,6 +23,8 @@ import { downloadCsv, formatDate, formatDateTime, printReport, timeAgo, todayIso
 import { LiveUpdatesManager } from './PrincipalDashboard.jsx';
 import HubFrame from '../../components/HubFrame.jsx';
 import { useStaffPhoto } from '../../services/staffPhotos.js';
+import { staffChanges } from '../../services/staffChanges.js';
+import PhotoStudio from '../../components/PhotoStudio.jsx';
 import { staffDirectory } from '../../services/staffDirectory.js';
 import { useSearchParams } from 'react-router-dom';
 import SubmissionAttachments from '../../components/SubmissionAttachments.jsx';
@@ -448,7 +450,7 @@ function ActivityGrading({ activity, actor, onClose }) {
     <section className="card">
       <div className="section-head">
         <div>
-          <p className="eyebrow">
+          <p className="task-card__kind">
             {activity.className} · {activity.subject} · Term {activity.term} {activity.year}
           </p>
           <h2>
@@ -1199,6 +1201,7 @@ export function TeacherProfile({ actor, profile, showSubjects = true }) {
         qualifications: (staffProfile && staffProfile.qualifications) || '',
         bio: (staffProfile && staffProfile.bio) || '',
         photoURL: (staffProfile && staffProfile.photoURL) || '',
+        photo: (staffProfile && staffProfile.photo) || '',
         visible: staffProfile ? staffProfile.visible !== false : true
       });
     }
@@ -1211,8 +1214,10 @@ export function TeacherProfile({ actor, profile, showSubjects = true }) {
     setMessage('');
     setProblem('');
     try {
+      const { large, ...card } = form;
       const photoURL = form.photoURL;
-      await lms.saveStaffProfile(actor.uid, { ...form, photoURL, uid: actor.uid, email: profile.schoolEmail ?? profile.email }, actor);
+      if (large) await staffChanges.savePhoto(actor.uid, large);
+      await lms.saveStaffProfile(actor.uid, { ...card, photoURL, photoId: large ? actor.uid : form.photo ? staffProfile?.photoId || '' : '', uid: actor.uid, email: profile.schoolEmail ?? profile.email }, actor);
       await authRepository.updateOwnProfile({ displayName: form.displayName, photoURL, ...(principal ? { subjects: form.subjects } : {}) });
       setMessage('Profile saved. The public staff directory shows it now.');
     } catch (error) {
@@ -1225,29 +1230,7 @@ export function TeacherProfile({ actor, profile, showSubjects = true }) {
   return (
     <form className="card form-grid form-grid--two" onSubmit={save}>
       <div className="span-all profile-header">
-        <Avatar name={form.displayName} photoURL={form.photoURL || schoolPhoto} size={96} />
-        <label className="button button--ghost button--small file-button">
-          Change photo
-          <input
-            type="file"
-            accept="image/*"
-            onChange={async (event) => {
-              const chosen = event.target.files[0];
-              event.target.value = '';
-              if (!chosen) return;
-              setProblem('');
-              try {
-                const photo = await lms.uploadStaffPhoto(actor.uid, chosen, setProgress);
-                setForm((current) => ({ ...current, photoURL: photo.url }));
-                setMessage('Photo ready. Press “Save profile” to publish it.');
-              } catch (error) {
-                setProblem(error.message);
-              } finally {
-                setProgress(null);
-              }
-            }}
-          />
-        </label>
+        <PhotoStudio name={form.displayName} photo={form.photo || form.photoURL || schoolPhoto} onChange={({ photo, large }) => setForm((current) => ({ ...current, photo, photoURL: photo, large }))} />
       </div>
       <Alert tone="success" onDismiss={() => setMessage('')}>
         {message}

@@ -14,7 +14,7 @@
  * Accounts of before the codes wait with the role "pending" until the office confirms them.
  */
 import { createUserWithEmailAndPassword, deleteUser, getAuth, sendEmailVerification, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth';
-import { collection, deleteDoc, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { auth, db, createSecondaryApp, releaseSecondaryApp } from './firebase.js';
 import { auditRecord, staffProfileRecord, validatePassword } from './authService.js';
 import { asset } from '../utils/asset.js';
@@ -54,18 +54,21 @@ function newCode() {
   return code.join('');
 }
 
+/** The positions of somebody in the list. People from okatanass.com only have the departments they are head of. */
+export const designationsOf = (person) => (person.designations?.length ? person.designations : (person.headOf || []).map((department) => ({ title: 'Head of Department', department })));
+
 /** What the account and the public card of this person will be. */
-function contentOf(person) {
+export function contentOf(person) {
   const roles = [person.role || ROLES.TEACHER];
-  const designations = (person.headOf || []).map((department) => ({ title: 'Head of Department', department }));
+  const designations = designationsOf(person);
   const details = { roles, designations, displayName: person.name, subjects: person.subjects || [], department: person.department || '', schoolEmail: person.schoolEmail || '' };
   const { uid, updatedAt, ...card } = staffProfileRecord({ ...details, uid: '' });
   return {
     personId: person.id,
     name: person.name,
     classTeacher: person.classTeacher || '',
-    account: { ...details, role: primaryRole(roles), headOf: person.headOf || [] },
-    card: { ...card, qualifications: '', bio: '', photoURL: '', visible: true }
+    account: { ...details, role: primaryRole(roles), headOf: person.headOf || [], ...(person.photo ? { photoURL: person.photo } : {}) },
+    card: { ...card, qualifications: person.qualifications || '', bio: person.bio || '', photoURL: person.photo || '', ...(person.photo ? { photo: person.photo, photoId: person.photoId || '' } : {}), visible: true }
   };
 }
 
@@ -80,29 +83,17 @@ export const staffAccounts = {
   async loadRoster(known, users) {
     const response = await fetch(asset('data/staff.json'));
     if (!response.ok) throw new Error('The list of teachers could not be loaded. Try again.');
-    const missing = (await response.json()).people.filter((person) => !known.some((item) => item.id === person.id));
+    // Somebody who left the school does not come back with this button.
+    const gone = (await getDocs(collection(db, 'staffChanges'))).docs.map((item) => item.data()).filter((change) => change.state === 'published' && change.old?.rosterId).map((change) => change.old.rosterId);
+    const missing = (await response.json()).people.filter((person) => !known.some((item) => item.id === person.id) && !gone.includes(person.id));
     const batch = writeBatch(db);
     missing.forEach(({ id, ...person }) => batch.set(doc(db, 'staffRoster', id), { ...person, uid: accountOf(person, users)?.uid || '' }));
     if (missing.length) await batch.commit();
     return missing.length;
   },
 
-  /** With `code`, the personal code of this person gets the same new details. */
-  async savePerson({ id: known, ...details }, code = '') {
-    const id = known || slug(details.name);
-    const person = { role: ROLES.TEACHER, subjects: [], department: '', headOf: [], classTeacher: '', schoolEmail: '', uid: '', ...details };
-    const batch = writeBatch(db);
-    batch.set(doc(db, 'staffRoster', id), person);
-    if (code) batch.set(doc(db, 'staffCodes', code), contentOf({ ...person, id }), { merge: true });
-    await batch.commit();
-  },
-
-  async removePerson(id, code = '') {
-    const batch = writeBatch(db);
-    batch.delete(doc(db, 'staffRoster', id));
-    if (code) batch.delete(doc(db, 'staffCodes', code));
-    await batch.commit();
-  },
+  /** The account somebody made or already had. */
+  linkAccount: (id, uid) => updateDoc(doc(db, 'staffRoster', id), { uid }),
 
   // ----- Personal codes -----
 
@@ -130,7 +121,7 @@ export const staffAccounts = {
     if ((await getDoc(doc(db, 'staffClaims', personId))).exists()) {
       throw new Error('This code was used already, so there is an account for it. Sign in with that username, or use “Forgot password”. If it was not you, tell the principal’s office now.');
     }
-    return { code, id: personId, name, classTeacher: classTeacher || '', subjects: account.subjects, department: account.department, designations: account.designations };
+    return { code, id: personId, name, classTeacher: classTeacher || '', subjects: account.subjects, department: account.department, designations: account.designations, photo: account.photoURL || '' };
   },
 
   // ----- The shared first sign-in -----
@@ -241,7 +232,7 @@ export const staffAccounts = {
     const own = await getDoc(doc(db, 'users', claim.uid));
     if (!own.exists()) throw new Error(`${claim.name} did not finish. Press “Start again” for this name.`);
     const roles = [person.role || ROLES.TEACHER];
-    const designations = (person.headOf || []).map((department) => ({ title: 'Head of Department', department }));
+    const designations = designationsOf(person);
     const details = { roles, displayName: person.name, designations, subjects: person.subjects || [], department: person.department || '' };
     const batch = writeBatch(db);
     batch.update(doc(db, 'users', claim.uid), { ...details, role: primaryRole(roles), headOf: person.headOf || [], schoolEmail: person.schoolEmail || '', createdByUid: actor.uid, updatedAt: serverTimestamp() });

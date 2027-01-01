@@ -1,34 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { SchoolCrest } from './Navbar.jsx';
-import Icon from './Icon.jsx';
+import KeyButton from './KeyButton.jsx';
 import { chat } from '../services/chatService.js';
-
-// The light on a button follows the pointer.
-const follow = (event) => {
-  const box = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty('--x', `${event.clientX - box.left}px`);
-  event.currentTarget.style.setProperty('--y', `${event.clientY - box.top}px`);
-};
-
-/** A button with a small shield that turns around like the school crest. `move` is what the icon does on the other side. */
-function KeyButton({ icon, label, value, move = 'pop', to, href, main = false }) {
-  const inside = (
-    <>
-      <span className="key__shield" aria-hidden="true">
-        <span className="key__side"><Icon name={icon} size={26} /></span>
-        <span className={`key__side key__side--back key__side--${move}`}><Icon name={icon} size={26} /></span>
-      </span>
-      <span className="key__text">
-        <strong>{label}</strong>
-        {value && <small>{value}</small>}
-      </span>
-    </>
-  );
-  const common = { className: `key ${main ? 'key--main' : ''}`, onPointerMove: follow };
-  if (to) return <Link to={to} {...common}>{inside}</Link>;
-  return <a href={href} {...common} {...(/^https/.test(href) ? { target: '_blank', rel: 'noreferrer' } : {})}>{inside}</a>;
-}
 
 export default function Footer() {
   const [online, setOnline] = useState(null);

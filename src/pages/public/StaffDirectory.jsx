@@ -2,12 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { staffDirectory } from '../../services/staffDirectory.js';
 import StaffTiles, { useStaffCard } from '../../components/StaffTiles.jsx';
 import { EmptyState, Spinner } from '../../components/ui.jsx';
+import { PageHero, SectionHead } from '../../components/Sign.jsx';
 import { STAFF_TYPE_LABELS, designationLabel } from '../../services/roles.js';
 
 // Management is not a department of subjects: the principal and the heads of department are in it,
 // and every head is also in the own department.
 const MANAGEMENT = STAFF_TYPE_LABELS.management;
 const isManagement = (name) => String(name).toLowerCase() === MANAGEMENT.toLowerCase();
+const GROUP_ICONS = { management: 'medal', teaching: 'chalkboard-teacher', hostel: 'bed', office: 'briefcase' };
 const GROUP_ORDER = ['management', 'teaching', 'hostel', 'office'];
 
 export default function StaffDirectory() {
@@ -36,11 +38,9 @@ export default function StaffDirectory() {
 
   return (
     <main className="page">
-      <header className="page-hero">
-        <p className="eyebrow">People</p>
-        <h1>Staff directory</h1>
-        <p className="lede">The teachers and leaders of Okatana Secondary School, with the subjects they teach and their timetables.</p>
-      </header>
+      <PageHero icon="chalkboard-teacher" title="Staff directory">
+        The teachers and leaders of Okatana Secondary School, with the subjects they teach and their timetables.
+      </PageHero>
 
       <section className="container section">
         <div className="toolbar">
@@ -72,7 +72,7 @@ export default function StaffDirectory() {
             if (!people.length) return null;
             return (
               <div key={group} className="staff-group">
-                <h2 className="section-title">{STAFF_TYPE_LABELS[group]}</h2>
+                <SectionHead icon={GROUP_ICONS[group]} title={STAFF_TYPE_LABELS[group]} />
                 <StaffTiles people={people} timetables={timetables} onSelect={show} />
               </div>
             );

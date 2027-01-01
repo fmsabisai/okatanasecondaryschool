@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import MediaView from '../../components/MediaView.jsx';
 import { getEntriesByCategory } from '../../services/ragService.js';
 import { lms } from '../../services/lmsService.js';
-import { Spinner, Tabs } from '../../components/ui.jsx';
+import { Spinner } from '../../components/ui.jsx';
+import { Emblem, PageHero } from '../../components/Sign.jsx';
 
 const GROUPS = [
   { id: 'sports', label: 'Sports', blurb: 'Teams, training and inter-school competition.' },
@@ -10,26 +11,7 @@ const GROUPS = [
   { id: 'culture', label: 'Debate & culture', blurb: 'Debate, public speaking, choir, drama and cultural clubs.' }
 ];
 
-const ICONS = {
-  sports: (
-    <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-      <circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" strokeWidth="3" />
-      <path d="M24 7v34M7 24h34M12 12c8 6 16 6 24 0M12 36c8-6 16-6 24 0" fill="none" stroke="currentColor" strokeWidth="2.5" />
-    </svg>
-  ),
-  stem: (
-    <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-      <path d="M19 6h10M21 6v12L10 38a3 3 0 0 0 2.6 4.5h22.8A3 3 0 0 0 38 38L27 18V6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M15 30h18" stroke="currentColor" strokeWidth="3" />
-    </svg>
-  ),
-  culture: (
-    <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
-      <path d="M8 10h22v16H18l-8 7v-7H8z" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M34 18h6v14h-2v6l-7-6h-9v-2" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-    </svg>
-  )
-};
+const ICONS = { sports: 'soccer-ball', stem: 'flask', culture: 'chats-circle' };
 
 export default function ExtraCurricular() {
   const [entries, setEntries] = useState(null);
@@ -68,26 +50,21 @@ export default function ExtraCurricular() {
 
   return (
     <main className="page">
-      <header className="page-hero">
-        <p className="eyebrow">Beyond the classroom</p>
-        <h1>Extra-curricular activities</h1>
-        <p className="lede">Sport, STEM and debate build the teamwork, commitment and confidence that our values stand for.</p>
-      </header>
+      <PageHero icon="soccer-ball" title="Extra-curricular activities">
+        Sport, STEM and debate build the teamwork, commitment and confidence that our values stand for.
+      </PageHero>
 
       <section className="container section">
-        <Tabs
-          tabs={GROUPS.map((item) => ({ id: item.id, label: item.label, badge: entries && entries[item.id].length ? entries[item.id].length : null }))}
-          active={active}
-          onChange={setActive}
-          label="Activity groups"
-        />
-
-        <div className="activity-intro">
-          <span className="activity-intro__icon">{ICONS[active]}</span>
-          <div>
-            <h2>{group.label}</h2>
-            <p className="muted">{group.blurb}</p>
-          </div>
+        <div className="doors" role="tablist" aria-label="Activity groups">
+          {GROUPS.map((item) => (
+            <button key={item.id} type="button" role="tab" aria-selected={active === item.id} className={`door turns ${active === item.id ? 'is-open' : ''}`} onClick={() => setActive(item.id)}>
+              <Emblem icon={ICONS[item.id]} size={70} />
+              <span>
+                <strong>{item.label}</strong>
+                <small>{item.blurb}</small>
+              </span>
+            </button>
+          ))}
         </div>
 
         {entries === null ? (

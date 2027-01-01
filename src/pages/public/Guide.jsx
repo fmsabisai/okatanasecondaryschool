@@ -171,10 +171,10 @@ function Chapter({ guide, chapter, number, done, toggle, onPlay }) {
     <section className="guide-chapter" id={`part-${number}`}>
       <header>
         <h2><span>{number}</span>{chapter.title}</h2>
-        <div>
+        {chapter.gif && <div>
           <button type="button" className="button button--ghost button--small" onClick={() => onPlay(chapter.start)}>Watch this part</button>
           <button type="button" className="button button--ghost button--small" aria-pressed={moving} onClick={() => setMoving(!moving)}>{moving ? 'Show the steps' : `Show it moving (${size(chapter.gifKB)})`}</button>
-        </div>
+        </div>}
       </header>
       {moving ? (
         <figure className={`guide-moving ${chapter.phone ? 'is-phone' : ''}`}>
@@ -231,7 +231,7 @@ function Reader({ guide }) {
   const copy = async () => {
     try { await navigator.clipboard.writeText(address); setCopied(true); window.setTimeout(() => setCopied(false), 2500); } catch { window.prompt('Copy this address', address); }
   };
-  const part = guide.chapters.reduce((found, chapter, index) => (now >= chapter.start - 0.2 ? index : found), -1);
+  const part = guide.chapters.reduce((found, chapter, index) => (chapter.gif && now >= chapter.start - 0.2 ? index : found), -1);
 
   return (
     <article className="guide-page">
@@ -251,7 +251,7 @@ function Reader({ guide }) {
               <p className="guide-player__facts">{ROLE_NAMES[guide.role]}. Video with sound, {length(guide.seconds)} minutes, {size(guide.videoKB)}. <a href={`${MEDIA}video/${guide.id}.mp4`} download>Save the video</a></p>
             </div>
             <ol className="guide-parts">
-              {guide.chapters.map((chapter, index) => (
+              {guide.chapters.filter((chapter) => chapter.gif).map((chapter, index) => (
                 <li key={chapter.title}>
                   <button type="button" className={index === part ? 'is-now' : ''} onClick={() => play(chapter.start)}>
                     <b>{index + 1}</b><span>{chapter.title}</span><small>{length(chapter.start)}</small>

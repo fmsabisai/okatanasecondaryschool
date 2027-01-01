@@ -10,6 +10,7 @@ import ChatPanel from '../../components/ChatPanel.jsx';
 import MarksApproval, { waitingActivities } from './principal/MarksApproval.jsx';
 import TeachingOverview from './principal/TeachingOverview.jsx';
 import StaffAccounts from './principal/StaffAccounts.jsx';
+import StaffRoom, { useStaffHandOver } from './principal/StaffRoom.jsx';
 import DemoMode from './principal/DemoMode.jsx';
 import { isDemo } from '../../services/firebase.js';
 import AccountSecurity from '../../components/AccountSecurity.jsx';
@@ -38,6 +39,7 @@ const SECTIONS = [
   { id: 'hostel', label: 'Hostel', group: 'Hostel' },
   { id: 'messages', label: 'Messages', group: 'Contact' },
   { id: 'audit', label: 'Audit log', group: 'School', only: 'principal' },
+  { id: 'people', label: 'Staff members', group: 'School' },
   { id: 'staff', label: 'Teacher accounts', group: 'School' },
   { id: 'accounts', label: 'Accounts', group: 'School' },
   { id: 'classes', label: 'Classes & subjects', group: 'School' },
@@ -1369,11 +1371,13 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
         staffAccounts.settle(claim, classes).catch((error) => console.warn('Could not link the new account:', error.message));
       });
   }, [claims, classes]);
+  const draftsOfStaff = useStaffHandOver(users, actor, isPrincipalMode);
+  const [staffTask, setStaffTask] = useState(null);
   const [params] = useSearchParams();
   const page = params.get('page') || '';
 
   const toApprove = sheets.length + waitingActivities(activities).length;
-  const badges = { overview: pending.length, approvals: toApprove, staff: claims.filter((claim) => !claim.code).length };
+  const badges = { overview: pending.length, approvals: toApprove, people: draftsOfStaff, staff: claims.filter((claim) => !claim.code).length };
   const sections = SECTIONS.filter((item) => (isPrincipalMode || item.only !== 'principal') && !(isDemo && item.id === 'demo')).map((item) => (badges[item.id] ? { ...item, badge: badges[item.id] } : item));
   // The management can write to everybody with an account.
   const contacts = useMemo(
@@ -1400,7 +1404,8 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
         <ChatPanel me={{ uid: actor.uid, name: actor.displayName, role: isPrincipalMode ? 'principal' : 'admin' }} contacts={contacts} emptyHint="Choose a teacher, parent, learner or other staff member to write to." />
       )}
       {section === 'audit' && isPrincipalMode && <AuditLog audit={audit} />}
-      {section === 'staff' && <StaffAccounts users={users} classes={classes} claims={claims} actor={actor} onManage={setManaging} />}
+      {section === 'staff' && <StaffAccounts users={users} classes={classes} claims={claims} actor={actor} onManage={setManaging} onEdit={(id) => { setStaffTask({ edit: id }); setSection('people'); }} onAdd={() => { setStaffTask({ add: true }); setSection('people'); }} />}
+      {section === 'people' && <StaffRoom users={users} classes={classes} board={board} actor={actor} task={staffTask} onTaskDone={() => setStaffTask(null)} />}
       {section === 'demo' && isPrincipalMode && !isDemo && <DemoMode actor={actor} />}
       {section === 'signin' && <AccountSecurity />}
       {section === 'accounts' && (

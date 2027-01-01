@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { getEntriesByCategory } from '../../services/ragService.js';
 import { lms } from '../../services/lmsService.js';
 import { Spinner } from '../../components/ui.jsx';
+import { PageHero, SectionHead } from '../../components/Sign.jsx';
 
 const TIME_LINE = /^\s*(\d{1,2}[:h.]\d{2})\s*(?:[-–—]\s*(\d{1,2}[:h.]\d{2}))?\s*[-–—:]?\s*(.+)$/;
 
@@ -67,18 +68,16 @@ export default function HostelLife() {
 
   return (
     <main className="page">
-      <header className="page-hero">
-        <p className="eyebrow">Boarding</p>
-        <h1>Hostel &amp; boarding life</h1>
-        <p className="lede">Life in the Okatana hostels: who looks after our boarders, how the day runs and what we expect of every boarder.</p>
-      </header>
+      <PageHero icon="bed" title="Hostel & boarding life">
+        Life in the Okatana hostels: who looks after our boarders, how the day runs and what we expect of every boarder.
+      </PageHero>
 
       {entries === null ? (
         <Spinner label="Loading hostel information" />
       ) : (
         <>
           <section className="container section">
-            <h2 className="section-title">About the hostel</h2>
+            <SectionHead icon="house-line" title="About the hostel" />
             <div className="card-grid">
               {entries.overview.map((entry) => (
                 <EntryBlock key={entry.id} entry={entry} />
@@ -89,7 +88,7 @@ export default function HostelLife() {
           <section className="section section--tint">
             <div className="container split">
               <div>
-                <h2 className="section-title">Daily routine</h2>
+                <SectionHead icon="clock" title="Daily routine" />
                 {entries.routine.length ? (
                   entries.routine.map((entry) => <EntryBlock key={entry.id} entry={entry} />)
                 ) : (
@@ -100,7 +99,7 @@ export default function HostelLife() {
                 )}
               </div>
               <div>
-                <h2 className="section-title">Boarding guidelines</h2>
+                <SectionHead icon="list-checks" title="Boarding guidelines" />
                 {entries.guidelines.length ? (
                   entries.guidelines.map((entry) => <EntryBlock key={entry.id} entry={entry} />)
                 ) : (
@@ -116,12 +115,9 @@ export default function HostelLife() {
       )}
 
       <section className="container section">
-        <div className="section-head">
-          <h2 className="section-title">Hostel photos</h2>
-          <Link to="/gallery" className="link-arrow">
-            Full gallery
-          </Link>
-        </div>
+        <SectionHead icon="images-square" title="Hostel photos">
+          <Link to="/gallery" className="link-arrow">Full gallery</Link>
+        </SectionHead>
         {photos.length ? (
           <div className="masonry">
             {photos.slice(0, 9).map((photo) => (

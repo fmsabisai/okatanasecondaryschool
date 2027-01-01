@@ -4,7 +4,7 @@ import Icon, { subjectIcon } from './Icon.jsx';
 import CrestStage from './crest/CrestStage.jsx';
 import TimetableViewer from './TimetableViewer.jsx';
 import { designationLabel } from '../services/roles.js';
-import { portraitOf } from '../services/staffPhotos.js';
+import { usePortrait } from '../services/staffPhotos.js';
 
 /** The people next to somebody: the department, the heads of department for the principal, or the own teachers for a head. */
 function teamOf(person, staff) {
@@ -19,6 +19,7 @@ function teamOf(person, staff) {
 export default function StaffCard({ person, staff, order, timetable, onSelect, onClose }) {
   const [week, setWeek] = useState(false);
   const [all, setAll] = useState(false);
+  const portrait = usePortrait(person);
   const id = person ? person.id : '';
   useEffect(() => { setWeek(false); setAll(false); }, [id]);
 
@@ -36,7 +37,6 @@ export default function StaffCard({ person, staff, order, timetable, onSelect, o
   });
 
   if (!person) return null;
-  const portrait = portraitOf(person.photoURL);
   const duties = (person.designations || []).map(designationLabel).filter((label) => label !== person.position);
   const team = teamOf(person, staff);
   const shown = all ? team.people.length : person.subjects?.length ? 4 : 8;
@@ -49,8 +49,6 @@ export default function StaffCard({ person, staff, order, timetable, onSelect, o
   return (
     <Modal open bare="staff-card" title={person.displayName} onClose={onClose}>
       <button type="button" className="staff-card__close" onClick={onClose} aria-label="Close"><Icon name="x" size={18} /></button>
-
-      <svg className="staff-card__curve" aria-hidden="true"><clipPath id="staff-shield" clipPathUnits="objectBoundingBox"><path d="M0 0H1V.755C1 .87 .87 .905 .72 .945C.62 .97 .55 .985 .5 1C.45 .985 .38 .97 .28 .945C.13 .905 0 .87 0 .755Z" /></clipPath></svg>
       <div className="staff-card__side">
         <div className={`staff-card__shield ${portrait ? '' : 'is-plain'}`}>
           <div className="staff-card__photo" key={id}>

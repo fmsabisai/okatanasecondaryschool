@@ -125,6 +125,7 @@ export default function HeroCarousel() {
   return (
     <section
       className="hero"
+      data-depth="top"
       aria-roledescription="carousel"
       aria-label="Campus life at Okatana Secondary School"
       onMouseEnter={() => setPaused(true)}

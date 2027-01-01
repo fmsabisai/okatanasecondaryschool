@@ -1,8 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { askAssistant, loadKnowledgeBase, onAssistantStatus } from '../services/ragService.js';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Icon from './Icon.jsx';
 import HelperStage from './helper/HelperStage.jsx';
 import { useTyping } from './helper/useTyping.js';
+import { usePlace } from './helper/usePlace.js';
+import { canRead, readAloud } from './helper/readAloud.js';
+import HelperMenu from './helper/HelperMenu.jsx';
+import TicTacToe from './helper/TicTacToe.jsx';
 
 const SUGGESTIONS = [
   'How do I enter marks?',
@@ -10,7 +15,8 @@ const SUGGESTIONS = [
   'Which grades does the school offer?',
   'How do parents see the marks?',
   'How do I apply for Grade 8?',
-  'How can I contact the school?'
+  'How can I contact the school?',
+  'Let us play tic-tac-toe'
 ];
 
 const SAYS = {
@@ -26,6 +32,8 @@ function nextId() {
   messageCounter += 1;
   return `m${messageCounter}`;
 }
+const PLAY = /\b(play|game|tic|tik|tac|toe|noughts|bored)\b/i;
+const HOLD = 550; // how long a finger rests on him to open his menu
 const pause = (time) => new Promise((resolve) => { window.setTimeout(resolve, time); });
 
 function Extras({ message }) {
@@ -91,6 +99,16 @@ export default function RAGChatWidget() {
   const listRef = useRef(null);
   const inputRef = useRef(null);
   const voice = useRef(0);
+  const corner = useRef(null);
+  const launcher = useRef(null);
+  const hold = useRef(0);
+  const place = usePlace(corner);
+  const navigate = useNavigate();
+  const [game, setGame] = useState(null); // { say, mood } while we play
+  const [menu, setMenu] = useState(null); // { x, y } where it opens
+  const [tip, setTip] = useState(false);
+  const [reading, setReading] = useState(null); // what stops the reading
+  const [hidden, setHidden] = useState(() => { try { return sessionStorage.getItem('tate-pasi-rests') === '1'; } catch { return false; } });
 
   useEffect(() => onAssistantStatus(setStatus), []);
 
@@ -100,7 +118,7 @@ export default function RAGChatWidget() {
 
   // The guide opens the chat with its own button.
   useEffect(() => {
-    const show = () => setOpen(true);
+    const show = () => { setHidden(false); setGame(null); setOpen(true); };
     window.addEventListener('ask-tate-pasi', show);
     return () => window.removeEventListener('ask-tate-pasi', show);
   }, []);
@@ -139,6 +157,13 @@ export default function RAGChatWidget() {
   const send = async (text) => {
     const question = text.trim();
     if (!question || thinking) return;
+    if (PLAY.test(question) && question.length < 60 && !/sport|team|field|netball|football|soccer/i.test(question)) {
+      setInput('');
+      setMessages((current) => [...current.map((message) => ({ ...message, old: true })), { id: nextId(), from: 'user', text: question }, { id: nextId(), from: 'assistant', text: 'With pleasure! That was fun. Ask me anything else.', old: true }]);
+      setTyping('');
+      setGame({ say: '', mood: 'idle' });
+      return;
+    }
     if (typing) typed(typing); // who asks does not have to wait for the end of the last answer
     setInput('');
     setMessages((current) => [...current, { id: nextId(), from: 'user', text: question }]);
@@ -154,23 +179,71 @@ export default function RAGChatWidget() {
     }
   };
 
-  const mood = thinking ? 'think' : typing ? 'talk' : input ? 'listen' : 'idle';
+  /** Opens the chat or the game. He runs to his corner first, unless he is pinned. */
+  const meet = (next) => {
+    setHello(false);
+    setTip(false);
+    const begin = () => { setGame(next === 'game' ? { say: '', mood: 'idle' } : null); setOpen(true); };
+    const time = place.away && !place.pinned ? place.goHome() : 0;
+    if (time) window.setTimeout(begin, time); else begin();
+  };
+  useEffect(() => () => reading?.stop(), [reading]);
+  useEffect(() => { reading?.stop(); }, [pathname]);
+  useEffect(() => {
+    if (!tip) return undefined;
+    const timer = window.setTimeout(() => setTip(false), 7000);
+    return () => window.clearTimeout(timer);
+  }, [tip]);
+  const read = () => {
+    const page = document.querySelector('#main-content main') || document.querySelector('#main-content');
+    const job = { stop: () => {} };
+    job.stop = readAloud(page, () => setReading((now) => (now === job ? null : now)));
+    setReading(job);
+  };
+  const rest = () => { reading?.stop(); setHidden(true); try { sessionStorage.setItem('tate-pasi-rests', '1'); } catch { /* private window */ } };
+  const openMenu = (x, y) => { window.clearTimeout(hold.current); setTip(false); setHello(false); setMenu({ x, y }); };
+  const functions = [
+    { id: 'ask', icon: 'chats-circle', label: 'Ask me a question', run: () => meet('chat') },
+    { id: 'play', icon: 'game-controller', label: 'Play tic-tac-toe', hint: 'A quick game for a break', run: () => meet('game') },
+    ...(reading ? [{ id: 'read', icon: 'stop-circle', label: 'Stop reading', run: () => reading.stop() }] : canRead() ? [{ id: 'read', icon: 'speaker-high', label: 'Read this page to me', run: read }] : []),
+    { id: 'guide', icon: 'play-circle', label: 'Show me the guide', hint: 'Videos and pictures', run: () => navigate('/guide') },
+    null,
+    place.pinned ? { id: 'pin', icon: 'push-pin-slash', gold: true, label: 'Take out the pin', hint: 'I run home when you ask me something', run: () => place.pin(false) } : { id: 'pin', icon: 'push-pin', gold: true, label: 'Pin me here', hint: 'I stay in this place', run: () => place.pin(true) },
+    ...(place.away ? [{ id: 'home', icon: 'house-line', gold: true, label: 'Go back to your corner', run: () => place.goHome() }] : []),
+    { id: 'size', icon: place.small ? 'arrows-out' : 'corners-in', gold: true, label: place.small ? 'Make me bigger' : 'Make me smaller', run: place.resize },
+    { id: 'rest', icon: 'moon-stars', gold: true, label: 'Hide until my next visit', run: rest }
+  ];
+  // A pinned Tate Pasi answers where he stands; on a phone the chat needs the whole width.
+  const stays = place.pinned && place.away && !window.matchMedia('(max-width: 700px)').matches;
+  const panelAt = () => {
+    if (!stays || !corner.current) return undefined;
+    const box = corner.current.getBoundingClientRect();
+    const wide = Math.min(380, window.innerWidth - 32);
+    const high = Math.min(620, window.innerHeight - 32);
+    const left = box.left + place.shift.x;
+    const top = box.top + place.shift.y;
+    return { position: 'fixed', left: Math.max(16, Math.min(left + box.width / 2 > window.innerWidth / 2 ? left + box.width - wide : left, window.innerWidth - wide - 16)), top: Math.max(16, Math.min(top + box.height - high, window.innerHeight - high - 16)) };
+  };
+
+  const mood = game ? game.mood : thinking ? 'think' : typing ? 'talk' : input ? 'listen' : 'idle';
 
   return (
-    <div className={`assistant ${open ? 'is-open' : ''}`}>
+    <div className={`assistant ${open ? 'is-open' : ''} ${place.small ? 'is-small' : ''}`}>
+      <span className="assistant__corner" ref={corner} aria-hidden="true" />
       {open && (
-        <section className="assistant__panel" role="dialog" aria-label="Tate Pasi, the school helper">
+        <section className="assistant__panel" style={panelAt()} role="dialog" aria-label="Tate Pasi, the school helper">
           <header className="assistant__header">
             <HelperStage mood={mood} voice={voice} className="assistant__stage" />
             <div className="assistant__title">
               <strong>Tate Pasi</strong>
-              <span className="assistant__status">{(mood === 'think' && LOADING[status]) || SAYS[mood]}</span>
+              <span className="assistant__status" aria-live={game ? 'polite' : undefined}>{game ? game.say : (mood === 'think' && LOADING[status]) || SAYS[mood]}</span>
             </div>
-            <button type="button" className="icon-button icon-button--light" onClick={() => setOpen(false)} aria-label="Close the chat with Tate Pasi">
+            <button type="button" className="icon-button icon-button--light" onClick={() => { setOpen(false); setGame(null); }} aria-label={game ? 'Close the game' : 'Close the chat with Tate Pasi'}>
               ×
             </button>
           </header>
 
+          {game ? <TicTacToe onSay={(say) => setGame((now) => now && { ...now, say })} onMood={(next) => setGame((now) => now && { ...now, mood: next })} onChat={() => setGame(null)} /> : <>
           <div className="assistant__messages" ref={listRef} role="log">
             {messages.map((message) =>
               message.from === 'user' ? (
@@ -219,33 +292,52 @@ export default function RAGChatWidget() {
               Ask
             </button>
           </form>
+          </>}
         </section>
       )}
 
-      {!open && (
-        <>
-          {hello && (
-            <button type="button" className="assistant__hello" onClick={() => setOpen(true)}>
-              Hi, I am Tate Pasi. Can I help you?
-            </button>
+      {!open && !hidden && (
+        <div className={`assistant__walker ${place.dragging ? 'is-dragged' : ''}`} style={{ transform: `translate(${place.shift.x}px, ${place.shift.y}px)` }}>
+          {(hello || tip || reading) && (
+            <div className={`assistant__hello ${place.away && (corner.current?.getBoundingClientRect().left || 0) + place.shift.x < 200 ? 'is-right' : ''} ${place.away && (corner.current?.getBoundingClientRect().top || 0) + place.shift.y < 90 ? 'is-below' : ''}`}>
+              {reading ? <button type="button" onClick={() => reading.stop()}>I am reading the page. Tap to stop.</button> : tip ? <button type="button" onClick={() => { place.pin(true); setTip(false); }}>Shall I stay here? <b>Pin me</b></button> : <button type="button" onClick={() => meet('chat')}>Hi, I am Tate Pasi. Can I help you?</button>}
+            </div>
           )}
           <button
+            ref={launcher}
             type="button"
             className="assistant__launcher"
-            onClick={() => setOpen(true)}
+            {...place.handlers}
+            onClick={() => { window.clearTimeout(hold.current); if (place.wasDragged()) { if (!place.pinned) setTip(true); return; } if (!menu) meet('chat'); }}
+            onContextMenu={(event) => { event.preventDefault(); const box = event.currentTarget.getBoundingClientRect(); openMenu(event.clientX || box.left, event.clientY || box.top); }}
+            onPointerDown={(event) => {
+              place.handlers.onPointerDown(event);
+              if (event.pointerType === 'mouse') return;
+              // iPhones have no right click of their own.
+              const at = { x: event.clientX, y: event.clientY };
+              window.clearTimeout(hold.current);
+              hold.current = window.setTimeout(() => { navigator.vibrate?.(12); openMenu(at.x - 120, at.y - 200); }, HOLD);
+            }}
+            onPointerMove={(event) => { place.handlers.onPointerMove(event); if (place.dragging) window.clearTimeout(hold.current); }}
+            onPointerUp={(event) => { place.handlers.onPointerUp(event); window.clearTimeout(hold.current); }}
+            onPointerCancel={(event) => { place.handlers.onPointerCancel(event); window.clearTimeout(hold.current); }}
             onPointerEnter={() => setNear(true)}
             onPointerLeave={() => setNear(false)}
             onFocus={() => setNear(true)}
             onBlur={() => setNear(false)}
             aria-expanded="false"
+            aria-haspopup="menu"
             aria-label="Ask Tate Pasi, the school helper"
+            aria-description="Drag to move him, or press Alt and an arrow. Right click, or a long press, opens his menu."
           >
             <span className="assistant__disc" aria-hidden="true" />
-            <HelperStage mood={near || hello ? 'wave' : 'idle'} className="assistant__figure" />
+            <HelperStage mood={reading ? 'talk' : place.dragging ? 'cheer' : near || hello ? 'wave' : 'idle'} className="assistant__figure" />
             <span className="assistant__ribbon">Tate Pasi</span>
+            {place.pinned && <span className="assistant__pin" aria-hidden="true"><Icon name="push-pin" size={20} /></span>}
           </button>
-        </>
+        </div>
       )}
+      {menu && <HelperMenu at={menu} items={functions} onClose={() => { setMenu(null); launcher.current?.focus({ preventScroll: true }); }} />}
     </div>
   );
 }

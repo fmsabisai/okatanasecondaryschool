@@ -49,10 +49,10 @@ const rest = ({ currentTarget: tile }) => {
   ['--turn', '--tip'].forEach((name) => tile.style.removeProperty(name));
 };
 
-function StaffTile({ person, timetable, onSelect }) {
+export function StaffTile({ person, timetable, onSelect }) {
   const [role, leads] = (person.position || 'Teacher').split(' — ');
   const duties = (person.designations || []).map(designationLabel).filter((label) => label !== person.position);
-  const photo = cardPhotoOf(person.photoURL);
+  const photo = cardPhotoOf(person);
   return (
     <button type="button" className="staff-tile" onPointerMove={lean} onPointerLeave={rest} onClick={(event) => onSelect(person, event)}>
       <span className="staff-tile__body">
@@ -81,11 +81,39 @@ function StaffTile({ person, timetable, onSelect }) {
   );
 }
 
+/** Somebody of a council or a board: the same look, without a card behind it. */
+export function CouncilTile({ name, photoURL = '', role, icon, lines = [], quote = '', children }) {
+  return (
+    <article className="staff-tile staff-tile--still" onPointerMove={lean} onPointerLeave={rest}>
+      <span className="staff-tile__body">
+        <span className={`staff-tile__shield ${photoURL ? '' : 'is-plain'}`}>
+          <span className="staff-tile__photo">
+            {photoURL ? <img src={photoURL} alt="" loading="lazy" decoding="async" /> : <Avatar name={name.replace(/^(Mr|Ms|Mrs|Miss|Dr|Tate|Meme)\.? /, '')} size={112} />}
+          </span>
+        </span>
+        <span className="staff-tile__emblem" aria-hidden="true">
+          <span className="key__shield">
+            <span className="key__side"><Icon name={icon} size={25} /></span>
+            <span className="key__side key__side--back"><Icon name={icon} size={25} /></span>
+          </span>
+        </span>
+        <span className="staff-tile__text">
+          <strong>{name}</strong>
+          <em>{role}</em>
+          {lines.filter(Boolean).map((line) => <span key={line}>{line}</span>)}
+          {quote && <q>{quote}</q>}
+          {children}
+        </span>
+        <span className="staff-tile__light" aria-hidden="true" />
+      </span>
+    </article>
+  );
+}
+
 /** Staff as shields in the school colours. Each one opens the card of that person. */
 export default function StaffTiles({ people, timetables = [], onSelect }) {
   return (
     <div className="staff-tiles">
-      <svg className="staff-card__curve" aria-hidden="true"><clipPath id="staff-tile-shield" clipPathUnits="objectBoundingBox"><path d="M0 0H1V.755C1 .87 .87 .905 .72 .945C.62 .97 .55 .985 .5 1C.45 .985 .38 .97 .28 .945C.13 .905 0 .87 0 .755Z" /></clipPath></svg>
       {people.map((person) => <StaffTile key={person.id} person={person} timetable={timetableOf(person, timetables)} onSelect={onSelect} />)}
     </div>
   );

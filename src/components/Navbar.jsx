@@ -1,22 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { authRepository, ROLE_HOME } from '../services/authService.js';
 import { rolesLabel } from '../services/roles.js';
 import ThemeToggle from './ThemeToggle.jsx';
 import { asset } from '../utils/asset.js';
+import Icon from './Icon.jsx';
 
 const PUBLIC_LINKS = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/notices', label: 'Notices' },
-  { to: '/timetables', label: 'Timetables' },
-  { to: '/staff', label: 'Staff' },
-  { to: '/lrc', label: 'LRC' },
-  { to: '/board', label: 'Board' },
-  { to: '/hostel', label: 'Hostel' },
-  { to: '/extra-curricular', label: 'Activities' },
-  { to: '/gallery', label: 'Gallery' },
-  { to: '/guide', label: 'Guide' }
+  { to: '/', icon: 'house-line', label: 'Home', end: true },
+  { to: '/notices', icon: 'megaphone', label: 'Notices' },
+  { to: '/timetables', icon: 'calendar-dots', label: 'Timetables' },
+  { to: '/staff', icon: 'chalkboard-teacher', label: 'Staff' },
+  { to: '/lrc', icon: 'users-four', label: 'LRC' },
+  { to: '/board', icon: 'buildings', label: 'Board' },
+  { to: '/hostel', icon: 'bed', label: 'Hostel' },
+  { to: '/extra-curricular', icon: 'soccer-ball', label: 'Activities' },
+  { to: '/gallery', icon: 'images-square', label: 'Gallery' },
+  { to: '/guide', icon: 'play-circle', label: 'Guide' }
 ];
 
 /** The official Okatana Secondary School crest (public/logo.png). `size` is the rendered height in pixels. */
@@ -31,6 +32,46 @@ export function SchoolCrest({ size = 40, large = false }) {
       alt=""
       decoding="async"
     />
+  );
+}
+
+/** The pennant in the school colours hangs at the page you are on, and glides to the link under the pointer. */
+function Links() {
+  const row = useRef(null);
+  const [place, setPlace] = useState(null);
+  const [near, setNear] = useState('');
+  const { pathname } = useLocation();
+  const on = PUBLIC_LINKS.find((link) => (link.end ? pathname === link.to : pathname.startsWith(link.to)))?.to || '';
+  const shown = near || on;
+  useLayoutEffect(() => {
+    const measure = () => {
+      const link = shown && row.current?.querySelector(`[data-to="${shown}"]`);
+      setPlace(link ? { left: link.offsetLeft - 4, width: link.offsetWidth + 8 } : null);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(row.current);
+    return () => watch.disconnect();
+  }, [shown]);
+  return (
+    <div className="navbar__pages" ref={row} onPointerLeave={() => setNear('')}>
+      <span className={`pennant ${place ? 'is-up' : ''}`} style={place ? { '--left': `${place.left}px`, '--width': `${place.width}px` } : undefined} aria-hidden="true" />
+      {PUBLIC_LINKS.map((link) => (
+        <NavLink
+          key={link.to}
+          to={link.to}
+          end={link.end}
+          data-to={link.to}
+          className={({ isActive }) => `${isActive ? 'is-active' : ''} ${shown === link.to ? 'is-under' : ''}`}
+          onPointerEnter={(event) => event.pointerType === 'mouse' && setNear(link.to)}
+          onFocus={(event) => event.currentTarget.matches(':focus-visible') && setNear(link.to)}
+          onBlur={() => setNear('')}
+        >
+          <Icon name={link.icon} size={22} />
+          {link.label}
+        </NavLink>
+      ))}
+    </div>
   );
 }
 
@@ -76,11 +117,7 @@ export default function Navbar() {
         </button>
 
         <nav id="primary-navigation" className={`navbar__links ${open ? 'is-open' : ''}`} aria-label="Main">
-          {PUBLIC_LINKS.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => (isActive ? 'is-active' : '')}>
-              {link.label}
-            </NavLink>
-          ))}
+          <Links />
           <ThemeToggle showLabel />
           <div className="navbar__account">
             {signedIn && homePath ? (

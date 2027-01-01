@@ -286,6 +286,21 @@ service cloud.firestore {
       allow write: if isManager();
     }
 
+    // Who leaves, who comes: drafts, reasons and contact details. Only for the management.
+    match /staffChanges/{changeId} {
+      allow read, write: if isManager();
+    }
+
+    // The large portraits of the staff page. Teachers can change their own.
+    match /staffPhotos/{photoId} {
+      allow read: if true;
+      allow delete: if isManager();
+      allow create, update: if (isManager() || (isStaff() && uid() == photoId))
+        && request.resource.data.keys().hasOnly(['image', 'at'])
+        && request.resource.data.image is string
+        && request.resource.data.image.size() < 400000;
+    }
+
     // A personal code opens one card: that of the teacher it was made for. Whoever is signed in
     // with the shared account can look up a code they know, but never a list of codes. A code
     // can only make a teacher or a hostel account.
@@ -532,6 +547,11 @@ service cloud.firestore {
       return resource.data.owner == uid();
     }
 
+    // A teacher left: the principal gives the work to the teacher who comes, and changes nothing else in it.
+    function handsOver() {
+      return isPrincipal() && changedOnly(['owner']) && 'teacher' in rolesIn(get(userPath(request.resource.data.owner)).data);
+    }
+
     function staysMine() {
       return isAcademicStaff() && request.resource.data.owner == uid();
     }
@@ -539,43 +559,43 @@ service cloud.firestore {
     match /hubClasses/{id} {
       allow read: if signedIn() && (isMine() || isPrincipal() || headsDepartment(resource.data.department));
       allow create: if staysMine();
-      allow update: if staysMine() && isMine();
+      allow update: if (staysMine() && isMine()) || handsOver();
       allow delete: if signedIn() && isMine();
     }
 
     match /hubActivities/{id} {
       allow read: if signedIn() && (isMine() || isPrincipal());
       allow create: if staysMine();
-      allow update: if staysMine() && isMine();
+      allow update: if (staysMine() && isMine()) || handsOver();
       allow delete: if signedIn() && isMine();
     }
 
     match /hubSchemes/{id} {
       allow read: if signedIn() && (isMine() || isPrincipal());
       allow create: if staysMine();
-      allow update: if staysMine() && isMine();
+      allow update: if (staysMine() && isMine()) || handsOver();
       allow delete: if signedIn() && isMine();
     }
 
     match /hubAssess/{id} {
       allow read: if signedIn() && (isMine() || isPrincipal());
       allow create: if staysMine();
-      allow update: if staysMine() && isMine();
+      allow update: if (staysMine() && isMine()) || handsOver();
       allow delete: if signedIn() && isMine();
     }
 
     match /hubMarks/{id} {
       allow read: if signedIn() && (isMine() || isPrincipal());
       allow create: if staysMine();
-      allow update: if staysMine() && isMine();
+      allow update: if (staysMine() && isMine()) || handsOver();
       allow delete: if signedIn() && isMine();
     }
 
     // A syllabus that a teacher typed in, shared with the other teachers when they wish.
     match /hubSyllabi/{id} {
-      allow read: if signedIn() && (isMine() || (isAcademicStaff() && resource.data.get('shared', false) == true));
+      allow read: if signedIn() && (isMine() || isPrincipal() || (isAcademicStaff() && resource.data.get('shared', false) == true));
       allow create: if staysMine();
-      allow update: if staysMine() && isMine();
+      allow update: if (staysMine() && isMine()) || handsOver();
       allow delete: if signedIn() && isMine();
     }
 
@@ -594,7 +614,8 @@ service cloud.firestore {
       allow create: if staysMine() && request.resource.data.state == 'submitted'
         && get(/databases/$(database)/documents/hubClasses/$(request.resource.data.classId)).data.owner == uid();
       allow update: if (staysMine() && isMine() && request.resource.data.state == 'submitted')
-        || (isPrincipal() && changedOnly(['state', 'note', 'decidedAt', 'decidedBy', 'decidedByName']) && request.resource.data.state in ['approved', 'returned']);
+        || (isPrincipal() && changedOnly(['state', 'note', 'decidedAt', 'decidedBy', 'decidedByName']) && request.resource.data.state in ['approved', 'returned'])
+        || handsOver();
       allow delete: if isPrincipal();
     }
 
@@ -602,7 +623,7 @@ service cloud.firestore {
     match /testDates/{id} {
       allow read: if isMember();
       allow create: if staysMine();
-      allow update: if staysMine() && isMine();
+      allow update: if (staysMine() && isMine()) || handsOver();
       allow delete: if signedIn() && isMine();
     }
 

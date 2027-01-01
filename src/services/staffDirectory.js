@@ -11,7 +11,7 @@ import { lms } from './lmsService.js';
 import { ROLES, designationLabel, staffTypeFor } from './roles.js';
 import { sameName } from './names.js';
 import { loadStaffPhotos, photoOf } from './staffPhotos.js';
-import { staffAccounts } from './staffAccounts.js';
+import { designationsOf, staffAccounts } from './staffAccounts.js';
 import { asset } from '../utils/asset.js';
 
 const files = {};
@@ -44,15 +44,17 @@ const rank = (person) => (person.position === 'Principal' ? 0 : person.position 
 
 /** A person of the list in the form of a staff card. */
 function cardOf(person) {
-  const designations = (person.headOf || []).map((department) => ({ title: 'Head of Department', department }));
+  const designations = designationsOf(person);
   const roles = [person.role || ROLES.TEACHER];
   return {
     id: person.id,
     displayName: person.name,
-    position: designations.length ? designationLabel(designations[0]) : person.role === ROLES.HOSTEL ? 'Hostel staff' : 'Teacher',
+    position: designations.length ? designationLabel(designations[0]) : person.role === ROLES.HOSTEL ? 'Hostel staff' : person.role === 'office' ? 'School office' : 'Teacher',
     designations,
     department: person.department || '',
     subjects: person.subjects || [],
+    qualifications: person.qualifications || '',
+    bio: person.bio || '',
     staffType: staffTypeFor(roles, designations)
   };
 }
@@ -80,8 +82,12 @@ export function mergeStaff({ cards, roster, classes, photos }) {
   return [...own, ...others]
     .map(({ person, ...card }) => ({
       ...card,
+      rosterId: person?.id || '',
+      // The photo that the office or the teacher cut for the cards. photoId is the document with the large one.
+      photo: card.photo || person?.photo || '',
+      photoId: card.photo ? card.photoId || '' : person?.photoId || '',
       // An address of the old small pictures is not an own photo.
-      photoURL: (!/\/photos\/staff\//.test(card.photoURL || '') && card.photoURL) || photoOf(card.displayName, photos),
+      photoURL: card.photo || person?.photo || (!/\/photos\/staff\//.test(card.photoURL || '') && card.photoURL) || photoOf(card.displayName, photos),
       classes: [
         ...classes.filter((item) => (item.classTeacherUid ? item.classTeacherUid === card.id : sameName(item.classTeacherName, card.displayName))).map((item) => item.name),
         // The portal knows better than the list who has a class now.

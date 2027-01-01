@@ -23,7 +23,8 @@ const STEPS = ['Code', 'Is this you?', 'Sign-in', 'Forgotten password'];
 
 /** The card of one teacher, like a school card: it shows whose account is being made. */
 function OwnCard({ person, small = false }) {
-  const photo = useStaffPhoto(person.name);
+  const schoolPhoto = useStaffPhoto(person.name);
+  const photo = person.photo || schoolPhoto;
   if (small) {
     return (
       <div className="start-who">

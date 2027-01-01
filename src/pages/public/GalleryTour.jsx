@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Sign, { PageHero, SectionHead } from '../../components/Sign.jsx';
 import CampusMap from '../../components/CampusMap.jsx';
 import MediaView from '../../components/MediaView.jsx';
 import { lms } from '../../services/lmsService.js';
@@ -135,11 +136,9 @@ export default function GalleryTour() {
 
   return (
     <main className="page">
-      <header className="page-hero">
-        <p className="eyebrow">Media</p>
-        <h1>Gallery &amp; campus tour</h1>
-        <p className="lede">Explore Okatana from above: move and zoom the live map, tap a numbered circle, browse photographs and follow live event updates.</p>
-      </header>
+      <PageHero icon="images-square" title="Gallery & campus tour">
+        Explore Okatana from above: move and zoom the live map, tap a numbered circle, browse photographs and follow live event updates.
+      </PageHero>
 
       <section className="container section tour">
         <div className="tour__map">
@@ -147,7 +146,6 @@ export default function GalleryTour() {
             <CampusMap stops={HOTSPOTS} activeId={activeSpot} onSelect={setActiveSpot} />
           </div>
           <aside className="tour__panel" aria-live="polite">
-            <p className="eyebrow">Campus tour</p>
             <h2>{spot.label}</h2>
             <p>{spot.text}</p>
             {spotMedia.length > 0 ? (
@@ -181,7 +179,7 @@ export default function GalleryTour() {
       <section className="section section--tint">
         <div className="container">
           <div className="section-head">
-            <h2 className="section-title">Photo &amp; video gallery</h2>
+            <h2 className="section-title"><Sign icon="images-square" size={40} />Photo &amp; video gallery</h2>
           </div>
           {categories.length > 1 && (
             <div className="chip-row" role="group" aria-label="Filter gallery">
@@ -227,7 +225,7 @@ export default function GalleryTour() {
       </section>
 
       <section className="container section" id="live">
-        <h2 className="section-title">Live updates</h2>
+        <SectionHead icon="bell-ringing" title="Live updates" />
         <LiveFeed maxItems={20} />
       </section>
 

@@ -9,6 +9,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 import TimetableViewer from './components/TimetableViewer.jsx';
 import NoticeBoard from './components/NoticeBoard.jsx';
 import { Spinner } from './components/ui.jsx';
+import { PageHero, ShieldShapes } from './components/Sign.jsx';
 import Home from './pages/public/Home.jsx';
 import { useSession } from './context/SessionContext.jsx';
 import { ROLE_HOME, ROLES } from './services/authService.js';
@@ -77,11 +78,9 @@ function PortalRedirect() {
 function TimetablesPage() {
   return (
     <main className="page">
-      <header className="page-hero page-hero--compact">
-        <p className="eyebrow">Academics</p>
-        <h1>Class timetables</h1>
-        <p className="lede">Pick a class to see its weekly timetable. Tap any lesson for the teacher and venue.</p>
-      </header>
+      <PageHero icon="calendar-dots" title="Class timetables">
+        Pick a class to see its weekly timetable. Tap any lesson for the teacher and venue.
+      </PageHero>
       <section className="container section">
         <TimetableViewer allowClassPicker />
       </section>
@@ -92,11 +91,9 @@ function TimetablesPage() {
 function NoticesPage() {
   return (
     <main className="page">
-      <header className="page-hero page-hero--compact">
-        <p className="eyebrow">News</p>
-        <h1>Notice board</h1>
-        <p className="lede">Official announcements from the principal's office.</p>
-      </header>
+      <PageHero icon="megaphone" title="Notice board">
+        Official announcements from the principal's office.
+      </PageHero>
       <section className="container section">
         <NoticeBoard maxItems={50} showFilters />
       </section>
@@ -108,7 +105,6 @@ function NotFound() {
   return (
     <main className="page">
       <section className="container section empty-page">
-        <p className="eyebrow">404</p>
         <h1>We couldn't find that page</h1>
         <p>The link may be old or mistyped.</p>
         <Link className="button" to="/">
@@ -128,6 +124,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
+      <ShieldShapes />
       <ScrollAndTitle />
       <DemoBar />
       <Navbar />

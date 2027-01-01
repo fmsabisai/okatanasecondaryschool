@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from './Icon.jsx';
 import { NavLink, useSearchParams } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { portalsFor, designationLabel, rolesLabel } from '../services/roles.js';
@@ -29,6 +30,14 @@ export function usePortalSection(defaultSection) {
  */
 /** The part of the guide for each role. */
 const READER = { principal: 'principal', admin: 'principal', teacher: 'teacher', hostel: 'hostel', hostel_staff: 'hostel', parent: 'parent', learner: 'learner' };
+
+/** One icon for every section, in the menu and on the cards of the dashboards. */
+export const SECTION_ICONS = {
+  overview: 'house-line', dashboard: 'house-line', today: 'house-line', home: 'compass-tool', approvals: 'seal-check', teaching: 'chart-line-up', hub: 'file-text', records: 'file-text', hostel: 'bed', messages: 'envelope-simple', chat: 'chats-circle', audit: 'clock',
+  people: 'users-three', staff: 'key', accounts: 'identification-card', classes: 'chalkboard-teacher', lrc: 'users-four', board: 'buildings', notices: 'megaphone', announcements: 'megaphone', timetables: 'calendar-dots', timetable: 'calendar-dots', demo: 'flask', content: 'image-square', knowledge: 'info', signin: 'key',
+  activities: 'list-checks', tasks: 'list-checks', assessments: 'pencil-simple', syllabuses: 'book-open-text', settings: 'certificate', department: 'users-three', gradebook: 'chart-line-up', results: 'chart-line-up', attendance: 'check-circle', subjects: 'book', live: 'bell-ringing', profile: 'identification-card',
+  rollcall: 'list-checks', leave: 'sign-in', boarders: 'student', rooms: 'house-line', incidents: 'warning-circle', duty: 'calendar-dots'
+};
 
 export default function PortalShell({ title, sections: own, active, onSelect, children, headerExtra, wide = false, bare = false }) {
   const live = useLiveRooms();
@@ -68,13 +77,14 @@ export default function PortalShell({ title, sections: own, active, onSelect, ch
               aria-current={active === section.id ? 'page' : undefined}
               onClick={() => onSelect(section.id)}
             >
+              <Icon name={SECTION_ICONS[section.id] || SECTION_ICONS[section.id.replace(/^hub:/, '')] || 'star'} size={22} />
               <span>{section.label}</span>
               {section.badge ? <span className="badge">{section.badge}</span> : null}
             </button>
             </React.Fragment>
           ))}
         </nav>
-        <NavLink className="portal__help" to={`/guide?for=${READER[roles.find((role) => READER[role])] || 'all'}`}>Guide and videos</NavLink>
+        <NavLink className="portal__help" to={`/guide?for=${READER[roles.find((role) => READER[role])] || 'all'}`}><Icon name="play-circle" size={22} />Guide and videos</NavLink>
       </aside>
       <section className={`portal__content ${wide ? 'portal__content--wide' : ''}`}>
         <header className={bare && active !== 'chat' ? 'sr-only' : 'portal__header'}>

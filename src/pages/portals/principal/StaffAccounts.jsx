@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, ConfirmButton, EmptyState, Field, Modal, ProgressBar, Spinner } from '../../../components/ui.jsx';
+import { Alert, ConfirmButton, EmptyState, ProgressBar, Spinner } from '../../../components/ui.jsx';
 import { friendlyAuthError } from '../../../services/authService.js';
-import { SUBJECTS } from '../../../services/lmsService.js';
-import { DEPARTMENTS, ROLES } from '../../../services/roles.js';
+import { ROLES } from '../../../services/roles.js';
 import { accountOf, showCode, staffAccounts } from '../../../services/staffAccounts.js';
 import { staffMail } from '../../../services/staffMail.js';
 import { printSlips, slipMessage } from '../../../utils/staffSlips.js';
@@ -11,8 +10,6 @@ import { asset } from '../../../utils/asset.js';
 import { timeAgo } from '../../../utils/exportHelper.js';
 
 const GUIDE = 'guides/teachers-first-sign-in.pdf';
-
-const NOBODY = { name: '', role: ROLES.TEACHER, subjects: [], department: '', headOf: [], classTeacher: '', schoolEmail: '' };
 
 function StartLogin({ start, actor, run, busy }) {
   const [password, setPassword] = useState('');
@@ -61,81 +58,11 @@ function StartLogin({ start, actor, run, busy }) {
   );
 }
 
-function PersonForm({ person, onSave, onClose, busy, children }) {
-  const [form, setForm] = useState({ ...NOBODY, ...person });
-  const set = (field) => (event) => setForm({ ...form, [field]: event.target.value });
-  const toggle = (field, item) => (event) => setForm({ ...form, [field]: event.target.checked ? [...form[field], item] : form[field].filter((other) => other !== item) });
-  return (
-    <Modal open wide title={person.id ? person.name : 'Add a person'} onClose={onClose}>
-      <form
-        className="form-grid form-grid--two"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onSave({ ...form, name: form.name.trim(), schoolEmail: form.schoolEmail.trim().toLowerCase() });
-        }}
-      >
-        <Field label="Name">
-          <input required value={form.name} onChange={set('name')} />
-        </Field>
-        <Field label="Works as">
-          <select value={form.role} onChange={set('role')}>
-            <option value={ROLES.TEACHER}>Teacher</option>
-            <option value={ROLES.HOSTEL}>Hostel staff</option>
-          </select>
-        </Field>
-        <Field label="School email" hint="The personal code is sent here. Only okatanass.com addresses.">
-          <input type="email" pattern="[a-z0-9][a-z0-9._\-]*@okatanass\.com" title="An address that ends with @okatanass.com" value={form.schoolEmail} onChange={set('schoolEmail')} />
-        </Field>
-        {form.role === ROLES.TEACHER && (
-          <>
-            <Field label="Department">
-              <select value={form.department} onChange={set('department')}>
-                <option value="">Not chosen yet</option>
-                {DEPARTMENTS.map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Class teacher of" hint="For example 8A. Used only when that class has no class teacher yet.">
-              <input value={form.classTeacher} onChange={set('classTeacher')} />
-            </Field>
-            <fieldset className="span-all checkbox-grid">
-              <legend>Head of department</legend>
-              {DEPARTMENTS.map((name) => (
-                <label key={name} className="checkbox">
-                  <input type="checkbox" checked={form.headOf.includes(name)} onChange={toggle('headOf', name)} />
-                  {name}
-                </label>
-              ))}
-            </fieldset>
-            <fieldset className="span-all checkbox-grid">
-              <legend>Subjects</legend>
-              {SUBJECTS.map((subject) => (
-                <label key={subject} className="checkbox">
-                  <input type="checkbox" checked={form.subjects.includes(subject)} onChange={toggle('subjects', subject)} />
-                  {subject}
-                </label>
-              ))}
-            </fieldset>
-          </>
-        )}
-        <div className="span-all">
-          <button type="submit" className="button" disabled={busy}>
-            Save
-          </button>
-        </div>
-      </form>
-      {children}
-    </Modal>
-  );
-}
-
 /** First accounts for the teachers: the shared sign-in, who has to be confirmed, and the list. */
-export default function StaffAccounts({ users, classes, claims, actor, onManage }) {
+export default function StaffAccounts({ users, classes, claims, actor, onManage, onEdit, onAdd }) {
   const [roster, setRoster] = useState(null);
   const [codes, setCodes] = useState([]);
   const [start, setStart] = useState(undefined);
-  const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(null);
   const [note, setNote] = useState(null);
@@ -148,7 +75,7 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
 
   // Somebody of the list who already has an account must not be able to make a second one.
   useEffect(() => {
-    (roster || []).filter((item) => !item.uid && accountOf(item, users)).forEach((item) => staffAccounts.savePerson({ ...item, uid: accountOf(item, users).uid }).catch(console.warn));
+    (roster || []).filter((item) => !item.uid && accountOf(item, users)).forEach((item) => staffAccounts.linkAccount(item.id, accountOf(item, users).uid).catch(console.warn));
   }, [roster, users]);
 
   const run = async (work, done) => {
@@ -172,7 +99,7 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
   const waiting = claims.filter((claim) => !claim.code && person(claim.id));
   const codeOf = (item) => codes.find((code) => code.personId === item.id)?.id || '';
   const mailedAt = (item) => codes.find((code) => code.personId === item.id)?.mailedAt || 0;
-  const without = roster.filter((item) => !accountOf(item, users) && !claims.some((claim) => claim.id === item.id));
+  const without = roster.filter((item) => item.role !== 'office' && !accountOf(item, users) && !claims.some((claim) => claim.id === item.id));
   /** The codes of these people; whoever has none yet gets one. */
   const withCodes = async (people) => {
     const missing = people.filter((item) => !codeOf(item));
@@ -204,7 +131,7 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
       throw new Error(`The new code is made, but it was not emailed. ${error.message}`);
     }
   };
-  const open = (item) => item.department === '' && item.role !== ROLES.HOSTEL;
+  const open = (item) => !item.department && item.role === ROLES.TEACHER;
   const load = () => run(async () => {
     const added = await staffAccounts.loadRoster(roster, users);
     return added ? `${added} teachers were added.` : 'Everybody from okatanass.com is in the list already.';
@@ -288,8 +215,8 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
         <div className="section-head">
           <h2>Teachers</h2>
           <div className="button-row">
-            <button type="button" className="button button--ghost button--small" disabled={busy} onClick={() => setEditing(NOBODY)}>
-              Add a person
+            <button type="button" className="button button--ghost button--small" disabled={busy} onClick={onAdd}>
+              Add a new staff member
             </button>
             <button type="button" className={`button button--small ${roster.length ? 'button--ghost' : ''}`} disabled={busy} onClick={load}>
               {roster.length ? 'Add missing teachers from okatanass.com' : 'Load the teachers of okatanass.com'}
@@ -321,10 +248,10 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
                       <tr key={item.id}>
                         <td>
                           {item.name}
-                          {item.headOf.length > 0 && <small className="block muted">Head of department</small>}
+                          {item.headOf?.length > 0 && <small className="block muted">Head of department</small>}
                         </td>
                         <td>{(account?.headOf?.[0] || account?.department || item.department) || <span className="muted">Not chosen</span>}</td>
-                        <td>{(account?.subjects?.length ? account.subjects : item.subjects).join(', ')}</td>
+                        <td>{(account?.subjects?.length ? account.subjects : item.subjects || []).join(', ')}</td>
                         <td>{item.classTeacher}</td>
                         <td>
                           {account ? (
@@ -336,7 +263,7 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
                             <span className="tag tag--ochre">{claim.code ? 'Being made' : 'Confirm above'}</span>
                           ) : (
                             <>
-                              <span className="muted">Not yet</span>
+                              <span className="muted">{item.role === 'office' ? 'Not needed' : 'Not yet'}</span>
                               {codeOf(item) && <small className="block staff-code">{showCode(codeOf(item))}</small>}
                               {mailedAt(item) > 0 && <small className="block muted">Emailed {timeAgo(mailedAt(item))}</small>}
                             </>
@@ -356,17 +283,27 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
                             </>
                           ) : (
                             <>
-                              {!claim && item.schoolEmail && !mailedAt(item) && (
+                              {!claim && item.role !== 'office' && item.schoolEmail && !mailedAt(item) && (
                                 <button type="button" className="button button--small" disabled={busy} onClick={() => run(async () => mail(await withCodes([item])))}>
                                   Email code
                                 </button>
                               )}{' '}
-                              {!claim && (mailedAt(item) || !item.schoolEmail) && (
+                              {!claim && item.role !== 'office' && (mailedAt(item) || !item.schoolEmail) && (
                                 <ConfirmButton className="button button--ghost button--small" confirmText={`${item.schoolEmail ? 'Email a new code' : 'Make a new code'}? The old one stops working.`} disabled={busy} onConfirm={() => run(() => newCode(item))}>
                                   {item.schoolEmail ? 'Email new code' : 'New code'}
                                 </ConfirmButton>
                               )}{' '}
-                              <button type="button" className="button button--ghost button--small" onClick={() => setEditing(item)}>
+                              {!claim && item.role !== 'office' && (
+                                <button
+                                  type="button"
+                                  className="button button--ghost button--small"
+                                  disabled={busy}
+                                  onClick={() => run(async () => { const [{ code }] = await withCodes([item]); await navigator.clipboard.writeText(slipMessage(item, code)); }, `The message for ${item.name} is copied. Paste it in a chat with this teacher only.`)}
+                                >
+                                  Copy as message
+                                </button>
+                              )}{' '}
+                              <button type="button" className="button button--ghost button--small" onClick={() => onEdit(item.id)}>
                                 Edit
                               </button>
                             </>
@@ -381,33 +318,6 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
           </>
         )}
       </section>
-      {editing && (
-        <PersonForm person={editing} busy={busy} onClose={() => setEditing(null)} onSave={(item) => run(() => staffAccounts.savePerson(item, item.id ? codeOf(item) : ''), `${item.name} was saved.`).then((ok) => ok && setEditing(null))}>
-          {editing.id && !claims.some((claim) => claim.id === editing.id) && (
-            <div className="account-editor__danger">
-              <ConfirmButton className="button button--ghost button--small" confirmText={`Make ${editing.schoolEmail ? 'and email ' : ''}a new code? The old one stops working.`} disabled={busy} onConfirm={() => run(() => newCode(editing)).then((ok) => ok && setEditing(null))}>
-                {editing.schoolEmail ? 'Email new code' : 'New code'}
-              </ConfirmButton>
-              <button
-                type="button"
-                className="button button--ghost button--small"
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    const [{ code }] = await withCodes([editing]);
-                    await navigator.clipboard.writeText(slipMessage(editing, code));
-                  }, `The message for ${editing.name} is copied. Paste it in a chat with this teacher only.`).then((ok) => ok && setEditing(null))
-                }
-              >
-                Copy as a message
-              </button>
-              <ConfirmButton className="button button--ghost button--small" confirmText="Remove from the list and from the staff page?" disabled={busy} onConfirm={() => run(() => staffAccounts.removePerson(editing.id, codeOf(editing)), `${editing.name} was removed.`).then((ok) => ok && setEditing(null))}>
-                Remove from the list
-              </ConfirmButton>
-            </div>
-          )}
-        </PersonForm>
-      )}
     </div>
   );
 }

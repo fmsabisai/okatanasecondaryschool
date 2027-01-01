@@ -98,7 +98,6 @@ export default function ProtectedRoute({ roles, requireVerifiedEmail = false, re
     };
     return (
       <main className="page container section narrow">
-        <p className="eyebrow">One more step</p>
         <h1>Verify your email address</h1>
         <p>
           To protect learners' information, the school only shows results and attendance to parents who have confirmed the email
