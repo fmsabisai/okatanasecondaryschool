@@ -80,7 +80,8 @@ export function mergeStaff({ cards, roster, classes, photos }) {
   return [...own, ...others]
     .map(({ person, ...card }) => ({
       ...card,
-      photoURL: card.photoURL || photoOf(card.displayName, photos),
+      // An address of the old small pictures is not an own photo.
+      photoURL: (!/\/photos\/staff\//.test(card.photoURL || '') && card.photoURL) || photoOf(card.displayName, photos),
       classes: [
         ...classes.filter((item) => (item.classTeacherUid ? item.classTeacherUid === card.id : sameName(item.classTeacherName, card.displayName))).map((item) => item.name),
         // The portal knows better than the list who has a class now.

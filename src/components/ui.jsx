@@ -87,7 +87,7 @@ export function Field({ label, hint, error, children, className = '' }) {
   );
 }
 
-export function Modal({ title, open, onClose, children, wide = false }) {
+export function Modal({ title, open, onClose, children, wide = false, bare = '' }) {
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -112,14 +112,14 @@ export function Modal({ title, open, onClose, children, wide = false }) {
   if (!open) return null;
   return (
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div className={`modal ${wide ? 'modal--wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={dialogRef}>
-        <header className="modal__header">
+      <div className={`modal ${wide ? 'modal--wide' : ''} ${bare}`} role="dialog" aria-modal="true" aria-label={title} ref={dialogRef}>
+        {!bare && <header className="modal__header">
           <h2>{title}</h2>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close">
             ×
           </button>
-        </header>
-        <div className="modal__body">{children}</div>
+        </header>}
+        {bare ? children : <div className="modal__body">{children}</div>}
       </div>
     </div>
   );

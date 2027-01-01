@@ -3,67 +3,80 @@
   {
    "name": "Markus Hango",
    "file": "markus-hango.jpg",
-   "source": "https://okatanass.com/assets/images/principal.jpg"
+   "source": "https://okatanass.com/assets/images/principal.jpg",
+   "portrait": "markus-hango"
   },
   {
    "name": "Nsundano Robert",
    "file": "nsundano-robert.jpg",
-   "source": "https://okatanass.com/assets/images/hod-03.jpg"
+   "source": "https://okatanass.com/assets/images/hod-03.jpg",
+   "portrait": "nsundano-robert"
   },
   {
    "name": "Angela Ekandjo",
    "file": "angela-ekandjo.jpg",
-   "source": "https://okatanass.com/assets/images/hod-02.jpg"
+   "source": "https://okatanass.com/assets/images/hod-02.jpg",
+   "portrait": "angela-ekandjo"
   },
   {
    "name": "Aino Iindongo",
    "file": "aino-iindongo.jpg",
-   "source": "https://okatanass.com/assets/images/hod-01.jpg"
+   "source": "https://okatanass.com/assets/images/hod-01.jpg",
+   "portrait": "aino-iindongo"
   },
   {
    "name": "Ndapunikwa Abisai",
    "file": "ndapunikwa-abisai.jpg",
-   "source": "https://okatanass.com/assets/images/staff-02.jpg"
+   "source": "https://okatanass.com/assets/images/staff-02.jpg",
+   "portrait": "ndapunikwa-abisai"
   },
   {
    "name": "Justina Anyala",
    "file": "justina-anyala.jpg",
-   "source": "https://okatanass.com/assets/images/staff-01.jpg"
+   "source": "https://okatanass.com/assets/images/staff-01.jpg",
+   "portrait": "justina-anyala"
   },
   {
    "name": "Gotlieb Ashipala",
    "file": "gotlieb-ashipala.jpg",
-   "source": "https://okatanass.com/assets/images/staff-18.jpg"
+   "source": "https://okatanass.com/assets/images/staff-18.jpg",
+   "portrait": "gotlieb-ashipala"
   },
   {
    "name": "Leophelia Caparros",
    "file": "leophelia-caparros.jpg",
-   "source": "https://okatanass.com/assets/images/staff-03.jpg"
+   "source": "https://okatanass.com/assets/images/staff-03.jpg",
+   "portrait": "leophelia-caparros"
   },
   {
    "name": "Selma Gideon",
    "file": "selma-gideon.jpg",
-   "source": "https://okatanass.com/assets/images/staff-10.jpg"
+   "source": "https://okatanass.com/assets/images/staff-10.jpg",
+   "portrait": "selma-gideon"
   },
   {
    "name": "Petrina Haitamba",
    "file": "petrina-haitamba.jpg",
-   "source": "https://okatanass.com/assets/images/staff-04.jpg"
+   "source": "https://okatanass.com/assets/images/staff-04.jpg",
+   "portrait": "petrina-haitamba"
   },
   {
    "name": "Veronika Iipumbu",
    "file": "veronika-iipumbu.jpg",
-   "source": "https://okatanass.com/assets/images/staff-07.jpg"
+   "source": "https://okatanass.com/assets/images/staff-07.jpg",
+   "portrait": "veronika-iipumbu"
   },
   {
    "name": "Efraim Ismael",
    "file": "efraim-ismael.jpg",
-   "source": "https://okatanass.com/assets/images/staff-20.jpg"
+   "source": "https://okatanass.com/assets/images/staff-20.jpg",
+   "portrait": "efraim-ismael"
   },
   {
    "name": "Loini Johannes",
    "file": "loini-johannes.jpg",
-   "source": "https://okatanass.com/assets/images/staff-06.jpg"
+   "source": "https://okatanass.com/assets/images/staff-06.jpg",
+   "portrait": "loini-johannes"
   },
   {
    "name": "Julia Shikongo",
@@ -73,47 +86,56 @@
   {
    "name": "Paulinus Kakelo",
    "file": "paulinus-kakelo.jpg",
-   "source": "https://okatanass.com/assets/images/staff-21.jpg"
+   "source": "https://okatanass.com/assets/images/staff-21.jpg",
+   "portrait": "paulinus-kakelo"
   },
   {
    "name": "Douglas Kambinda",
    "file": "douglas-kambinda.jpg",
-   "source": "https://okatanass.com/assets/images/staff-23.jpg"
+   "source": "https://okatanass.com/assets/images/staff-23.jpg",
+   "portrait": "douglas-kambinda"
   },
   {
    "name": "Helaria Kamhulu",
    "file": "helaria-kamhulu.jpg",
-   "source": "https://okatanass.com/assets/images/staff-05.jpg"
+   "source": "https://okatanass.com/assets/images/staff-05.jpg",
+   "portrait": "helaria-kamhulu"
   },
   {
    "name": "Theo Kandume",
    "file": "theo-kandume.jpg",
-   "source": "https://okatanass.com/assets/images/staff-22.jpg"
+   "source": "https://okatanass.com/assets/images/staff-22.jpg",
+   "portrait": "theo-kandume"
   },
   {
    "name": "Hosea Makili",
    "file": "hosea-makili.jpg",
-   "source": "https://okatanass.com/assets/images/staff-24.jpg"
+   "source": "https://okatanass.com/assets/images/staff-24.jpg",
+   "portrait": "hosea-makili"
   },
   {
    "name": "Lukas Mbenge",
    "file": "lukas-mbenge.jpg",
-   "source": "https://okatanass.com/assets/images/staff-28.jpg"
+   "source": "https://okatanass.com/assets/images/staff-28.jpg",
+   "portrait": "lukas-mbenge"
   },
   {
    "name": "Petronela Milunga",
    "file": "petronela-milunga.jpg",
-   "source": "https://okatanass.com/assets/images/staff-12.jpg"
+   "source": "https://okatanass.com/assets/images/staff-12.jpg",
+   "portrait": "petronela-milunga"
   },
   {
    "name": "Herta Nabot",
    "file": "herta-nabot.jpg",
-   "source": "https://okatanass.com/assets/images/staff-09.jpg"
+   "source": "https://okatanass.com/assets/images/staff-09.jpg",
+   "portrait": "herta-nabot"
   },
   {
    "name": "Auguste Negongo",
    "file": "auguste-negongo.jpg",
-   "source": "https://okatanass.com/assets/images/staff-11.jpg"
+   "source": "https://okatanass.com/assets/images/staff-11.jpg",
+   "portrait": "auguste-negongo"
   },
   {
    "name": "Frans Nelongo",
@@ -123,42 +145,50 @@
   {
    "name": "Paskali Nelumbu",
    "file": "paskali-nelumbu.jpg",
-   "source": "https://okatanass.com/assets/images/staff-26.jpg"
+   "source": "https://okatanass.com/assets/images/staff-26.jpg",
+   "portrait": "paskali-nelumbu"
   },
   {
    "name": "Calvin Shamu",
    "file": "calvin-shamu.jpg",
-   "source": "https://okatanass.com/assets/images/staff-19.jpg"
+   "source": "https://okatanass.com/assets/images/staff-19.jpg",
+   "portrait": "calvin-shamu"
   },
   {
    "name": "Mahevo Shigwedha",
    "file": "mahevo-shigwedha.jpg",
-   "source": "https://okatanass.com/assets/images/staff-08.jpg"
+   "source": "https://okatanass.com/assets/images/staff-08.jpg",
+   "portrait": "mahevo-shigwedha"
   },
   {
    "name": "Loini Shimwetheleni",
    "file": "loini-shimwetheleni.jpg",
-   "source": "https://okatanass.com/assets/images/staff-16.jpg"
+   "source": "https://okatanass.com/assets/images/staff-16.jpg",
+   "portrait": "loini-shimwetheleni"
   },
   {
    "name": "Hileni Shiningayamwe",
    "file": "hileni-shiningayamwe.jpg",
-   "source": "https://okatanass.com/assets/images/staff-15.jpg"
+   "source": "https://okatanass.com/assets/images/staff-15.jpg",
+   "portrait": "hileni-shiningayamwe"
   },
   {
    "name": "Loide Shiweda",
    "file": "loide-shiweda.jpg",
-   "source": "https://okatanass.com/assets/images/staff-14.jpg"
+   "source": "https://okatanass.com/assets/images/staff-14.jpg",
+   "portrait": "loide-shiweda"
   },
   {
    "name": "Lusia Silvanus",
    "file": "lusia-silvanus.jpg",
-   "source": "https://okatanass.com/assets/images/staff-13.jpg"
+   "source": "https://okatanass.com/assets/images/staff-13.jpg",
+   "portrait": "lusia-silvanus"
   },
   {
    "name": "Aili Uugulu",
    "file": "aili-uugulu.jpg",
-   "source": "https://okatanass.com/assets/images/staff-17.jpg"
+   "source": "https://okatanass.com/assets/images/staff-17.jpg",
+   "portrait": "aili-uugulu"
   }
  ]
 }

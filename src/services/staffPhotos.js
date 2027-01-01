@@ -1,4 +1,5 @@
-/** The staff photos of okatanass.com (data/staff-photos.json), for everybody who has not added an own photo. */
+/** The staff photos (data/staff-photos.json), for everybody who has not added an own photo: the school's portraits of 2024 in
+    public/portraits, or else the small picture from okatanass.com. */
 import { useEffect, useState } from 'react';
 import { asset } from '../utils/asset.js';
 import { sameName } from './names.js';
@@ -15,8 +16,12 @@ export const loadStaffPhotos = () =>
 
 export function photoOf(name, photos) {
   const found = photos.find((item) => sameName(item.name, name));
-  return found ? asset(`photos/staff/${found.file}`) : '';
+  if (!found) return '';
+  return asset(found.portrait ? `portraits/${found.portrait}-s.webp` : `photos/staff/${found.file}`);
 }
+
+/** The large portrait (two to three) that belongs to a small one, '' when there is only the small one. */
+export const portraitOf = (photoURL) => (/\/portraits\/[a-z-]+-s\.webp$/.test(photoURL || '') ? photoURL.replace(/-s\.webp$/, '.webp') : '');
 
 /** The photo of one staff member, '' while it loads or when there is none. */
 export function useStaffPhoto(name) {

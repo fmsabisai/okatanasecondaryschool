@@ -1,144 +1,148 @@
-# Okatana Secondary School — Web Portal & LMS
+<p align="center"><a href="https://okatanasecondaryschool.web.app"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/banner-still.webp"><img src=".github/readme/banner.webp" width="100%" alt="Okatana Secondary School: the website and the portal for teachers, learners, parents, the principal and the hostel. The school crest turns and Tate Pasi, the helper, waves."></picture></a></p>
 
-Public website and learning management system for **Okatana Secondary School** (Ekuku, Okatana · Oshana Region, Namibia).
-React 18 + Vite, Firebase (Auth, Firestore, Realtime Database, Hosting — all on the free Spark plan), with a repository layer that can be
-switched to a Node.js REST API on Hostinger later without changing the screens.
+<p align="center">
+<a href="https://okatanasecondaryschool.web.app/portal"><img src=".github/readme/button-open.png" height="46" alt="Open the portal"></a>&nbsp;
+<a href="https://okatanasecondaryschool.web.app/guide"><img src=".github/readme/button-watch.png" height="46" alt="Watch the films"></a>&nbsp;
+<a href="#booklets-to-print"><img src=".github/readme/button-print.png" height="46" alt="Print a booklet"></a>&nbsp;
+<a href="#try-everything-without-risk"><img src=".github/readme/button-demo.png" height="46" alt="Try the demo"></a>
+</p>
 
-## What is included
+This is the home of **[okatanasecondaryschool.web.app](https://okatanasecondaryschool.web.app)**, the website of Okatana Secondary School in Oshana, Namibia. Everybody can read the notices, the timetables and the staff page. Behind the login, teachers enter marks, the principal approves them, and learners and parents follow everything on their phone.
 
-| Area | Where |
-| --- | --- |
-| Public site: hero carousel, announcements ticker, notice board, interactive timetables, staff directory, LRC, hostel life, extra-curricular, gallery with lightbox, illustrated campus tour with hotspots, live event feed, "people online" counter | `src/pages/public`, `src/components` |
-| School assistant (RAG) grounded only in `public/data/school_kb.json` + principal-approved entries | `src/services/ragService.js`, `src/components/RAGChatWidget.jsx` |
-| Principal dashboard: live teacher activity feed, pending-grading counts per teacher, append-only audit log, account provisioning (single + CSV bulk), parent–learner links, classes, announcements, timetables, website content, assistant knowledge | `src/pages/portals/PrincipalDashboard.jsx` |
-| Teacher portal: activity manager (manual or online submission), mark entry, live gradebook / test series logger, attendance register, class notices, parent messaging, timetable editor, public profile | `src/pages/portals/TeacherPortal.jsx` |
-| Learner portal: dashboard with today's timetable, term-by-term test series log, online task submission and feedback, attendance, notices & LRC | `src/pages/portals/LearnerPortal.jsx` |
-| Parent portal: child selector, live results and feedback, attendance, private chat with the child's teachers, class announcements | `src/pages/portals/ParentPortal.jsx` |
-| Security rules | `firestore.rules`, `database.rules.json` |
-| Role → custom-claim sync | `functions/index.js` |
-| One-click Windows deploy | `deploy.bat` |
+Point the camera of your phone at a code:
 
-### How a mark reaches the families
-A mark is saved with `released: false`. The teacher and the principal see it at once. Learners and parents see it only after
-the principal approves it in the Principal's Hub, under Approve marks. The security rules refuse unreleased marks to families.
+<table>
+<tr><td align="center" width="20%"><a href="https://okatanasecondaryschool.web.app"><img src=".github/readme/qr/website.png" width="150" alt="QR code: Website"></a><br><b>Website</b></td><td align="center" width="20%"><a href="https://okatanasecondaryschool.web.app/portal"><img src=".github/readme/qr/portal.png" width="150" alt="QR code: Portal"></a><br><b>Portal</b></td><td align="center" width="20%"><a href="https://okatanasecondaryschool.web.app/guide"><img src=".github/readme/qr/guide.png" width="150" alt="QR code: Guide and films"></a><br><b>Guide and films</b></td><td align="center" width="20%"><a href="https://fmsabisai.github.io/okatanasecondaryschool/media/okatana-portal-training.pptx"><img src=".github/readme/qr/presentation.png" width="150" alt="QR code: PowerPoint"></a><br><b>PowerPoint</b></td><td align="center" width="20%"><a href="https://okatanass.com/mail"><img src=".github/readme/qr/email.png" width="150" alt="QR code: School email"></a><br><b>School email</b></td></tr>
+</table>
 
-* Tasks & online grading: `lms.recordGrade()` saves, `lms.approveActivityMarks()` releases.
-* Record sheets of Teacher Hub: the teacher sends a term (`recordSheets/{class}_t{term}`), the principal approves it, and each
-  learner gets an own line in `learners/{learner}/reports`.
+## See it move
 
-### Teacher Hub
-`public/hub` is Teacher Hub (the program of teachers-hub-na.web.app) built for this school. Do not edit it here: it is made from
-the repository `teachers-hub` with `node tools/edition.mjs okatana <this folder>/public/hub`. It is shown in a frame by
-`src/components/HubFrame.jsx` and uses the account and the database of the portal through `src/services/hubBridge.js`.
-The AI drafts run through the teacher's Google account on Teachers Hub.
+<p align="center"><a href="https://okatanasecondaryschool.web.app/guide/tour"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/films/tour.webp"><img src=".github/readme/trailer.webp" width="100%" alt="Moving pictures from the films: a teacher enters a mark, the principal approves it, a parent sees it on the phone."></picture></a><br><a href="https://okatanasecondaryschool.web.app/guide/tour"><b>Watch the portal in one minute, with sound</b></a></p>
 
-### Live chat
-`src/services/liveChatService.js` explains it. Messages are in the Realtime Database under a random key for each room; only
-people who belong in the room can read its key in Firestore. The free plan allows 100 connections at the same time.
+## How a mark reaches the family
 
-### Hostel Hub
-Roll call, leave, rooms and beds, incidents and the duty roster: `src/pages/portals/hostel/HostelDesk.jsx`.
+<p align="center"><a href="https://okatanasecondaryschool.web.app/guide/marks"><img src=".github/readme/way.webp" width="100%" alt="One: the teacher types the mark and a short comment. Two: the principal approves it, or sends it back with a note. Three: the family sees it on the phone. Learners and parents never see a mark that the principal has not approved."></a></p>
 
-### Tests
-`npm test` checks the calls to the data layer. `npm run test:rules` checks the security rules with the Firebase emulators (needs Java).
+## Ten short films
 
-### How the assistant avoids hallucinating
-It never generates text. It embeds the knowledge base in the browser (all-MiniLM-L6-v2 via Transformers.js; keyword
-BM25 fallback if the model can't load), retrieves the best passage, and only answers if the passage clears a similarity
-threshold **and** shares meaningful words with the question. The reply is the passage itself, with its source.
-Otherwise it gives the office phone, WhatsApp and email.
+Press a picture to watch, or scan its code. All films have a voice and subtitles. The people and the marks in them are invented.
 
-## First deployment (Windows)
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/tour"><img src=".github/readme/films/tour.webp" width="100%" alt="Film: The portal in one minute. Press to watch, or scan the QR code."></a><br>What it is, and who finds what.<br><a href="https://okatanasecondaryschool.web.app/guide/tour"><b>Watch it, with all 6 steps in pictures</b></a></td>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/marks"><img src=".github/readme/films/marks.webp" width="100%" alt="Film: From the mark book to the parent. Press to watch, or scan the QR code."></a><br>A teacher enters a topic task, a topic test, an investigation and a project in two subjects. Then we look at the phone of the parent.<br><a href="https://okatanasecondaryschool.web.app/guide/marks"><b>Watch it, with all 29 steps in pictures</b></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/first-sign-in"><img src=".github/readme/films/first-sign-in.webp" width="100%" alt="Film: The first sign-in of a teacher. Press to watch, or scan the QR code."></a><br>From the email with your code to your own account.<br><a href="https://okatanasecondaryschool.web.app/guide/first-sign-in"><b>Watch it, with all 11 steps in pictures</b></a></td>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/teacher"><img src=".github/readme/films/teacher.webp" width="100%" alt="Film: A school day of a teacher. Press to watch, or scan the QR code."></a><br>Attendance, an online task, a message and the official record sheet.<br><a href="https://okatanasecondaryschool.web.app/guide/teacher"><b>Watch it, with all 10 steps in pictures</b></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/parent"><img src=".github/readme/films/parent.webp" width="100%" alt="Film: The Family Hub for parents. Press to watch, or scan the QR code."></a><br>Marks, attendance, messages and leave, on your phone.<br><a href="https://okatanasecondaryschool.web.app/guide/parent"><b>Watch it, with all 10 steps in pictures</b></a></td>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/learner"><img src=".github/readme/films/learner.webp" width="100%" alt="Film: The Family Hub for learners. Press to watch, or scan the QR code."></a><br>Your timetable, your tasks and your marks.<br><a href="https://okatanasecondaryschool.web.app/guide/learner"><b>Watch it, with all 7 steps in pictures</b></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/principal"><img src=".github/readme/films/principal.webp" width="100%" alt="Film: The Principal's Hub. Press to watch, or scan the QR code."></a><br>Approve marks, send codes, write notices, and see how the school is doing.<br><a href="https://okatanasecondaryschool.web.app/guide/principal"><b>Watch it, with all 8 steps in pictures</b></a></td>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/hostel"><img src=".github/readme/films/hostel.webp" width="100%" alt="Film: The Hostel Hub. Press to watch, or scan the QR code."></a><br>Roll call, leave and rooms.<br><a href="https://okatanasecondaryschool.web.app/guide/hostel"><b>Watch it, with all 5 steps in pictures</b></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/email"><img src=".github/readme/films/email.webp" width="100%" alt="Film: Your school email. Press to watch, or scan the QR code."></a><br>Read, write and find emails with Okatana Mail.<br><a href="https://okatanasecondaryschool.web.app/guide/email"><b>Watch it, with all 12 steps in pictures</b></a></td>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/demo"><img src=".github/readme/films/demo.webp" width="100%" alt="Film: Demo mode: try everything first. Press to watch, or scan the QR code."></a><br>Practice users, dummy marks, and a switch.<br><a href="https://okatanasecondaryschool.web.app/guide/demo"><b>Watch it, with all 6 steps in pictures</b></a></td>
+</tr>
+</table>
 
-1. Install **Node.js LTS** from nodejs.org.
-2. In the [Firebase console](https://console.firebase.google.com/project/okatanasecondaryschool):
-   - **Authentication → Sign-in method:** enable *Email/Password*.
-   - **Firestore Database:** create the database (production mode).
-   - **Realtime Database:** create the database (locked mode). Its URL must be `https://okatanasecondaryschool-default-rtdb.firebaseio.com`.
-3. Double-click **`deploy.bat`** (sign in to Firebase when the browser opens). It installs, builds and deploys
-   Hosting plus all security rules and indexes. Cloud Storage is **not** needed.
-4. Immediately open `https://okatanasecondaryschool.web.app/portal/login`, choose **First-time setup** and create the
-   principal account. This tab disappears permanently once used.
-5. In the dashboard: add classes → create teacher accounts → import learners → create parents and link them.
-6. Optional (needs the Blaze plan): `deploy.bat all` also deploys the Cloud Function that mirrors roles into Auth custom
-   claims and disables the sign-in of accounts set to *Disabled*. If your Firestore location is not `nam5`, set
-   `FIRESTORE_TRIGGER_REGION` in `functions/.env` first.
-7. Connect `www.okatanass.com` under **Hosting → Add custom domain**.
+## Booklets to print
 
-### Large learner imports
-Firebase limits account creation from a browser to roughly 100 accounts per hour per network. For a whole intake use
-`node scripts/importLearners.mjs learners.csv` (instructions at the top of the file). Keep the service-account key and
-the results file private.
+On the letterhead of the school, with a picture of every step. Press a card to open it, or scan its code.
 
-## Roles and positions
-An account can hold several **roles** (each opens a portal; people with more than one get a portal switcher):
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-teacher.pdf"><img src=".github/readme/booklets/teacher.webp" width="100%" alt="Booklet for teachers. Press to open, or scan the QR code."></a></td>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-parent.pdf"><img src=".github/readme/booklets/parent.webp" width="100%" alt="Booklet for parents. Press to open, or scan the QR code."></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-learner.pdf"><img src=".github/readme/booklets/learner.webp" width="100%" alt="Booklet for learners and the LRC. Press to open, or scan the QR code."></a></td>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-principal.pdf"><img src=".github/readme/booklets/principal.webp" width="100%" alt="Booklet for the principal. Press to open, or scan the QR code."></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-hostel.pdf"><img src=".github/readme/booklets/hostel.webp" width="100%" alt="Booklet for the hostel. Press to open, or scan the QR code."></a></td>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-email.pdf"><img src=".github/readme/booklets/email.webp" width="100%" alt="Booklet for school email. Press to open, or scan the QR code."></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-demo.pdf"><img src=".github/readme/booklets/demo.webp" width="100%" alt="Demo mode: who does what. Press to open, or scan the QR code."></a></td>
+<td width="50%" valign="top"><a href="https://fmsabisai.github.io/okatanasecondaryschool/media/okatana-portal-training.pptx"><img src=".github/readme/booklets/training.webp" width="100%" alt="PowerPoint for a training. Press to open, or scan the QR code."></a></td>
+</tr>
+</table>
 
-| Role | Can do |
-| --- | --- |
-| Principal | Everything, plus the audit log, live teacher activity feed and appointing administrators |
-| School Administrator | Accounts, classes, LRC, school board, announcements, timetables, website content (cannot create or change principal/administrator accounts or read the audit log) |
-| Teacher | Activities, marks, attendance, class notices, parent messages |
-| Hostel staff | Boarders list, hostel notices, messages with boarders' parents |
-| Parent / Guardian | Linked children's results and attendance, messages to their teachers (and hostel staff for boarders) |
-| Learner | Own timetable, marks, tasks, notices (cannot be combined with other roles) |
+## Who finds what
 
-A teacher who is also a parent simply has both roles ticked. **Positions** (Head of Department with its department,
-Deputy Principal, Hostel Matron, Hostel Superintendent, Secretary, ... or any typed title) are shown in the staff
-directory and accounts list; they describe a person but do not change permissions.
+| Who | Where | What they do there | See | Print |
+|---|---|---|:-:|:-:|
+| **Principal** | Principal's Hub | Approves marks before families see them, manages accounts, notices and timetables, and teaches too. | [Film](https://okatanasecondaryschool.web.app/guide/principal) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-principal.pdf) |
+| **School office** | School administration | Makes accounts, links parents to learners and keeps classes and timetables up to date. | [Film](https://okatanasecondaryschool.web.app/guide/principal) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-principal.pdf) |
+| **Teacher** | Teacher Hub | Gives tasks and tests, enters marks, takes attendance and writes to parents and learners. | [Film](https://okatanasecondaryschool.web.app/guide/teacher) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-teacher.pdf) |
+| **Learner** | Family Hub | Sees the timetable, tasks, notices and approved marks, and hands in work online. | [Film](https://okatanasecondaryschool.web.app/guide/learner) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-learner.pdf) |
+| **LRC member** | Family Hub and LRC page | Is a learner with an extra task: has a card on the public LRC page and speaks for the learners. | [Film](https://okatanasecondaryschool.web.app/guide/learner) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-learner.pdf) |
+| **Parent** | Family Hub | Follows the marks, attendance and notices of their children, and writes to teachers. | [Film](https://okatanasecondaryschool.web.app/guide/parent) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-parent.pdf) |
+| **Hostel staff** | Hostel Hub | Gives beds, takes the roll call and handles leave and incidents. | [Film](https://okatanasecondaryschool.web.app/guide/hostel) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-hostel.pdf) |
 
-**LRC:** under *LRC* create portfolios. "Two slots" creates the same portfolio once for girls and once for boys. Add
-learners to the LRC, then open a learner's account (Manage) to give them portfolios, a photo and a message. A slot can
-only go to a learner of the matching gender, so record each learner's gender. The public LRC page updates immediately.
+Not sure? Ask **Tate Pasi**, the helper in the corner of the [website](https://okatanasecondaryschool.web.app). He answers from information that the school has checked, and shows the right film.
 
-**School board:** under *School board* add members with position, term and photo; they appear on the public
-`/board` page.
+## Try everything without risk
 
-## Roles and positions
-An account can hold several **roles** (each opens a portal; people with more than one get a portal switcher):
+The **demo mode** is a second school with invented people: a principal, ten teachers, ten learners, three members of the LRC, two parents, the office and the hostel. It has its own database, so real learners and real marks are never touched.
 
-| Role | Can do |
-| --- | --- |
-| Principal | Everything, plus the audit log, live teacher activity feed and appointing administrators |
-| School Administrator | Accounts, classes, LRC, school board, announcements, timetables, website content (cannot create or change principal/administrator accounts or read the audit log) |
-| Teacher | Activities, marks, attendance, class notices, parent messages |
-| Hostel staff | Boarders list, hostel notices, messages with boarders' parents |
-| Parent / Guardian | Linked children's results and attendance, messages to their teachers (and hostel staff for boarders) |
-| Learner | Own timetable, marks, tasks, notices (cannot be combined with other roles) |
+1. The principal opens **Demo mode** in the Principal's Hub and switches it on.
+2. Print the cards there, and give one to each tester. The passwords are only on these cards.
+3. Testers open the [sign-in page](https://okatanasecondaryschool.web.app/portal/login) and press **Open the demo**.
+4. When the test is over, the principal switches it off. The practice users are gone at once.
 
-A teacher who is also a parent simply has both roles ticked. **Positions** (Head of Department with its department,
-Deputy Principal, Hostel Matron, Hostel Superintendent, Secretary, ... or any typed title) are shown in the staff
-directory and accounts list; they describe a person but do not change permissions.
+<p align="center"><a href="https://okatanasecondaryschool.web.app/guide/demo"><b>Watch how it works</b></a> or <a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-demo.pdf"><b>print who does what</b></a></p>
 
-**LRC:** under *LRC* create portfolios. "Two slots" creates the same portfolio once for girls and once for boys. Add
-learners to the LRC, then open a learner's account (Manage) to give them portfolios, a photo and a message. A slot can
-only go to a learner of the matching gender, so record each learner's gender. The public LRC page updates immediately.
+## Questions
 
-**School board:** under *School board* add members with position, term and photo; they appear on the public
-`/board` page.
+<details><summary><b>I forgot my password. What now?</b></summary><br>On the sign-in page, press "Forgot password" and type your username. If you added a Google email, a link comes to it. Otherwise ask the school office: 065 221 310.</details>
+<details><summary><b>Where do I get my personal code?</b></summary><br>The principal emails it to your okatanass.com address. Look in the spam folder too. If it is not there, ask for a new one; the old code then stops working.</details>
+<details><summary><b>I entered marks, but the parents do not see them.</b></summary><br>Marks go to the principal first. Learners and parents see them as soon as the principal has approved them. The status stands next to each mark.</details>
+<details><summary><b>I made a mistake in a mark that is already approved.</b></summary><br>Correct it in the same list and save. The new mark waits for the principal again before the family sees it.</details>
+<details><summary><b>A learner was absent for the test. Do I type a zero?</b></summary><br>No. Tick "Absent" next to the name. A zero would count as a mark.</details>
+<details><summary><b>I have two children at the school.</b></summary><br>You need only one account. Choose the child at the top of the page. If a child is missing, ask the school office to link it to your account.</details>
+<details><summary><b>How does a parent or a learner get an account?</b></summary><br>The school office makes the accounts and gives you the username and the first password.</details>
+<details><summary><b>How much data does a video use?</b></summary><br>The size stands under every video. The pictures use much less: a whole guide with pictures needs less than one photo from a phone camera.</details>
+<details><summary><b>Can I break something in the demo mode?</b></summary><br>No. The demo has its own database with invented people. Real learners, teachers and marks are not touched, and the principal can set the demo back to the start.</details>
+<details><summary><b>Where do I get a demo password?</b></summary><br>From the principal. In the Principal's Hub, "Demo mode" prints a card for every practice user.</details>
+<details><summary><b>I cannot sign in to my school email.</b></summary><br>Type only the first part of your address, without "@okatanass.com". If you forgot the password, the school office can set a new one.</details>
 
-## Photos, videos and documents without Cloud Storage
-Firebase Cloud Storage now requires the paid Blaze plan, so this site does not use it:
+<details>
+<summary><b>All QR codes, to print or to share</b></summary><br>
 
-- **Photos** (staff, LRC, hero slides, gallery, live updates, learners' photos of written work) are resized and
-  compressed in the browser and saved inside Firestore (free tier: 1 GB, enough for thousands of photos).
-- **Videos** are added as YouTube links (can be "Unlisted") or Google Drive links.
-- **Worksheets and learners' PDF/Word work** are shared as Google Drive links with sharing set to
-  "Anyone with the link".
+<table>
+<tr><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/tour"><img src=".github/readme/qr/film-tour.png" width="150" alt="QR code: The portal in one minute"></a><br><b>The portal in one minute</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/marks"><img src=".github/readme/qr/film-marks.png" width="150" alt="QR code: From the mark book to the parent"></a><br><b>From the mark book to the parent</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/first-sign-in"><img src=".github/readme/qr/film-first-sign-in.png" width="150" alt="QR code: The first sign-in of a teacher"></a><br><b>The first sign-in of a teacher</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/teacher"><img src=".github/readme/qr/film-teacher.png" width="150" alt="QR code: A school day of a teacher"></a><br><b>A school day of a teacher</b></td></tr>
+<tr><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/parent"><img src=".github/readme/qr/film-parent.png" width="150" alt="QR code: The Family Hub for parents"></a><br><b>The Family Hub for parents</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/learner"><img src=".github/readme/qr/film-learner.png" width="150" alt="QR code: The Family Hub for learners"></a><br><b>The Family Hub for learners</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/principal"><img src=".github/readme/qr/film-principal.png" width="150" alt="QR code: The Principal's Hub"></a><br><b>The Principal's Hub</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/hostel"><img src=".github/readme/qr/film-hostel.png" width="150" alt="QR code: The Hostel Hub"></a><br><b>The Hostel Hub</b></td></tr>
+<tr><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/email"><img src=".github/readme/qr/film-email.png" width="150" alt="QR code: Your school email"></a><br><b>Your school email</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/demo"><img src=".github/readme/qr/film-demo.png" width="150" alt="QR code: Demo mode: try everything first"></a><br><b>Demo mode: try everything first</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-teacher.pdf"><img src=".github/readme/qr/booklet-teacher.png" width="150" alt="QR code: Booklet for teachers"></a><br><b>Booklet for teachers</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-parent.pdf"><img src=".github/readme/qr/booklet-parent.png" width="150" alt="QR code: Booklet for parents"></a><br><b>Booklet for parents</b></td></tr>
+<tr><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-learner.pdf"><img src=".github/readme/qr/booklet-learner.png" width="150" alt="QR code: Booklet for learners and the LRC"></a><br><b>Booklet for learners and the LRC</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-principal.pdf"><img src=".github/readme/qr/booklet-principal.png" width="150" alt="QR code: Booklet for the principal"></a><br><b>Booklet for the principal</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-hostel.pdf"><img src=".github/readme/qr/booklet-hostel.png" width="150" alt="QR code: Booklet for the hostel"></a><br><b>Booklet for the hostel</b></td><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-email.pdf"><img src=".github/readme/qr/booklet-email.png" width="150" alt="QR code: Booklet for school email"></a><br><b>Booklet for school email</b></td></tr>
+<tr><td align="center" width="25%"><a href="https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-demo.pdf"><img src=".github/readme/qr/booklet-demo.png" width="150" alt="QR code: Demo mode: who does what"></a><br><b>Demo mode: who does what</b></td></tr>
+</table>
 
-Google Drive and YouTube links are shown inside the site automatically (`src/utils/media.js`, `src/components/MediaView.jsx`).
+</details>
 
-## Local development
+---
+
+<details>
+<summary><b>For developers</b></summary><br>
+
+React 18 and Vite, with Firebase for accounts, data and hosting on the free plan. [docs/DEVELOPERS.md](docs/DEVELOPERS.md) explains the parts, the rules, the tests and how to publish.
+
 ```
 npm install
-npm run dev
+npx vite                                # the website on your computer
+npm test                                # the data layer
+npm run test:rules                      # the security rules, needs Java
+bash tests/publish.sh                   # tests first, then publishes
+python docs/readme/make.py              # the pictures and the text of this page
 ```
 
-## Content that must come from the school
-`public/data/school_kb.json` contains only facts confirmed from okatanass.com and an NBC News report on the 2024
-national rankings (each entry lists its source). Hostel routines, boarding rules, fees, sports, STEM and debate details
-were **not** published anywhere, so those pages show a "contact the office" message until the principal adds entries
-under **Assistant knowledge** in the dashboard. The assistant, Hostel page and Extra-Curricular page pick them up
-automatically.
+Every push builds a copy on [GitHub Pages](https://fmsabisai.github.io/okatanasecondaryschool/), which also holds the films. Icons: [Phosphor](https://phosphoricons.com) (MIT). Satellite map: Esri World Imagery.
 
-## Moving to Hostinger
-See `docs/HOSTINGER_MIGRATION.md`.
+</details>
+
+<p align="center"><b>Okatana Secondary School</b><br>Ekuku, Okatana, Oshana Region, Namibia<br><a href="tel:+26465221310">065 221 310</a> | <a href="https://wa.me/264811242326">WhatsApp +264 81 124 2326</a> | <a href="mailto:info@okatanass.com">info@okatanass.com</a></p>

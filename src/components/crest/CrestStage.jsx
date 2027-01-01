@@ -4,12 +4,15 @@ import { canMove } from '../../utils/canMove.js';
 
 /**
  * The school crest on the home page. It stays while the slides change: large on the slides that ask
- * for it, small in the corner over the photographs. A picture is shown until the 3D crest is ready.
+ * for it, small in the corner over the photographs. With a className it stands anywhere else. A picture is shown until the 3D crest is ready.
  */
-export default function CrestStage({ large }) {
+export default function CrestStage({ large, className = '', turnOn }) {
   const canvas = useRef(null);
   const crest = useRef(null);
   const [ready, setReady] = useState(false);
+
+  // Turns once when this value changes, for example with every new person on a staff card.
+  useEffect(() => { crest.current?.turn(); }, [turnOn]);
 
   useEffect(() => {
     if (!canMove()) return undefined;
@@ -59,7 +62,7 @@ export default function CrestStage({ large }) {
 
   return (
     <div
-      className={`hero-crest ${large ? '' : 'is-small'} ${ready ? 'is-live' : ''}`}
+      className={`${className || `hero-crest ${large ? '' : 'is-small'}`} ${ready ? 'is-live' : ''}`}
       role="img"
       aria-label="Crest of Okatana Secondary School: a learner who writes, an open Bible and the words Striving Towards Success"
       onPointerEnter={() => crest.current?.near(true)}

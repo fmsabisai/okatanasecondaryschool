@@ -113,6 +113,6 @@ export async function createCrest({ url, shadow, canvas, pixelRatio = Math.min(2
     start() { if (!handle) { last = performance.now(); handle = requestAnimationFrame(frame); } },
     stop() { cancelAnimationFrame(handle); handle = 0; },
     step(dt) { pose(dt); draw(); },
-    dispose() { cancelAnimationFrame(handle); handle = 0; scene.environment.dispose(); renderer.dispose(); scene.traverse((item) => { item.geometry?.dispose(); item.material?.dispose?.(); }); }
+    dispose() { cancelAnimationFrame(handle); handle = 0; scene.environment.dispose(); renderer.dispose(); renderer.forceContextLoss(); scene.traverse((item) => { item.geometry?.dispose(); item.material?.dispose?.(); }); }
   };
 }
