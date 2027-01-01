@@ -164,9 +164,11 @@ export function createFirebaseAuthRepository() {
         }
 
         let tokenResult = await firebaseUser.getIdTokenResult();
-        profileUnsubscribe = onSnapshot(
+        let refused = 0;
+        const watchProfile = () => onSnapshot(
           doc(db, 'users', firebaseUser.uid),
           async (snapshot) => {
+            refused = 0;
             const profile = snapshot.exists() ? { uid: snapshot.id, ...normalizeTimestamps(snapshot.data()) } : null;
             // When the Cloud Function has mirrored a new role into custom claims, refresh
             // the ID token so the claim is available to Realtime Database and Storage.
@@ -186,6 +188,18 @@ export function createFirebaseAuthRepository() {
             });
           },
           (error) => {
+            // Right after the sign-in, or while a new version is published, the database can refuse
+            // for a moment. The listener is over then, so ask again before saying that it failed.
+            if (refused < 3) {
+              refused += 1;
+              const timer = setTimeout(async () => {
+                await firebaseUser.getIdToken(true).catch(() => {});
+                if (profileUnsubscribe === stop) profileUnsubscribe = watchProfile();
+              }, 700 * refused);
+              const stop = () => clearTimeout(timer);
+              profileUnsubscribe = stop;
+              return;
+            }
             console.error('Could not load the account profile:', error);
             callback({
               status: 'signedIn',
@@ -196,11 +210,13 @@ export function createFirebaseAuthRepository() {
             });
           }
         );
+        profileUnsubscribe = watchProfile();
       });
 
       return () => {
         authUnsubscribe();
         if (profileUnsubscribe) profileUnsubscribe();
+        profileUnsubscribe = null;
       };
     },
 
