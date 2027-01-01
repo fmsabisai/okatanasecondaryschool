@@ -1,12 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, ConfirmButton, EmptyState, Field, Modal, Spinner } from '../../../components/ui.jsx';
+import React, { useEffect, useRef, useState } from 'react';
+import { Alert, ConfirmButton, EmptyState, Field, Modal, ProgressBar, Spinner } from '../../../components/ui.jsx';
 import { friendlyAuthError } from '../../../services/authService.js';
 import { SUBJECTS } from '../../../services/lmsService.js';
 import { DEPARTMENTS, ROLES } from '../../../services/roles.js';
 import { accountOf, showCode, staffAccounts } from '../../../services/staffAccounts.js';
+import { staffMail } from '../../../services/staffMail.js';
 import { printSlips, slipMessage } from '../../../utils/staffSlips.js';
 import { START_NAME, usesInventedAddress } from '../../../services/usernames.js';
+import { asset } from '../../../utils/asset.js';
 import { timeAgo } from '../../../utils/exportHelper.js';
+
+const GUIDE = 'guides/teachers-first-sign-in.pdf';
 
 const NOBODY = { name: '', role: ROLES.TEACHER, subjects: [], department: '', headOf: [], classTeacher: '', schoolEmail: '' };
 
@@ -28,7 +32,7 @@ function StartLogin({ start, actor, run, busy }) {
         {start && <span className={`tag ${start.on ? 'tag--ok' : 'tag--warn'}`}>{start.on ? 'On' : 'Off'}</span>}
       </div>
       <p>
-        Every teacher signs in once with the username <strong>{START_NAME}</strong> and the default password, and then types the personal code from their slip. The code opens only that teacher’s own card, so nobody can choose or change somebody else. Nothing of the school can be seen with the shared sign-in itself.
+        Every teacher signs in once with the username <strong>{START_NAME}</strong> and the default password, and then types the personal code from their email. The code opens only that teacher’s own card, so nobody can choose or change somebody else. Nothing of the school can be seen with the shared sign-in itself.
       </p>
       {(!start || change) && (
         <form className="toolbar" onSubmit={save}>
@@ -67,7 +71,7 @@ function PersonForm({ person, onSave, onClose, busy, children }) {
         className="form-grid form-grid--two"
         onSubmit={(event) => {
           event.preventDefault();
-          onSave({ ...form, name: form.name.trim() });
+          onSave({ ...form, name: form.name.trim(), schoolEmail: form.schoolEmail.trim().toLowerCase() });
         }}
       >
         <Field label="Name">
@@ -78,6 +82,9 @@ function PersonForm({ person, onSave, onClose, busy, children }) {
             <option value={ROLES.TEACHER}>Teacher</option>
             <option value={ROLES.HOSTEL}>Hostel staff</option>
           </select>
+        </Field>
+        <Field label="School email" hint="The personal code is sent here. Only okatanass.com addresses.">
+          <input type="email" pattern="[a-z0-9][a-z0-9._\-]*@okatanass\.com" title="An address that ends with @okatanass.com" value={form.schoolEmail} onChange={set('schoolEmail')} />
         </Field>
         {form.role === ROLES.TEACHER && (
           <>
@@ -130,7 +137,11 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
   const [start, setStart] = useState(undefined);
   const [editing, setEditing] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(null);
   const [note, setNote] = useState(null);
+  const top = useRef(null);
+  // The buttons are far down in a long list; the answer must be seen.
+  useEffect(() => { if (note) top.current?.scrollIntoView({ block: 'center' }); }, [note]);
   useEffect(() => staffAccounts.subscribeRoster(setRoster, (error) => { setRoster([]); setNote({ tone: 'error', text: friendlyAuthError(error) }); }), []);
   useEffect(() => staffAccounts.subscribeCodes(setCodes, () => setCodes([])), []);
   useEffect(() => staffAccounts.subscribeStartLogin(setStart), []);
@@ -160,12 +171,38 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
   // Accounts of before the personal codes still have to be confirmed.
   const waiting = claims.filter((claim) => !claim.code && person(claim.id));
   const codeOf = (item) => codes.find((code) => code.personId === item.id)?.id || '';
+  const mailedAt = (item) => codes.find((code) => code.personId === item.id)?.mailedAt || 0;
   const without = roster.filter((item) => !accountOf(item, users) && !claims.some((claim) => claim.id === item.id));
   /** The codes of these people; whoever has none yet gets one. */
   const withCodes = async (people) => {
     const missing = people.filter((item) => !codeOf(item));
     const made = missing.length ? await staffAccounts.makeCodes(missing) : {};
     return people.map((item) => ({ person: item, code: codeOf(item) || made[item.id] }));
+  };
+  const notMailed = without.filter((item) => item.schoolEmail && !mailedAt(item));
+  /** Emails these codes, and says exactly who did not get one. list: [{ person, code }] */
+  const mail = async (list) => {
+    setProgress(0);
+    try {
+      const { sent, failed } = await staffMail.send(list.map((item) => item.code), (count) => setProgress(Math.round((count / list.length) * 100)));
+      if (failed.length) {
+        const problems = failed.map((item) => `${list.find((other) => other.code === item.code)?.person.name || item.code}: ${item.reason}`);
+        throw new Error(`${sent.length ? `${sent.length} sent. ` : ''}Not sent to ${failed.length}: ${[...new Set(problems)].join(' ')}`);
+      }
+      return list.length === 1 ? `The code of ${list[0].person.name} was emailed to ${list[0].person.schoolEmail}.` : `${sent.length} teachers were emailed their own code.`;
+    } finally {
+      setProgress(null);
+    }
+  };
+  /** A new code, straight to the teacher. The old one stops working. */
+  const newCode = async (item) => {
+    const made = await staffAccounts.makeCodes([item], codeOf(item));
+    if (!item.schoolEmail) return `${item.name} has a new code: ${showCode(made[item.id])}. There is no school email for this person, so give it to them yourself.`;
+    try {
+      return `New code. ${await mail([{ person: item, code: made[item.id] }])}`;
+    } catch (error) {
+      throw new Error(`The new code is made, but it was not emailed. ${error.message}`);
+    }
   };
   const open = (item) => item.department === '' && item.role !== ROLES.HOSTEL;
   const load = () => run(async () => {
@@ -175,9 +212,11 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
 
   return (
     <div className="stack">
-      <Alert tone={note?.tone} onDismiss={() => setNote(null)}>
-        {note?.text}
-      </Alert>
+      <div ref={top}>
+        <Alert tone={note?.tone} onDismiss={() => setNote(null)}>
+          {note?.text}
+        </Alert>
+      </div>
 
       {waiting.length > 0 && (
         <section className="card stack">
@@ -222,12 +261,26 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
       {without.length > 0 && (
         <section className="card stack">
           <div className="section-head">
-            <h2>Slips with the personal codes</h2>
-            <button type="button" className="button button--small" disabled={busy} onClick={() => run(async () => { printSlips(await withCodes(without)); }, `The slips of ${without.length} people are ready to print.`)}>
-              Print {without.length} slips
-            </button>
+            <h2>Personal codes</h2>
+            {notMailed.length > 0 && (
+              <ConfirmButton className="button button--small" confirmText={`Email ${notMailed.length} teachers their own code now?`} disabled={busy} onConfirm={() => run(async () => mail(await withCodes(notMailed)))}>
+                Email the codes to {notMailed.length} teachers
+              </ConfirmButton>
+            )}
           </div>
-          <p>Give each teacher only their own slip, by hand, or press “Copy message” below and send it to that teacher on WhatsApp. Each code works once.</p>
+          <p>
+            Every teacher gets an email at their own okatanass.com address, with only their own code and the guide with pictures. The default password is not in the email: tell it to the teachers yourself, for example in a meeting.
+          </p>
+          <ProgressBar value={progress} />
+          <p className="muted small">
+            <a href={asset(GUIDE)} target="_blank" rel="noreferrer">
+              Open the guide for teachers
+            </a>{' '}
+            ·{' '}
+            <button type="button" className="link-button" disabled={busy} onClick={() => run(async () => { printSlips(await withCodes(without)); }, `The slips of ${without.length} people are ready to print.`)}>
+              Print the codes on paper instead
+            </button>
+          </p>
         </section>
       )}
 
@@ -285,6 +338,7 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
                             <>
                               <span className="muted">Not yet</span>
                               {codeOf(item) && <small className="block staff-code">{showCode(codeOf(item))}</small>}
+                              {mailedAt(item) > 0 && <small className="block muted">Emailed {timeAgo(mailedAt(item))}</small>}
                             </>
                           )}
                         </td>
@@ -295,27 +349,22 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
                                 Open
                               </button>{' '}
                               {account.rosterId === item.id && (
-                                <ConfirmButton className="button button--ghost button--small" confirmText="Close this account? Its classes and marks stay with the old account." disabled={busy} onConfirm={() => run(() => staffAccounts.startAgain({ rosterId: item.id, uid: account.uid, name: item.name, code: codeOf(item) }, actor), `The account is closed. ${item.name} gets a new code: copy the message or print the slip.`)}>
+                                <ConfirmButton className="button button--ghost button--small" confirmText="Close this account and email a new code? Its classes and marks stay with the old account." disabled={busy} onConfirm={() => run(async () => { await staffAccounts.startAgain({ rosterId: item.id, uid: account.uid, name: item.name, code: codeOf(item) }, actor); return `The account is closed. ${await newCode(item)}`; })}>
                                   Start again
                                 </ConfirmButton>
                               )}
                             </>
                           ) : (
                             <>
-                              {!claim && (
-                                <button
-                                  type="button"
-                                  className="button button--small"
-                                  disabled={busy}
-                                  onClick={() =>
-                                    run(async () => {
-                                      const [{ code }] = await withCodes([item]);
-                                      await navigator.clipboard.writeText(slipMessage(item, code));
-                                    }, `The message for ${item.name} is copied. Paste it in a chat with this teacher only.`)
-                                  }
-                                >
-                                  Copy message
+                              {!claim && item.schoolEmail && !mailedAt(item) && (
+                                <button type="button" className="button button--small" disabled={busy} onClick={() => run(async () => mail(await withCodes([item])))}>
+                                  Email code
                                 </button>
+                              )}{' '}
+                              {!claim && (mailedAt(item) || !item.schoolEmail) && (
+                                <ConfirmButton className="button button--ghost button--small" confirmText={`${item.schoolEmail ? 'Email a new code' : 'Make a new code'}? The old one stops working.`} disabled={busy} onConfirm={() => run(() => newCode(item))}>
+                                  {item.schoolEmail ? 'Email new code' : 'New code'}
+                                </ConfirmButton>
                               )}{' '}
                               <button type="button" className="button button--ghost button--small" onClick={() => setEditing(item)}>
                                 Edit
@@ -336,11 +385,22 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage 
         <PersonForm person={editing} busy={busy} onClose={() => setEditing(null)} onSave={(item) => run(() => staffAccounts.savePerson(item, item.id ? codeOf(item) : ''), `${item.name} was saved.`).then((ok) => ok && setEditing(null))}>
           {editing.id && !claims.some((claim) => claim.id === editing.id) && (
             <div className="account-editor__danger">
-              {codeOf(editing) && (
-                <ConfirmButton className="button button--ghost button--small" confirmText="Make a new code? The old slip stops working." disabled={busy} onConfirm={() => run(() => staffAccounts.makeCodes([editing], codeOf(editing)), `${editing.name} has a new code.`).then((ok) => ok && setEditing(null))}>
-                  New code
-                </ConfirmButton>
-              )}
+              <ConfirmButton className="button button--ghost button--small" confirmText={`Make ${editing.schoolEmail ? 'and email ' : ''}a new code? The old one stops working.`} disabled={busy} onConfirm={() => run(() => newCode(editing)).then((ok) => ok && setEditing(null))}>
+                {editing.schoolEmail ? 'Email new code' : 'New code'}
+              </ConfirmButton>
+              <button
+                type="button"
+                className="button button--ghost button--small"
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    const [{ code }] = await withCodes([editing]);
+                    await navigator.clipboard.writeText(slipMessage(editing, code));
+                  }, `The message for ${editing.name} is copied. Paste it in a chat with this teacher only.`).then((ok) => ok && setEditing(null))
+                }
+              >
+                Copy as a message
+              </button>
               <ConfirmButton className="button button--ghost button--small" confirmText="Remove from the list and from the staff page?" disabled={busy} onConfirm={() => run(() => staffAccounts.removePerson(editing.id, codeOf(editing)), `${editing.name} was removed.`).then((ok) => ok && setEditing(null))}>
                 Remove from the list
               </ConfirmButton>

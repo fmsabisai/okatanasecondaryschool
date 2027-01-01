@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { portalsFor } from '../../services/roles.js';
+import { asset } from '../../utils/asset.js';
 import { useSession } from '../../context/SessionContext.jsx';
 import { authRepository, friendlyAuthError, ROLE_HOME, validatePassword } from '../../services/authService.js';
 import { Alert, Field, Spinner } from '../../components/ui.jsx';
@@ -138,7 +139,11 @@ export default function Login() {
             <button type="submit" className="button button--block" disabled={busy}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
-            <p className="muted small">Teachers, the first time: sign in with the username and default password from the principal's office, and have your slip with the personal code ready. Other accounts are created by the office.</p>
+            <p className="muted small">Teachers, the first time: sign in with the username and default password from the principal's office, and have the personal code from your email ready.{' '}
+              <a href={asset('guides/teachers-first-sign-in.pdf')} target="_blank" rel="noreferrer">
+                Guide with pictures
+              </a>
+              . Other accounts are created by the office.</p>
           </form>
         )}
 

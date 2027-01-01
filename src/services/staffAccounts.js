@@ -93,7 +93,7 @@ export const staffAccounts = {
     const person = { role: ROLES.TEACHER, subjects: [], department: '', headOf: [], classTeacher: '', schoolEmail: '', uid: '', ...details };
     const batch = writeBatch(db);
     batch.set(doc(db, 'staffRoster', id), person);
-    if (code) batch.set(doc(db, 'staffCodes', code), contentOf({ ...person, id }));
+    if (code) batch.set(doc(db, 'staffCodes', code), contentOf({ ...person, id }), { merge: true });
     await batch.commit();
   },
 
@@ -125,7 +125,7 @@ export const staffAccounts = {
   async openCode(typed) {
     const code = cleanCode(typed);
     const found = code.length === CODE_LENGTH ? await getDoc(doc(db, 'staffCodes', code)) : null;
-    if (!found?.exists()) throw new Error('This code is not known. Compare it with your slip, letter by letter.');
+    if (!found?.exists()) throw new Error('This code is not known. Compare it with the newest email from the principal’s office, letter by letter.');
     const { personId, name, account, classTeacher } = found.data();
     if ((await getDoc(doc(db, 'staffClaims', personId))).exists()) {
       throw new Error('This code was used already, so there is an account for it. Sign in with that username, or use “Forgot password”. If it was not you, tell the principal’s office now.');

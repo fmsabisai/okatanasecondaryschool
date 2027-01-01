@@ -7,6 +7,7 @@ import { useSession } from '../../context/SessionContext.jsx';
 import { authRepository, friendlyAuthError } from '../../services/authService.js';
 import { ROLES, ROLE_HOME, designationLabel } from '../../services/roles.js';
 import { CODE_LENGTH, cleanCode, showCode, staffAccounts } from '../../services/staffAccounts.js';
+import { asset } from '../../utils/asset.js';
 import { useStaffPhoto } from '../../services/staffPhotos.js';
 import { cleanUsername, isSharedPassword, usernameProblem, usesInventedAddress } from '../../services/usernames.js';
 
@@ -169,7 +170,7 @@ function MakeAccount() {
     return (
       <div className="stack">
         {title('This is not your code')}
-        <p>Nothing was changed. Give the slip back to the principal’s office and ask for your own.</p>
+        <p>Nothing was changed. Tell the principal’s office, and ask them to email you your own code.</p>
         <button type="button" className="button button--block" onClick={() => setWrong(false)}>
           Type another code
         </button>
@@ -194,7 +195,7 @@ function MakeAccount() {
       {step === 0 && (
         <form className="form-grid" onSubmit={open}>
           {title('Type your personal code')}
-          <Field label="Code on your slip" hint="8 letters and numbers, from the principal’s office. The code opens only your own account.">
+          <Field label="Code from your email" hint="8 letters and numbers. The principal’s office sent it to your okatanass.com address. It opens only your own account.">
             <input className="start-code" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABCD-2345" required value={typed} onChange={(event) => setTyped(event.target.selectionStart < event.target.value.length ? event.target.value : showCode(cleanCode(event.target.value)))} />
           </Field>
           {error}
@@ -202,7 +203,10 @@ function MakeAccount() {
             {busy ? 'Looking…' : 'Continue'}
           </button>
           <p className="muted small">
-            No slip yet? Ask the principal’s office. <SignOut />
+            <a href={asset('guides/teachers-first-sign-in.pdf')} target="_blank" rel="noreferrer">
+              Open the guide with pictures
+            </a>
+            . No code yet? Ask the principal’s office to email you a new one. <SignOut />
           </p>
         </form>
       )}
