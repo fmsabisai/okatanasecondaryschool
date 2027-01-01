@@ -10,6 +10,7 @@
 import { lms } from './lmsService.js';
 import { ROLES, designationLabel, staffTypeFor } from './roles.js';
 import { sameName } from './names.js';
+import { loadStaffPhotos, photoOf } from './staffPhotos.js';
 import { staffAccounts } from './staffAccounts.js';
 import { asset } from '../utils/asset.js';
 
@@ -56,7 +57,7 @@ function cardOf(person) {
   };
 }
 
-export function mergeStaff({ cards, roster, classes }) {
+export function mergeStaff({ cards, roster, classes, photos }) {
   const belongs = (person, card) => (person.uid && person.uid === card.id) || sameName(person.name, card.displayName);
   const taught = new Set(classes.filter((item) => item.classTeacherUid || item.classTeacherName).map((item) => item.name.toUpperCase()));
   const own = cards
@@ -79,6 +80,7 @@ export function mergeStaff({ cards, roster, classes }) {
   return [...own, ...others]
     .map(({ person, ...card }) => ({
       ...card,
+      photoURL: card.photoURL || photoOf(card.displayName, photos),
       classes: [
         ...classes.filter((item) => (item.classTeacherUid ? item.classTeacherUid === card.id : sameName(item.classTeacherName, card.displayName))).map((item) => item.name),
         // The portal knows better than the list who has a class now.
@@ -105,6 +107,7 @@ export const staffDirectory = {
       {
         cards: (next) => lms.subscribeStaffCards(next, () => next([])),
         roster: (next) => staffAccounts.subscribeRoster((list) => (list.length ? next(list) : load('staff.json', (data) => data.people).then(next)), () => load('staff.json', (data) => data.people).then(next)),
+        photos: once(loadStaffPhotos()),
         classes: (next) => lms.subscribeClasses(next, () => next([]))
       },
       (values) => callback(mergeStaff(values))

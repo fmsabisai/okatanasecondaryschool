@@ -1,0 +1,164 @@
+{
+ "people": [
+  {
+   "name": "Markus Hango",
+   "file": "markus-hango.jpg",
+   "source": "https://okatanass.com/assets/images/principal.jpg"
+  },
+  {
+   "name": "Nsundano Robert",
+   "file": "nsundano-robert.jpg",
+   "source": "https://okatanass.com/assets/images/hod-03.jpg"
+  },
+  {
+   "name": "Angela Ekandjo",
+   "file": "angela-ekandjo.jpg",
+   "source": "https://okatanass.com/assets/images/hod-02.jpg"
+  },
+  {
+   "name": "Aino Iindongo",
+   "file": "aino-iindongo.jpg",
+   "source": "https://okatanass.com/assets/images/hod-01.jpg"
+  },
+  {
+   "name": "Ndapunikwa Abisai",
+   "file": "ndapunikwa-abisai.jpg",
+   "source": "https://okatanass.com/assets/images/staff-02.jpg"
+  },
+  {
+   "name": "Justina Anyala",
+   "file": "justina-anyala.jpg",
+   "source": "https://okatanass.com/assets/images/staff-01.jpg"
+  },
+  {
+   "name": "Gotlieb Ashipala",
+   "file": "gotlieb-ashipala.jpg",
+   "source": "https://okatanass.com/assets/images/staff-18.jpg"
+  },
+  {
+   "name": "Leophelia Caparros",
+   "file": "leophelia-caparros.jpg",
+   "source": "https://okatanass.com/assets/images/staff-03.jpg"
+  },
+  {
+   "name": "Selma Gideon",
+   "file": "selma-gideon.jpg",
+   "source": "https://okatanass.com/assets/images/staff-10.jpg"
+  },
+  {
+   "name": "Petrina Haitamba",
+   "file": "petrina-haitamba.jpg",
+   "source": "https://okatanass.com/assets/images/staff-04.jpg"
+  },
+  {
+   "name": "Veronika Iipumbu",
+   "file": "veronika-iipumbu.jpg",
+   "source": "https://okatanass.com/assets/images/staff-07.jpg"
+  },
+  {
+   "name": "Efraim Ismael",
+   "file": "efraim-ismael.jpg",
+   "source": "https://okatanass.com/assets/images/staff-20.jpg"
+  },
+  {
+   "name": "Loini Johannes",
+   "file": "loini-johannes.jpg",
+   "source": "https://okatanass.com/assets/images/staff-06.jpg"
+  },
+  {
+   "name": "Julia Shikongo",
+   "file": "julia-shikongo.jpg",
+   "source": "https://okatanass.com/assets/images/staff-27.jpg"
+  },
+  {
+   "name": "Paulinus Kakelo",
+   "file": "paulinus-kakelo.jpg",
+   "source": "https://okatanass.com/assets/images/staff-21.jpg"
+  },
+  {
+   "name": "Douglas Kambinda",
+   "file": "douglas-kambinda.jpg",
+   "source": "https://okatanass.com/assets/images/staff-23.jpg"
+  },
+  {
+   "name": "Helaria Kamhulu",
+   "file": "helaria-kamhulu.jpg",
+   "source": "https://okatanass.com/assets/images/staff-05.jpg"
+  },
+  {
+   "name": "Theo Kandume",
+   "file": "theo-kandume.jpg",
+   "source": "https://okatanass.com/assets/images/staff-22.jpg"
+  },
+  {
+   "name": "Hosea Makili",
+   "file": "hosea-makili.jpg",
+   "source": "https://okatanass.com/assets/images/staff-24.jpg"
+  },
+  {
+   "name": "Lukas Mbenge",
+   "file": "lukas-mbenge.jpg",
+   "source": "https://okatanass.com/assets/images/staff-28.jpg"
+  },
+  {
+   "name": "Petronela Milunga",
+   "file": "petronela-milunga.jpg",
+   "source": "https://okatanass.com/assets/images/staff-12.jpg"
+  },
+  {
+   "name": "Herta Nabot",
+   "file": "herta-nabot.jpg",
+   "source": "https://okatanass.com/assets/images/staff-09.jpg"
+  },
+  {
+   "name": "Auguste Negongo",
+   "file": "auguste-negongo.jpg",
+   "source": "https://okatanass.com/assets/images/staff-11.jpg"
+  },
+  {
+   "name": "Frans Nelongo",
+   "file": "frans-nelongo.jpg",
+   "source": "https://okatanass.com/assets/images/staff-25.jpg"
+  },
+  {
+   "name": "Paskali Nelumbu",
+   "file": "paskali-nelumbu.jpg",
+   "source": "https://okatanass.com/assets/images/staff-26.jpg"
+  },
+  {
+   "name": "Calvin Shamu",
+   "file": "calvin-shamu.jpg",
+   "source": "https://okatanass.com/assets/images/staff-19.jpg"
+  },
+  {
+   "name": "Mahevo Shigwedha",
+   "file": "mahevo-shigwedha.jpg",
+   "source": "https://okatanass.com/assets/images/staff-08.jpg"
+  },
+  {
+   "name": "Loini Shimwetheleni",
+   "file": "loini-shimwetheleni.jpg",
+   "source": "https://okatanass.com/assets/images/staff-16.jpg"
+  },
+  {
+   "name": "Hileni Shiningayamwe",
+   "file": "hileni-shiningayamwe.jpg",
+   "source": "https://okatanass.com/assets/images/staff-15.jpg"
+  },
+  {
+   "name": "Loide Shiweda",
+   "file": "loide-shiweda.jpg",
+   "source": "https://okatanass.com/assets/images/staff-14.jpg"
+  },
+  {
+   "name": "Lusia Silvanus",
+   "file": "lusia-silvanus.jpg",
+   "source": "https://okatanass.com/assets/images/staff-13.jpg"
+  },
+  {
+   "name": "Aili Uugulu",
+   "file": "aili-uugulu.jpg",
+   "source": "https://okatanass.com/assets/images/staff-17.jpg"
+  }
+ ]
+}

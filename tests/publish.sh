@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.." || exit 1
 git pull -q; npm ci --silent
 if npm run test:rules > /tmp/rules.txt 2>&1; then
   echo "TESTS PASSED"; grep -aE '(pass|fail) [0-9]+$' /tmp/rules.txt
+  node scripts/staff-photos.mjs
   npx vite build 2>&1 | tail -1
   GOOGLE_CLOUD_QUOTA_PROJECT=okatanasecondaryschool firebase deploy --only hosting,firestore,database --project okatanasecondaryschool 2>&1 | tail -8
 else

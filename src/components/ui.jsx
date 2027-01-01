@@ -126,14 +126,16 @@ export function Modal({ title, open, onClose, children, wide = false }) {
 }
 
 export function Avatar({ name = '', photoURL = '', size = 44 }) {
+  // A picture that does not load leaves the initials, not a broken image.
+  const [broken, setBroken] = React.useState('');
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0].toUpperCase())
     .join('');
-  if (photoURL) {
-    return <img className="avatar" src={photoURL} alt="" width={size} height={size} loading="lazy" style={{ width: size, height: size }} />;
+  if (photoURL && photoURL !== broken) {
+    return <img className="avatar" src={photoURL} alt="" width={size} height={size} loading="lazy" style={{ width: size, height: size }} onError={() => setBroken(photoURL)} />;
   }
   return (
     <span className="avatar avatar--initials" style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden="true">

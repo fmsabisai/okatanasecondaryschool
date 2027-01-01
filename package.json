@@ -6,10 +6,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/staff-photos.mjs && vite build",
     "preview": "vite preview",
     "deploy": "npm run build && firebase deploy --only hosting,firestore,database",
     "deploy:all": "npm run build && firebase deploy --only hosting,firestore,database,functions",
+    "pretest": "node scripts/staff-photos.mjs",
     "test": "node --test tests/data-calls.test.mjs",
     "test:rules": "firebase emulators:exec --only firestore,database --project demo-okatana \"node --test tests/rules.mjs\" && firebase emulators:exec --only firestore,auth --project okatanasecondaryschool \"node --test tests/accounts.mjs\""
   },

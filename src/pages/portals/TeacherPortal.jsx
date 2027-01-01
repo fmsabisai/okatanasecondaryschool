@@ -22,6 +22,7 @@ import {
 import { downloadCsv, formatDate, formatDateTime, printReport, timeAgo, todayIso } from '../../utils/exportHelper.js';
 import { LiveUpdatesManager } from './PrincipalDashboard.jsx';
 import HubFrame from '../../components/HubFrame.jsx';
+import { useStaffPhoto } from '../../services/staffPhotos.js';
 import { staffDirectory } from '../../services/staffDirectory.js';
 import { useSearchParams } from 'react-router-dom';
 import SubmissionAttachments from '../../components/SubmissionAttachments.jsx';
@@ -1180,6 +1181,7 @@ function TeacherMessages({ activities, classes, actor }) {
 
 export function TeacherProfile({ actor, profile, showSubjects = true }) {
   const principal = (profile.roles || [profile.role]).includes('principal');
+  const schoolPhoto = useStaffPhoto(profile.displayName);
   const [staffProfile, setStaffProfile] = useState(null);
   const [form, setForm] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -1223,7 +1225,7 @@ export function TeacherProfile({ actor, profile, showSubjects = true }) {
   return (
     <form className="card form-grid form-grid--two" onSubmit={save}>
       <div className="span-all profile-header">
-        <Avatar name={form.displayName} photoURL={form.photoURL} size={96} />
+        <Avatar name={form.displayName} photoURL={form.photoURL || schoolPhoto} size={96} />
         <label className="button button--ghost button--small file-button">
           Change photo
           <input

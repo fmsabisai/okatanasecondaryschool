@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, useSearchParams } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { portalsFor, designationLabel, rolesLabel } from '../services/roles.js';
+import { useStaffPhoto } from '../services/staffPhotos.js';
 import { Avatar } from './ui.jsx';
 import LiveChat, { useLiveRooms } from './LiveChat.jsx';
 
@@ -31,13 +32,14 @@ export default function PortalShell({ title, sections: own, active, onSelect, ch
   const after = own.findIndex((section) => section.id === 'messages') + 1 || Math.max(1, own.length - 1);
   const sections = [...own.slice(0, after), { id: 'chat', label: 'Live chat', badge: live.fresh, group: own[after - 1]?.group }, ...own.slice(after)];
   const { profile, roles } = useSession();
+  const schoolPhoto = useStaffPhoto(roles.some((role) => ['principal', 'admin', 'teacher', 'hostel'].includes(role)) ? profile?.displayName : '');
   const portals = portalsFor(roles);
   const designations = (profile?.designations || []).map(designationLabel).filter(Boolean);
   return (
     <main className="portal">
       <aside className="portal__sidebar">
         <div className="portal__identity">
-          <Avatar name={profile?.displayName || ''} photoURL={profile?.photoURL || ''} size={48} />
+          <Avatar name={profile?.displayName || ''} photoURL={profile?.photoURL || schoolPhoto} size={48} />
           <div>
             <strong>{profile?.displayName}</strong>
             <span>{designations.length ? designations.join(' · ') : rolesLabel(roles)}</span>

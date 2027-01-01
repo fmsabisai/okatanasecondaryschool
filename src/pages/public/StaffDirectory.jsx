@@ -98,7 +98,7 @@ export default function StaffDirectory() {
       <Modal open={Boolean(selected)} wide={Boolean(timetable)} title={selected ? selected.displayName : ''} onClose={() => setSelected(null)}>
         {selected && (
           <div className="profile-detail">
-            <Avatar name={selected.displayName} photoURL={selected.photoURL} size={120} />
+            <Avatar name={selected.displayName} photoURL={selected.photoURL} size={100} />
             <dl className="detail-list">
               <dt>Position</dt>
               <dd>{selected.position || 'Teacher'}</dd>
