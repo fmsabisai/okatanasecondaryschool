@@ -1,3 +1,4 @@
+import { letterfootHtml, letterheadCss, letterheadHtml } from './letterhead.js';
 /**
  * Export helpers: CSV downloads (open in Excel or Google Sheets) and printable
  * reports (the browser's Print dialog saves them as PDF).
@@ -124,8 +125,6 @@ export function printReport({ title, subtitle = '', sections }) {
 <title>${escapeHtml(title)}</title>
 <style>
   body { font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif; color: #1d2a2a; margin: 28px; }
-  header { border-bottom: 3px solid #1b4a8a; padding-bottom: 12px; margin-bottom: 18px; }
-  .school { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #1b4a8a; font-weight: 700; }
   h1 { font-size: 22px; margin: 6px 0 2px; }
   .subtitle { color: #4b5b5b; font-size: 14px; }
   h2 { font-size: 16px; margin: 22px 0 8px; color: #1b4a8a; }
@@ -134,20 +133,19 @@ export function printReport({ title, subtitle = '', sections }) {
   th { background: #eef4fc; }
   td.empty { text-align: center; color: #6a7a7a; }
   .note { font-size: 12px; color: #4b5b5b; }
-  footer { margin-top: 28px; font-size: 11px; color: #6a7a7a; }
-  @media print { body { margin: 12mm; } }
+  section { break-inside: auto; } tr { break-inside: avoid; } thead { display: table-header-group; } h2 { break-after: avoid; }
+  @media print { body { margin: 0; } }
+  ${letterheadCss()}
 </style>
 </head>
 <body>
-  <header>
-    <img src="${window.location.origin}${import.meta.env.BASE_URL || '/'}logo-128.png" alt="" style="height:64px;float:right;margin-left:12px">
-    <div class="school">Okatana Secondary School · Striving for Success</div>
-    <h1>${escapeHtml(title)}</h1>
-    ${subtitle ? `<div class="subtitle">${escapeHtml(subtitle)}</div>` : ''}
-  </header>
+  ${letterheadHtml()}
+  <h1>${escapeHtml(title)}</h1>
+  ${subtitle ? `<div class="subtitle">${escapeHtml(subtitle)}</div>` : ''}
   ${sectionHtml}
-  <footer>Generated ${escapeHtml(generated)} from the Okatana Secondary School portal · Private Bag 5544, Oshakati · 065 221 310 · info@okatanass.com</footer>
-  <script>window.addEventListener('load', function () { window.focus(); window.print(); });</script>
+  <p class="note">Printed from the school portal, ${escapeHtml(generated)}</p>
+  ${letterfootHtml()}
+  <script>window.addEventListener('load', function () { (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { window.focus(); window.print(); }); });</script>
 </body>
 </html>`;
 

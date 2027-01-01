@@ -7,3 +7,4 @@ for (const [name, [main]] of Object.entries(LAYER)) test(`${name}: every call ex
   for (const file of files('src')) { if (file.includes('/rest/')) continue; for (const [, f] of fs.readFileSync(file, 'utf8').matchAll(new RegExp(`\\b${name}\\.(\\w+)\\(`, 'g'))) if (!has(f)) (missing[f] ||= new Set()).add(path.basename(file)); }
   assert.deepEqual(Object.fromEntries(Object.entries(missing).map(([k, v]) => [k, [...v]])), {});
 });
+test('the hub frame never opens the portal inside itself', () => { const source = fs.readFileSync('src/components/HubFrame.jsx', 'utf8'); assert.doesNotMatch(source, /contentWindow\.location\.(replace|assign)\(\s*[`'"]#/); assert.match(source, /src=\{first\}/); });

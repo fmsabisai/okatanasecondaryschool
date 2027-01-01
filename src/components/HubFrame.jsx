@@ -18,6 +18,7 @@ export default function HubFrame({ page, title = 'Teacher Hub' }) {
   const [ready, setReady] = useState(false);
   const [bridged, setBridged] = useState(false);
   const wanted = useRef(page);
+  const [first] = useState(`${HUB}#/${page}`);
 
   useEffect(() => {
     const make = window.__okatanaHubTest || createHubBridge; // the preview of the developer has no database
@@ -41,7 +42,11 @@ export default function HubFrame({ page, title = 'Teacher Hub' }) {
   // the portal's menu or the back button asks for another page
   useEffect(() => {
     wanted.current = page;
-    if (ready && hash() !== page) frame.current.contentWindow.location.replace(`#/${page}`);
+    if (!ready || hash() === page) return;
+    // The full address of the hub: a bare '#/…' would be read as an address of this portal page
+    // and would open the portal a second time inside the frame.
+    const inner = frame.current.contentWindow.location;
+    inner.replace(`${inner.href.split('#')[0]}#/${page}`);
   }, [page, ready]);
 
   const loaded = () => {
@@ -62,7 +67,7 @@ export default function HubFrame({ page, title = 'Teacher Hub' }) {
   return (
     <div className="hub-frame">
       {!ready && <Spinner label="Opening Teacher Hub" />}
-      {bridged && <iframe ref={frame} title={title} src={`${HUB}#/${wanted.current}`} onLoad={loaded} allow="clipboard-write" />}
+      {bridged && <iframe ref={frame} title={title} src={first} onLoad={loaded} allow="clipboard-write" />}
     </div>
   );
 }
