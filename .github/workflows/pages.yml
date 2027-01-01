@@ -2,7 +2,7 @@
 # An upload called site.zip replaces the source files first; the school pictures and the large files of
 # Teacher Hub are kept. Uploads called hub-1.zip, hub-2.zip, ... bring new files for public/hub.
 # The films of the guide live in public/media (only here, not on Firebase). They come as media.part-aa, media.part-ab, ...:
-# the pieces of one tar file. root-1.zip, ... is unpacked at the top, for the pictures of README.md in .github/readme. The pictures and booklets in public/guide come in a hub zip too.
+# the pieces of one tar file; root.part-aa, ... are the pieces of a tar file for the top, such as the clip in docs/principal. root-1.zip, ... is unpacked at the top, for the pictures of README.md in .github/readme. The pictures and booklets in public/guide come in a hub zip too.
 name: Build and publish
 on:
   push:
@@ -46,6 +46,10 @@ jobs:
             [ -f "$z" ] || continue
             unzip -qo "$z" && rm "$z"
           done
+          if ls root.part-* >/dev/null 2>&1; then
+            cat root.part-* | tar x
+            rm root.part-*
+          fi
           if ls media.part-* >/dev/null 2>&1; then
             mkdir -p public/media
             cat media.part-* | tar x -C public/media
