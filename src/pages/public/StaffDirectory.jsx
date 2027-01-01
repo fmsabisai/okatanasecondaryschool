@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { staffDirectory, timetableOf } from '../../services/staffDirectory.js';
-import { flushSync } from 'react-dom';
-import StaffCard from '../../components/StaffCard.jsx';
-import { Avatar, EmptyState, Spinner } from '../../components/ui.jsx';
+import React, { useEffect, useMemo, useState } from 'react';
+import { staffDirectory } from '../../services/staffDirectory.js';
+import StaffTiles, { useStaffCard } from '../../components/StaffTiles.jsx';
+import { EmptyState, Spinner } from '../../components/ui.jsx';
 import { STAFF_TYPE_LABELS, designationLabel } from '../../services/roles.js';
 
 // Management is not a department of subjects: the principal and the heads of department are in it,
@@ -15,13 +14,10 @@ export default function StaffDirectory() {
   const [staff, setStaff] = useState(null);
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState('All');
-  const [selected, setSelected] = useState(null);
-
   const [timetables, setTimetables] = useState([]);
 
   useEffect(() => staffDirectory.subscribePeople(setStaff), []);
   useEffect(() => staffDirectory.subscribeTimetables(setTimetables), []);
-  const timetable = selected && timetableOf(selected, timetables);
 
   const departments = useMemo(
     () => ['All', MANAGEMENT, ...[...new Set((staff || []).map((person) => person.department).filter((name) => name && !isManagement(name)))].sort()],
@@ -36,16 +32,7 @@ export default function StaffDirectory() {
   });
 
   const order = GROUP_ORDER.flatMap((group) => filtered.filter((person) => (person.staffType || 'teaching') === group));
-
-  // The small photo grows into the portrait of the card, where the browser can do that.
-  const show = (person, event) => {
-    const change = () => flushSync(() => setSelected(person));
-    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { change(); return; }
-    const from = event?.currentTarget?.querySelector('.avatar');
-    if (from) from.style.viewTransitionName = 'staff-photo';
-    document.startViewTransition(() => { if (from) from.style.viewTransitionName = ''; change(); });
-  };
-  const close = useCallback(() => setSelected(null), []);
+  const { show, card } = useStaffCard({ staff: staff || [], order, timetables });
 
   return (
     <main className="page">
@@ -86,33 +73,14 @@ export default function StaffDirectory() {
             return (
               <div key={group} className="staff-group">
                 <h2 className="section-title">{STAFF_TYPE_LABELS[group]}</h2>
-                <div className="people-grid">
-                  {people.map((person) => (
-                    <button key={person.id} type="button" className="person-card person-card--button" onClick={(event) => show(person, event)}>
-                      <Avatar name={person.displayName} photoURL={person.photoURL} size={108} />
-                      <h3>{person.displayName}</h3>
-                      <p className="person-card__role">{person.position || 'Teacher'}</p>
-                      {(person.designations || []).filter((designation) => designationLabel(designation) !== person.position).length > 0 && (
-                        <p className="person-card__dept">
-                          {(person.designations || [])
-                            .map(designationLabel)
-                            .filter((label) => label !== person.position)
-                            .join(' · ')}
-                        </p>
-                      )}
-                      {person.subjects && person.subjects.length > 0 && <p className="person-card__subjects">{person.subjects.join(' · ')}</p>}
-                      {person.classes.length > 0 && <p className="person-card__subjects">Class teacher of {person.classes.join(', ')}</p>}
-                      {timetableOf(person, timetables) && <span className="person-card__more">See timetable</span>}
-                    </button>
-                  ))}
-                </div>
+                <StaffTiles people={people} timetables={timetables} onSelect={show} />
               </div>
             );
           })
         )}
       </section>
 
-      <StaffCard person={selected} staff={staff || []} order={order} timetable={timetable} onSelect={show} onClose={close} />
+      {card}
     </main>
   );
 }

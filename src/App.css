@@ -6413,3 +6413,228 @@ input.is-invalid {
 ::view-transition-new(root) {
   animation-duration: 0.24s;
 }
+
+/* ---------- Staff tiles: the small version of the staff card ---------- */
+
+.staff-tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
+  gap: 22px;
+}
+
+.staff-tile {
+  --x: 50%;
+  --y: 0%;
+  display: flex;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  perspective: 900px;
+}
+
+.staff-tile:focus-visible {
+  outline: 3px solid var(--ochre-500);
+  outline-offset: 4px;
+}
+
+.staff-tile__body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: radial-gradient(130% 62% at 50% 66%, #24599f, var(--teal-900) 84%);
+  box-shadow: 0 6px 18px rgba(16, 41, 77, 0.16);
+  transform: rotateX(var(--tip, 0deg)) rotateY(var(--turn, 0deg));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.35s;
+}
+
+.staff-tile__shield {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.07;
+  filter: drop-shadow(0 9px 12px rgba(4, 12, 28, 0.34));
+}
+
+/* The gold edge. Its light runs across once when somebody points at the tile. */
+.staff-tile__shield::before,
+.staff-tile__photo {
+  position: absolute;
+  inset: 0;
+  clip-path: url(#staff-tile-shield);
+}
+
+.staff-tile__shield::before {
+  content: '';
+  background: linear-gradient(105deg, #c99a33 0 34%, #fff6da 46%, #f8dc97 50%, #c99a33 66% 100%) 78% 0 / 300% 100%;
+}
+
+.staff-tile__photo {
+  bottom: 7px;
+  overflow: hidden;
+  background: #ecebeb;
+}
+
+.staff-tile__photo img:not(.avatar) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  transform-origin: 50% 40%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.staff-tile__shield.is-plain .staff-tile__photo {
+  display: grid;
+  place-items: center;
+  padding-bottom: 8%;
+  background: linear-gradient(180deg, #dbe8f7, #f4f8fd);
+}
+
+.staff-tile__shield.is-plain .avatar {
+  border: 5px solid #fff;
+  box-shadow: 0 8px 20px rgba(16, 41, 77, 0.22);
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* The emblem at the point of the shield: the subject, and an arrow on its gold side. */
+.staff-tile__emblem {
+  z-index: 2;
+  display: block;
+  margin-top: -28px;
+  filter: drop-shadow(0 4px 7px rgba(4, 12, 28, 0.42));
+}
+
+.staff-tile .key__shield {
+  display: block;
+}
+
+.staff-tile__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 9px 16px 22px;
+  color: #d3deef;
+  font-size: 0.96rem;
+  line-height: 1.35;
+}
+
+.staff-tile__text strong {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.staff-tile__text em {
+  margin-bottom: 3px;
+  color: var(--ochre-400);
+  font-style: normal;
+  font-weight: 650;
+}
+
+.staff-tile__class {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+}
+
+.staff-tile__class .icon {
+  color: var(--ochre-400);
+}
+
+.staff-tile__light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(260px circle at var(--x) var(--y), rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 70%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.staff-tile.is-near .staff-tile__body {
+  box-shadow: 0 22px 42px rgba(16, 41, 77, 0.34), 0 0 0 2px var(--ochre-400);
+  transition-duration: 0.12s, 0.35s;
+}
+
+.staff-tile.is-near .staff-tile__light {
+  opacity: 1;
+}
+
+.staff-tile.is-near .staff-tile__photo img:not(.avatar),
+.staff-tile.is-near .is-plain .avatar {
+  transform: scale(1.07);
+}
+
+.staff-tile.is-near .staff-tile__shield::before {
+  background-position: 0 0;
+  transition: background-position 0.95s ease-out;
+}
+
+.staff-tile:focus-visible .key__shield,
+.staff-tile:active .key__shield {
+  transform: perspective(300px) rotateY(180deg);
+}
+
+.staff-tile.is-near .key__shield {
+  transform: perspective(300px) rotateY(180deg);
+}
+
+.staff-tile:active .staff-tile__body {
+  transform: scale(0.98);
+}
+
+@media (max-width: 560px) {
+  .staff-tiles {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .staff-tile,
+  .staff-tile__body {
+    border-radius: 16px;
+  }
+
+  .staff-tile__text {
+    padding: 8px 9px 16px;
+    font-size: 0.92rem;
+  }
+
+  .staff-tile__text strong {
+    font-size: 1.06rem;
+  }
+
+  .staff-tile__shield.is-plain .avatar {
+    width: 92px !important;
+    height: 92px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .staff-tile__body {
+    transform: none !important;
+  }
+
+  .staff-tile__body,
+  .staff-tile .key__shield,
+  .staff-tile__photo img,
+  .staff-tile.is-near .staff-tile__shield::before {
+    transition: none !important;
+  }
+}

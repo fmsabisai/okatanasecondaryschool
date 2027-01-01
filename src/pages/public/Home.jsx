@@ -5,6 +5,7 @@ import NoticeBoard from '../../components/NoticeBoard.jsx';
 import TimetableViewer from '../../components/TimetableViewer.jsx';
 import LiveFeed from '../../components/LiveFeed.jsx';
 import { Avatar } from '../../components/ui.jsx';
+import StaffTiles, { useStaffCard } from '../../components/StaffTiles.jsx';
 import { staffDirectory } from '../../services/staffDirectory.js';
 import { lms } from '../../services/lmsService.js';
 
@@ -19,9 +20,12 @@ const VALUES = ['Integrity', 'Teamwork', 'Commitment', 'Accountability', 'Profes
 
 export default function Home() {
   const [staff, setStaff] = useState([]);
+  const [timetables, setTimetables] = useState([]);
   const [lrc, setLrc] = useState([]);
 
   useEffect(() => staffDirectory.subscribePeople(setStaff), []);
+  useEffect(() => staffDirectory.subscribeTimetables(setTimetables), []);
+  const { show, card } = useStaffCard({ staff, order: staff, timetables });
   useEffect(() => lms.subscribeLrc(setLrc, () => setLrc([])), []);
 
   return (
@@ -119,16 +123,7 @@ export default function Home() {
           {staff.length === 0 ? (
             <p className="muted">Staff profiles will appear here once teachers complete their portal profiles.</p>
           ) : (
-            <div className="people-grid">
-              {staff.slice(0, 8).map((person) => (
-                <article key={person.id} className="person-card">
-                  <Avatar name={person.displayName} photoURL={person.photoURL} size={72} />
-                  <h3>{person.displayName}</h3>
-                  <p className="person-card__role">{person.position || 'Teacher'}</p>
-                  {person.subjects && person.subjects.length > 0 && <p className="person-card__subjects">{person.subjects.join(' · ')}</p>}
-                </article>
-              ))}
-            </div>
+            <StaffTiles people={staff.slice(0, 8)} timetables={timetables} onSelect={show} />
           )}
         </div>
       </section>
@@ -175,6 +170,7 @@ export default function Home() {
           </Link>
         </div>
       </section>
+      {card}
     </main>
   );
 }

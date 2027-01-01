@@ -20,6 +20,9 @@ export function photoOf(name, photos) {
   return asset(found.portrait ? `portraits/${found.portrait}-s.webp` : `photos/staff/${found.file}`);
 }
 
+/** The middle size for the staff cards, cut around the head; '' when there is only a small photo. */
+export const cardPhotoOf = (photoURL) => portraitOf(photoURL).replace(/\.webp$/, '-m.webp');
+
 /** The large portrait (two to three) that belongs to a small one, '' when there is only the small one. */
 export const portraitOf = (photoURL) => (/\/portraits\/[a-z-]+-s\.webp$/.test(photoURL || '') ? photoURL.replace(/-s\.webp$/, '.webp') : '');
 
