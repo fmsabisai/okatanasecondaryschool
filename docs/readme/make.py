@@ -54,7 +54,7 @@ def trailer():
     I = [Image.fromarray(f) for f in F]; I[0].save(f'{OUT}/trailer.webp', save_all=True, append_images=I[1:], duration=round(1000 / FPS), loop=0, quality=52, method=4); print('trailer', len(I), os.path.getsize(f'{OUT}/trailer.webp') // 1024, 'KB')
 
 AT = {'tour': 39.5, 'first-sign-in': 41, 'marks': 157, 'teacher': 15.5, 'parent': 29, 'learner': 26, 'principal': 27.5, 'demo': 16, 'hostel': 24.5, 'email': 42.5, 'staff': 44, 'website': 26, 'chat': 14, 'tate-pasi': 36}
-BOOK = [('teacher', 'Booklet for teachers', 'First sign-in, tasks and marks, attendance, messages, record sheet'), ('parent', 'Booklet for parents', 'Marks, attendance, messages and hostel leave on your phone'), ('learner', 'Booklet for learners and the LRC', 'Timetable, handing in work, marks, the LRC page'), ('principal', 'Booklet for the principal', 'Approving marks, staff who leave or join, codes, notices, demo mode'), ('hostel', 'Booklet for the hostel', 'Roll call, leave, rooms and beds'), ('email', 'Booklet for school email', 'Okatana Mail on the web and on a Windows computer'), ('demo', 'Demo mode: who does what', 'The role of every practice user, and what to try')]
+BOOK = [('teacher', 'Booklet for teachers', 'First sign-in, tasks and marks, attendance, messages, record sheet'), ('parent', 'Booklet for parents', 'Marks, attendance, messages and hostel leave on your phone'), ('learner', 'Booklet for learners and the LRC', 'Timetable, handing in work, marks, the LRC page'), ('principal', 'Booklet for the principal', 'Staff who leave or join, codes, notices, demo mode'), ('hostel', 'Booklet for the hostel', 'Roll call, leave, rooms and beds'), ('email', 'Booklet for school email', 'Okatana Mail on the web and on a Windows computer'), ('demo', 'Demo mode: who does what', 'The role of every practice user, and what to try')]
 def cards():
     for g in G:
         W, H = 1000, 800; im = ground(W, H, (.2, 1.0)); f = frame(g['id'], AT[g['id']], (1000, 562)); im.paste(f, (0, 0)); ImageDraw.Draw(im).rectangle([0, 562, W, 567], fill=GOLD); m, s = divmod(round(g['seconds']), 60)
@@ -69,13 +69,14 @@ def cards():
         b = box((440, 104), c, 30); s = shield(54, k); b.alpha_composite(s, (34, 25)); f = font(40, 750); ImageDraw.Draw(b).text((106, 51), t, font=f, fill=k, anchor='lm'); save(b, f'button-{i}.png')
     way()
 
+def shot(name, part): return Image.open(f'{ST}/shots/new/{name}.jpg').convert('RGB').crop(part)
 def way():
     """How a mark travels: teacher, principal, family."""
-    W, H = 1600, 620; im = ground(W, H, (.5, .1)); S = [('1', 'The teacher types it', 'Mark and a short comment', frame('marks', 34.5).crop((60, 60, 1420, 880))), ('2', 'The principal approves it', 'Or sends it back with a note', frame('principal', 27.5).crop((60, 60, 1420, 880))), ('3', 'The family sees it', 'On the phone, with the comment', frame('marks', 157).crop((590, 300, 1480, 837)))]
+    W, H = 1600, 620; im = ground(W, H, (.5, .1)); S = [('1', 'The teacher types it', 'In the harvest sheet of the class', shot('harvest', (560, 700, 1920, 1520))), ('2', 'The family sees it at once', 'On the phone, with the comment', shot('family', (0, 320, 975, 908))), ('3', 'One click fills the sheet', 'The NIED record sheet of the class', shot('record', (1080, 590, 2440, 1410)))]
     for i, (n, a, b, p) in enumerate(S):
         x, w, h = 56 + i * 512, 464, 280; p = p.resize((w, h), Image.LANCZOS); shadow(im, (x, 60), (w, h), 16, 20, 150); im.alpha_composite(rounded(p, 16), (x, 60)); s = shield(84, GOLD); im.alpha_composite(s, (x + w // 2 - s.width // 2, 300)); ImageDraw.Draw(im).text((x + w // 2, 339), n, font=font(46, 850), fill=NAVY, anchor='mm'); d = ImageDraw.Draw(im); d.text((x + w // 2, 432), a, font=font(38, 800), fill=(255, 255, 255), anchor='mm'); d.text((x + w // 2, 480), b, font=font(28, 450), fill=(205, 220, 242), anchor='mm')
         if i < 2: d.polygon([(x + w + 12, 182), (x + w + 12, 218), (x + w + 38, 200)], fill=GOLD)
-    ImageDraw.Draw(im).text((W // 2, 560), 'Learners and parents never see a mark that the principal has not approved.', font=font(30, 600), fill=GOLD, anchor='mm'); save(rounded(im, 26), 'way.webp', 88)
+    ImageDraw.Draw(im).text((W // 2, 560), 'The teacher gives as many tasks and tests as needed, and chooses which ones count.', font=font(30, 600), fill=GOLD, anchor='mm'); save(rounded(im, 26), 'way.webp', 88)
 
 def codes():
     L = {'portal': f'{SITE}/portal', 'website': SITE, 'guide': f'{SITE}/guide', 'presentation': f'{MEDIA}/okatana-portal-training.pptx', 'email': 'https://okatanass.com/mail', 'github': 'https://github.com/fmsabisai/okatanasecondaryschool'} | {f"film-{g['id']}": f"{SITE}/guide/{g['id']}" for g in G} | {f'booklet-{i}': f'{SITE}/guide/booklets/okatana-portal-{i}.pdf' for i, _, _ in BOOK}
@@ -102,7 +103,7 @@ def words():
 <a href="#try-everything-without-risk"><img src="{D}/button-demo.png" height="46" alt="Try the demo"></a>
 </p>
 
-This is the home of **[okatanasecondaryschool.web.app](https://okatanasecondaryschool.web.app)**, the website of Okatana Secondary School in Oshana, Namibia. Everybody can read the notices, the timetables and the staff page. Behind the login, teachers enter marks, the principal approves them, and learners and parents follow everything on their phone.
+This is the home of **[okatanasecondaryschool.web.app](https://okatanasecondaryschool.web.app)**, the website of Okatana Secondary School in Oshana, Namibia. Everybody can read the notices, the timetables and the staff page. Behind the login, teachers enter marks, learners and parents see them at once on their phone, and the principal receives the record sheets at the end of the year.
 
 Point the camera of your phone at a code:
 
@@ -112,11 +113,11 @@ Point the camera of your phone at a code:
 
 ## See it move
 
-<p align="center"><a href="{SITE}/guide/tour"><picture><source media="(prefers-reduced-motion: reduce)" srcset="{D}/films/tour.webp"><img src="{D}/trailer.webp" width="100%" alt="Moving pictures from the films: a teacher enters a mark, the principal approves it, a parent sees it on the phone."></picture></a><br><a href="{SITE}/guide/tour"><b>Watch the portal in one minute, with sound</b></a></p>
+<p align="center"><a href="{SITE}/guide/tour"><picture><source media="(prefers-reduced-motion: reduce)" srcset="{D}/films/tour.webp"><img src="{D}/trailer.webp" width="100%" alt="Moving pictures from the films: a teacher enters a mark, and a parent sees it on the phone."></picture></a><br><a href="{SITE}/guide/tour"><b>Watch the portal in one minute, with sound</b></a></p>
 
 ## How a mark reaches the family
 
-<p align="center"><a href="{SITE}/guide/marks"><img src="{D}/way.webp" width="100%" alt="One: the teacher types the mark and a short comment. Two: the principal approves it, or sends it back with a note. Three: the family sees it on the phone. Learners and parents never see a mark that the principal has not approved."></a></p>
+<p align="center"><a href="{SITE}/guide/marks"><img src="{D}/way.webp" width="100%" alt="One: the teacher types the mark in the harvest sheet of the class. Two: the family sees it at once on the phone. Three: one click fills the NIED record sheet, which goes to the principal at the end of the year."></a></p>
 
 ## {len(order)} short films
 

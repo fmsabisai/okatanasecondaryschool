@@ -19,12 +19,18 @@ switched to a Node.js REST API on Hostinger later without changing the screens.
 | One-click Windows deploy | `deploy.bat` |
 
 ### How a mark reaches the families
-A mark is saved with `released: false`. The teacher and the principal see it at once. Learners and parents see it only after
-the principal approves it in the Principal's Hub, under Approve marks. The security rules refuse unreleased marks to families.
+Nobody approves marks. Learners and parents see a mark as soon as the teacher saves it.
 
-* Tasks & online grading: `lms.recordGrade()` saves, `lms.approveActivityMarks()` releases.
-* Record sheets of Teacher Hub: the teacher sends a term (`recordSheets/{class}_t{term}`), the principal approves it, and each
-  learner gets an own line in `learners/{learner}/reports`.
+* Harvest sheet (Teacher Hub, `js/harvest.js` and `js/pages/marks.js`): `hubAssess/{class}` holds the calculation of the record
+  sheet (`plan`) and every assessment of the year (`harvest.items`; `col` is the column of the record sheet that it feeds).
+  `hubMarks/{class}.m` holds the marks. Each save also writes `learners/{learner}/classMarks/{class}`, which the family reads.
+* Feeding: one click takes the marks of the assessments with a letter to the record sheet (`hubMarks/{class}.sheet`, JSON).
+  Marks out of another total are converted to whole marks. The sheet never changes by itself; it says when it is behind.
+* Record sheet: columns as NIED prints them, no marks can be changed there. Only the calculation, the heading and the paper can.
+  At the end of the year the teacher hands it in (`recordSheets/{class}_y`). When the principal receives it, each learner gets
+  the final results in `learners/{learner}/reports/{class}_t{term}`.
+* Tasks & online grading: `lms.recordGrade()` saves and releases in one step. A task can be taken into the harvest sheet.
+* `node demo/harvest.mjs <launcher>` walks through all of this with the real website.
 
 ### Teacher Hub
 `public/hub` is Teacher Hub (the program of teachers-hub-na.web.app) built for this school. Do not edit it here: it is made from

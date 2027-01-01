@@ -38,7 +38,7 @@ const SECTIONS = [
   { id: 'hub:home', label: 'Planning overview', group: 'Teacher Hub' },
   { id: 'hub:classes', label: 'My subject classes', group: 'Teacher Hub' },
   { id: 'hub:activities', label: 'Activities & memorandums', group: 'Teacher Hub' },
-  { id: 'hub:assessments', label: 'Assessment & marks', group: 'Teacher Hub' },
+  { id: 'hub:assessments', label: 'Harvest sheets & marks', group: 'Teacher Hub' },
   { id: 'hub:records', label: 'Assessment record sheets', group: 'Teacher Hub' },
   { id: 'hub:syllabuses', label: 'Syllabuses', group: 'Teacher Hub' },
   { id: 'hub:settings', label: 'School year & signature', group: 'Teacher Hub' },
@@ -341,8 +341,6 @@ function ActivityGrading({ activity, actor, onClose }) {
     });
   }, [activity.id, activity.mode]);
 
-  // The principal approves the own marks by saving them.
-  const own = actor.roles.includes('principal');
   const rowValue = (learnerId) => {
     const grade = grades[learnerId];
     const draft = drafts[learnerId];
@@ -423,7 +421,7 @@ function ActivityGrading({ activity, actor, onClose }) {
         entries: dirty.map((learner) => ({ learner: { uid: learner.id, fullName: learner.fullName }, ...rowValue(learner.id) }))
       });
       setDrafts({});
-      setMessage(`${dirty.length} mark(s) saved. ${own ? 'Learners and parents see them now.' : 'The principal sees them now; learners and parents see them after the principal approves.'}`);
+      setMessage(`${dirty.length} mark(s) saved. Learners and parents see them now.`);
     } catch (error) {
       setProblem(friendlyAuthError(error));
     } finally {
@@ -485,13 +483,7 @@ function ActivityGrading({ activity, actor, onClose }) {
         {problem}
       </Alert>
 
-      {activity.reviewNote ? (
-        <Alert tone="warning">The principal sent these marks back: {activity.reviewNote}</Alert>
-      ) : Object.values(grades).some((grade) => grade.released !== true) ? (
-        <p className="muted small">Marks that are new or changed wait for the principal. Learners and parents see them after the approval.</p>
-      ) : Object.keys(grades).length > 0 ? (
-        <p className="muted small">{own ? 'You are the principal, so your marks need no other approval.' : 'The principal approved these marks.'} Learners and parents see them.</p>
-      ) : null}
+      <p className="muted small">Learners and parents see a mark as soon as you save it. To use these marks on the record sheet, add this task in the harvest sheet of your class.</p>
 
       {learners === null ? (
         <Spinner label="Loading class list" />

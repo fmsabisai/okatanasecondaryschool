@@ -6013,6 +6013,15 @@ input.is-invalid {
   color: rgba(255, 255, 255, 0.88);
 }
 
+.guide-top .guide-news {
+  max-width: 78ch;
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  background: #fdf3d9;
+  color: #10294d;
+}
+
 .guide-player {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;

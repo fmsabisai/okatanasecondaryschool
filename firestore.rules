@@ -8,7 +8,7 @@ rules_version = '2';
 //   Roles: principal, admin, teacher, hostel, parent, learner, disabled.
 //
 //   principal  everything, including the audit log and appointing administrators, and
-//              everything a teacher does; the principal's own marks need no other approval
+//              everything a teacher does; receives the record sheets at the end of the year
 //   admin      day-to-day management on behalf of the principal (accounts, classes,
 //              LRC, school board, announcements, website content) but cannot create,
 //              change or remove principal or administrator accounts and cannot read
@@ -175,11 +175,6 @@ service cloud.firestore {
           && data.get('subjectId', '').size() > 2
           && data.classId == 'subject:' + data.get('subjectId', '')
         );
-    }
-
-    // Only the principal releases marks to the families.
-    function mayRelease() {
-      return isPrincipal() || request.resource.data.get('released', false) == false;
     }
 
     function changedOnly(fieldNames) {
@@ -461,18 +456,30 @@ service cloud.firestore {
       // The learner's continuous assessment ledger. One document per activity.
       // Written atomically by the teacher together with the activity grade.
       match /testSeriesLog/{activityId} {
-        // Families see a mark only after the principal released it.
+        // Families see a mark as soon as the teacher saves it (released).
         allow read: if isAcademicStaff()
           || (resource.data.get('released', false) == true && (isLearnerSelf(learnerId) || isGuardianOf(learnerId)));
         allow create, update: if canGradeActivity(activityId)
-          && mayRelease()
           && request.resource.data.learnerUid == learnerId
           && request.resource.data.activityId == activityId;
         allow delete: if canGradeActivity(activityId);
       }
 
-      // One approved term of one subject (from the record sheets of Teacher Hub).
-      // Written only by the principal when a sheet is approved.
+      // The marks of one subject class (from the harvest sheet of Teacher Hub), one document
+      // per class. Written by the teacher of that class with every saved mark, and seen by the
+      // learner and the parents at once.
+      match /classMarks/{classId} {
+        allow read: if canViewLearner(learnerId);
+        allow create, update: if isAcademicStaff()
+          && request.resource.data.owner == uid()
+          && request.resource.data.classId == classId
+          && get(/databases/$(database)/documents/hubClasses/$(classId)).data.owner == uid();
+        allow delete: if isPrincipal()
+          || (isAcademicStaff() && get(/databases/$(database)/documents/hubClasses/$(classId)).data.owner == uid());
+      }
+
+      // The final results of one term of one subject (from the record sheets of Teacher Hub).
+      // Written only by the principal when the sheet of the year is received.
       match /reports/{sheetId} {
         allow read: if canViewLearner(learnerId);
         allow write: if isPrincipal();
@@ -498,7 +505,6 @@ service cloud.firestore {
             isTeacher()
             && resource.data.teacherId == uid()
             && request.resource.data.teacherId == uid()
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['releasedAt', 'reviewedAt', 'reviewNote'])
           )
         );
       allow delete: if isPrincipal() || (isTeacher() && resource.data.teacherId == uid());
@@ -506,13 +512,12 @@ service cloud.firestore {
       match /grades/{learnerId} {
         allow read: if canGradeActivity(activityId)
           || (resource != null && resource.data.get('released', false) == true && (isLearnerSelf(learnerId) || isGuardianOf(learnerId)));
-        allow create, update: if canGradeActivity(activityId) && mayRelease();
+        allow create, update: if canGradeActivity(activityId);
         allow delete: if canGradeActivity(activityId);
       }
 
       match /submissions/{learnerId} {
-        // A marked submission that still shows its mark is closed to the family until the
-        // principal releases it. (New marks are not written here before that.)
+        // A submission with a mark is open to the family when the mark is released.
         allow read: if canGradeActivity(activityId)
           || (
             (isLearnerSelf(learnerId) || isGuardianOf(learnerId))
@@ -527,7 +532,7 @@ service cloud.firestore {
           && activityReachesLearner(activityId, learnerId);
 
         // A learner may resubmit until the work is graded. The teacher marks it graded.
-        allow update: if (canGradeActivity(activityId) && mayRelease())
+        allow update: if canGradeActivity(activityId)
           || (
             isLearnerSelf(learnerId)
             && !request.resource.data.keys().hasAny(['mark', 'feedback', 'released'])
@@ -614,8 +619,8 @@ service cloud.firestore {
       }
     }
 
-    // A term of a class as the teacher sent it to the principal. The teacher can send it again
-    // (which takes the approval back); only the principal approves or returns it. A sheet of the principal is sent and approved
+    // The record sheet of a class as the teacher handed it in at the end of the year. The teacher can hand it
+    // in again; only the principal receives ("approved") or returns it. A sheet of the principal is handed in and received
     // by the same person. The head of the department can look at it.
     match /recordSheets/{sheetId} {
       allow read: if signedIn() && (isPrincipal() || isMine() || headsDepartment(resource.data.department));

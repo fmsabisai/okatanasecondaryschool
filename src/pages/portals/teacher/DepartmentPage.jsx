@@ -51,8 +51,8 @@ export default function DepartmentPage({ departments, onOpenSheets }) {
       <div className="stat-grid">
         <StatCard label="Teachers" value={teachers.length} />
         <StatCard label="Subject classes" value={data.classes.length} />
-        <StatCard label="Terms with the principal" value={count('submitted')} />
-        <StatCard label="Terms approved" value={count('approved')} />
+        <StatCard label="Record sheets with the principal" value={count('submitted')} />
+        <StatCard label="Record sheets received" value={count('approved')} />
       </div>
       <section className="card">
         <div className="section-head">

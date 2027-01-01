@@ -5,7 +5,7 @@ import { EmptyState, Spinner, StatCard, SymbolPill } from './ui.jsx';
 
 const markText = (row) => (row.mark === null || row.mark === undefined ? '' : row.mark === 'A' ? 'Absent' : `${row.mark}${row.out ? ` / ${row.out}` : ''}`);
 
-/** Terms that the principal approved: the learner's own line of each record sheet. */
+/** The final results: the learner's own line of each record sheet that the principal received. */
 export default function TermReports({ learner }) {
   const [reports, setReports] = useState(null);
   const [chosen, setChosen] = useState('');
@@ -16,8 +16,8 @@ export default function TermReports({ learner }) {
 
   const terms = useMemo(() => [...new Set((reports || []).map((report) => `${report.year}-${report.term}`))].sort().reverse(), [reports]);
   const active = terms.includes(chosen) ? chosen : terms[0] || '';
-  if (reports === null) return <Spinner label="Loading term reports" />;
-  if (!reports.length) return <EmptyState title="No term report yet">The marks of a term appear here when the principal has approved them.</EmptyState>;
+  if (reports === null) return <Spinner label="Loading the results" />;
+  if (!reports.length) return <EmptyState title="No final results yet">They appear here at the end of the year, when the principal has received the record sheet of a subject. Until then, every single mark is under “Marks”.</EmptyState>;
 
   const [year, term] = active.split('-').map(Number);
   const list = reports.filter((report) => report.year === year && report.term === term);
@@ -69,7 +69,7 @@ export default function TermReports({ learner }) {
       </div>
       <div className="stat-grid">
         <StatCard label="Average of the subjects" value={average === null ? '—' : `${average}%`} />
-        <StatCard label="Subjects approved" value={list.length} />
+        <StatCard label="Subjects with results" value={list.length} />
       </div>
       {list.map((report) => (
         <details key={report.id} className="card term-report">

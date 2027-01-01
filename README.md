@@ -7,7 +7,7 @@
 <a href="#try-everything-without-risk"><img src=".github/readme/button-demo.png" height="46" alt="Try the demo"></a>
 </p>
 
-This is the home of **[okatanasecondaryschool.web.app](https://okatanasecondaryschool.web.app)**, the website of Okatana Secondary School in Oshana, Namibia. Everybody can read the notices, the timetables and the staff page. Behind the login, teachers enter marks, the principal approves them, and learners and parents follow everything on their phone.
+This is the home of **[okatanasecondaryschool.web.app](https://okatanasecondaryschool.web.app)**, the website of Okatana Secondary School in Oshana, Namibia. Everybody can read the notices, the timetables and the staff page. Behind the login, teachers enter marks, learners and parents see them at once on their phone, and the principal receives the record sheets at the end of the year.
 
 Point the camera of your phone at a code:
 
@@ -17,11 +17,11 @@ Point the camera of your phone at a code:
 
 ## See it move
 
-<p align="center"><a href="https://okatanasecondaryschool.web.app/guide/tour"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/films/tour.webp"><img src=".github/readme/trailer.webp" width="100%" alt="Moving pictures from the films: a teacher enters a mark, the principal approves it, a parent sees it on the phone."></picture></a><br><a href="https://okatanasecondaryschool.web.app/guide/tour"><b>Watch the portal in one minute, with sound</b></a></p>
+<p align="center"><a href="https://okatanasecondaryschool.web.app/guide/tour"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/films/tour.webp"><img src=".github/readme/trailer.webp" width="100%" alt="Moving pictures from the films: a teacher enters a mark, and a parent sees it on the phone."></picture></a><br><a href="https://okatanasecondaryschool.web.app/guide/tour"><b>Watch the portal in one minute, with sound</b></a></p>
 
 ## How a mark reaches the family
 
-<p align="center"><a href="https://okatanasecondaryschool.web.app/guide/marks"><img src=".github/readme/way.webp" width="100%" alt="One: the teacher types the mark and a short comment. Two: the principal approves it, or sends it back with a note. Three: the family sees it on the phone. Learners and parents never see a mark that the principal has not approved."></a></p>
+<p align="center"><a href="https://okatanasecondaryschool.web.app/guide/marks"><img src=".github/readme/way.webp" width="100%" alt="One: the teacher types the mark in the harvest sheet of the class. Two: the family sees it at once on the phone. Three: one click fills the NIED record sheet, which goes to the principal at the end of the year."></a></p>
 
 ## 14 short films
 
@@ -41,7 +41,7 @@ Press a picture to watch, or scan its code. All films have a voice and subtitles
 <td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/learner"><img src=".github/readme/films/learner.webp" width="100%" alt="Film: The Family Hub for learners. Press to watch, or scan the QR code."></a><br>Your timetable, your tasks and your marks.<br><a href="https://okatanasecondaryschool.web.app/guide/learner"><b>Watch it, with all 7 steps in pictures</b></a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/principal"><img src=".github/readme/films/principal.webp" width="100%" alt="Film: The Principal's Hub. Press to watch, or scan the QR code."></a><br>Approve marks, send codes, write notices, and see what happens in the school.<br><a href="https://okatanasecondaryschool.web.app/guide/principal"><b>Watch it, with all 10 steps in pictures</b></a></td>
+<td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/principal"><img src=".github/readme/films/principal.webp" width="100%" alt="Film: The Principal's Hub. Press to watch, or scan the QR code."></a><br>Send codes, write notices, receive the record sheets, and see what happens in the school.<br><a href="https://okatanasecondaryschool.web.app/guide/principal"><b>Watch it, with all 10 steps in pictures</b></a></td>
 <td width="50%" valign="top"><a href="https://okatanasecondaryschool.web.app/guide/staff"><img src=".github/readme/films/staff.webp" width="100%" alt="Film: When staff leave or join. Press to watch, or scan the QR code."></a><br>Somebody leaves, a position waits or is removed, and a new person starts. One change, and the whole system knows it.<br><a href="https://okatanasecondaryschool.web.app/guide/staff"><b>Watch it, with all 18 steps in pictures</b></a></td>
 </tr>
 <tr>
@@ -85,10 +85,10 @@ On the letterhead of the school, with a picture of every step. Press a card to o
 
 | Who | Where | What they do there | See | Print |
 |---|---|---|:-:|:-:|
-| **Principal** | Principal's Hub | Approves marks before families see them, manages the staff, accounts, notices and timetables, and teaches too. | [Film](https://okatanasecondaryschool.web.app/guide/principal) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-principal.pdf) |
+| **Principal** | Principal's Hub | Receives the record sheets at the end of the year, manages the staff, accounts, notices and timetables, and teaches too. | [Film](https://okatanasecondaryschool.web.app/guide/principal) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-principal.pdf) |
 | **School office** | School administration | Makes accounts, links parents to learners and keeps classes and timetables up to date. | [Film](https://okatanasecondaryschool.web.app/guide/principal) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-principal.pdf) |
 | **Teacher** | Teacher Hub | Gives tasks and tests, enters marks, takes attendance and writes to parents and learners. | [Film](https://okatanasecondaryschool.web.app/guide/teacher) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-teacher.pdf) |
-| **Learner** | Family Hub | Sees the timetable, tasks, notices and approved marks, and hands in work online. | [Film](https://okatanasecondaryschool.web.app/guide/learner) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-learner.pdf) |
+| **Learner** | Family Hub | Sees the timetable, tasks, notices and marks, and hands in work online. | [Film](https://okatanasecondaryschool.web.app/guide/learner) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-learner.pdf) |
 | **LRC member** | Family Hub and LRC page | Is a learner with an extra task: has a card on the public LRC page and speaks for the learners. | [Film](https://okatanasecondaryschool.web.app/guide/learner) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-learner.pdf) |
 | **Parent** | Family Hub | Follows the marks, attendance and notices of their children, and writes to teachers. | [Film](https://okatanasecondaryschool.web.app/guide/parent) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-parent.pdf) |
 | **Hostel staff** | Hostel Hub | Gives beds, takes the roll call and handles leave and incidents. | [Film](https://okatanasecondaryschool.web.app/guide/hostel) | [Booklet](https://okatanasecondaryschool.web.app/guide/booklets/okatana-portal-hostel.pdf) |
@@ -118,8 +118,11 @@ For the meeting with the principal there is a clip, three messages for WhatsApp,
 <details><summary><b>A teacher left, and nobody is recruited yet.</b></summary><br>In "Staff members", press the name, then "Left the school" and "Awaiting a replacement". The website shows the position as open. When the new person comes, press "Add the replacement" under "Positions".</details>
 <details><summary><b>The government removed a position.</b></summary><br>In "Staff members", choose "Left the school" and "Position removed", or open the position under "Positions" and change it. It is kept there as no longer existing. Give its lessons to other teachers under "Timetables".</details>
 <details><summary><b>Where do I get my personal code?</b></summary><br>The principal emails it to your okatanass.com address. Look in the spam folder too. If it is not there, ask for a new one; the old code then stops working.</details>
-<details><summary><b>I entered marks, but the parents do not see them.</b></summary><br>Marks go to the principal first. Learners and parents see them as soon as the principal has approved them. The status stands next to each mark.</details>
-<details><summary><b>I made a mistake in a mark that is already approved.</b></summary><br>Correct it in the same list and save. The new mark waits for the principal again before the family sees it.</details>
+<details><summary><b>I entered marks, but the parents do not see them.</b></summary><br>Families see a mark as soon as it is saved. Look whether "Saved" stands above the harvest sheet, whether the class is connected to a class of the school (Class details), and whether the office has linked the parent to the child.</details>
+<details><summary><b>I made a mistake in a mark.</b></summary><br>Correct it in the same place. The family sees the new mark at once. If the record sheet was fed already, press "Feed again".</details>
+<details><summary><b>What is the harvest sheet?</b></summary><br>The list of everything you mark in a year: as many tasks, tests and projects as you like. It starts with the assessments that NIED asks for. Give the ones that count a letter (a, b, c and so on), then press "Feed the record sheet".</details>
+<details><summary><b>Can I use another assessment for a letter of the record sheet?</b></summary><br>Yes, at any time. Choose the letter above the other assessment in the harvest sheet, then press "Feed again". Marks that are out of another total are converted.</details>
+<details><summary><b>Why can I not change the columns of the record sheet?</b></summary><br>It is the official document that you hand in at the end of the year, so its columns are those of NIED. How the marks are calculated can be changed, because a school can decide that differently.</details>
 <details><summary><b>A learner was absent for the test. Do I type a zero?</b></summary><br>No. Tick "Absent" next to the name. A zero would count as a mark.</details>
 <details><summary><b>I have two children at the school.</b></summary><br>You need only one account. Choose the child at the top of the page. If a child is missing, ask the school office to link it to your account.</details>
 <details><summary><b>How does a parent or a learner get an account?</b></summary><br>The school office makes the accounts and gives you the username and the first password.</details>

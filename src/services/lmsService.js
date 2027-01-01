@@ -34,7 +34,6 @@ import {
   addDoc,
   arrayUnion,
   arrayRemove,
-  deleteField,
   getCountFromServer,
   Timestamp
 } from 'firebase/firestore';
@@ -153,16 +152,14 @@ export function percentageOf(mark, maxMark) {
 }
 
 export function symbolForPercentage(percentage) {
-  // Namibian NSSCO-style grade symbols.
+  // The scale of the NIED record sheets, on the rounded percentage, as in Teacher Hub (js/marks.js).
   if (percentage === null || percentage === undefined) return '—';
-  if (percentage >= 80) return 'A*';
-  if (percentage >= 70) return 'A';
-  if (percentage >= 60) return 'B';
-  if (percentage >= 50) return 'C';
-  if (percentage >= 40) return 'D';
-  if (percentage >= 30) return 'E';
-  if (percentage >= 20) return 'F';
-  if (percentage >= 10) return 'G';
+  const whole = Math.floor(percentage + 0.5 + 1e-9);
+  if (whole >= 80) return 'A';
+  if (whole >= 70) return 'B';
+  if (whole >= 60) return 'C';
+  if (whole >= 50) return 'D';
+  if (whole >= 40) return 'E';
   return 'U';
 }
 
@@ -294,6 +291,33 @@ function listenDocument(documentRef, callback, onError) {
       if (onError) onError(error);
     }
   );
+}
+
+/** One subject class of the harvest sheet as single marks, in the form of the tasks of the portal. */
+function marksOfSheet(sheet) {
+  return Object.entries(sheet.m || {})
+    .filter(([, item]) => item && item.title && item.mark !== undefined && item.mark !== null)
+    .map(([id, item]) => {
+      const absent = item.mark === 'A';
+      const percentage = absent ? null : percentageOf(item.mark, item.out);
+      return {
+        id: `${sheet.id}_${id}`,
+        subject: sheet.subject,
+        className: sheet.className,
+        title: item.title,
+        type: item.kind || 'Assessment',
+        term: Number(item.term) || 3, // the examination is written in the last term
+        year: Number(sheet.year),
+        mark: absent ? null : item.mark,
+        maxMark: item.out,
+        absent,
+        percentage,
+        symbol: symbolForPercentage(percentage),
+        feedback: '',
+        teacherName: sheet.teacherName,
+        recordedAt: item.at || sheet.at || 0
+      };
+    });
 }
 
 function byNewest(field) {
@@ -941,12 +965,28 @@ export function createFirebaseLmsRepository() {
       return listenDocument(doc(db, 'activities', activityId, 'grades', learnerUid), callback, onError);
     },
 
+    /**
+     * Every mark of a learner, live: of the tasks given in the portal, and of the harvest sheets of
+     * the teachers (learners/{id}/classMarks, one document per subject class). Families see a mark
+     * as soon as the teacher saves it.
+     */
     subscribeTestSeriesLog(learnerUid, callback, onError) {
-      // Families see a mark only after the principal has approved it (released). The rules
-      // demand the same, so a query without this condition is refused.
-      return listenQuery(query(collection(db, 'learners', learnerUid, 'testSeriesLog'), where('released', '==', true)), (entries) => {
-        callback(entries.sort((a, b) => (a.year - b.year) || (a.term - b.term) || ((a.recordedAt || 0) - (b.recordedAt || 0))));
-      }, onError);
+      const parts = {};
+      const join = () => {
+        if (!parts.tasks || !parts.sheets) return;
+        callback([...parts.tasks, ...parts.sheets].sort((a, b) => (a.year - b.year) || (a.term - b.term) || ((a.recordedAt || 0) - (b.recordedAt || 0))));
+      };
+      const stops = [
+        listenQuery(query(collection(db, 'learners', learnerUid, 'testSeriesLog'), where('released', '==', true)), (entries) => {
+          parts.tasks = entries;
+          join();
+        }, onError),
+        listenQuery(collection(db, 'learners', learnerUid, 'classMarks'), (sheets) => {
+          parts.sheets = sheets.flatMap(marksOfSheet);
+          join();
+        }, onError)
+      ];
+      return () => stops.forEach((stop) => stop());
     },
 
     /**
@@ -959,16 +999,13 @@ export function createFirebaseLmsRepository() {
      *   4. auditLogs/{auto}                                  the principal's audit trail
      *   5. activities/{activityId}                           lastGradedAt for activity feeds
      *
-     * The mark is not released: the teacher and the principal see it at once, the learner
-     * and the parents only after the principal approves it (approveActivityMarks).
+     * The mark is released with the same step: the learner and the parents see it at once.
      */
     async recordGrade({ activity, learner, mark, absent = false, feedback = '', actor }) {
       if (!absent) {
         const problem = validateMark(mark, activity.maxMark);
         if (problem) throw new Error(problem);
       }
-      // The principal's own marks need nobody else's approval: the families see them at once.
-      const released = (actor.roles || [actor.role]).includes('principal') && activity.teacherId === actor.uid;
       const numericMark = absent ? null : Number(mark);
       const percentage = absent ? null : percentageOf(numericMark, activity.maxMark);
 
@@ -991,8 +1028,8 @@ export function createFirebaseLmsRepository() {
         maxMark: Number(activity.maxMark),
         teacherId: actor.uid,
         teacherName: actor.displayName || actor.email,
-        released,
-        ...(released ? { releasedAt: serverTimestamp() } : {}),
+        released: true,
+        releasedAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
 
@@ -1015,8 +1052,8 @@ export function createFirebaseLmsRepository() {
         feedback: gradeRecord.feedback,
         teacherId: actor.uid,
         teacherName: gradeRecord.teacherName,
-        released,
-        ...(released ? { releasedAt: serverTimestamp() } : {}),
+        released: true,
+        releasedAt: serverTimestamp(),
         recordedAt: serverTimestamp()
       };
 
@@ -1033,12 +1070,13 @@ export function createFirebaseLmsRepository() {
         batch.update(submissionRef, {
           status: 'graded',
           gradedAt: serverTimestamp(),
-          released,
-          // the learner can open this document, so the mark is added when it is approved
-          ...(released ? { mark: numericMark, maxMark: gradeRecord.maxMark, feedback: gradeRecord.feedback } : { mark: deleteField(), feedback: deleteField() })
+          released: true,
+          mark: numericMark,
+          maxMark: gradeRecord.maxMark,
+          feedback: gradeRecord.feedback
         });
       }
-      batch.update(doc(db, 'activities', activity.id), { lastGradedAt: serverTimestamp(), ...(released ? { releasedAt: serverTimestamp(), reviewNote: '' } : {}) });
+      batch.update(doc(db, 'activities', activity.id), { lastGradedAt: serverTimestamp(), releasedAt: serverTimestamp() });
       batch.set(
         doc(collection(db, 'auditLogs')),
         auditEntry(actor, previous ? 'grade.changed' : 'grade.recorded', summary, {
@@ -1082,64 +1120,14 @@ export function createFirebaseLmsRepository() {
       }
     },
 
-    // ----- Approval by the principal -----
+    // ----- Record sheets of the year -----
 
-    /**
-     * Releases the marks of an activity to the learners and their parents. `shown` is the list
-     * the principal looked at; when a teacher changed a mark in the meantime nothing is released.
-     */
-    async approveActivityMarks(activity, shown, actor) {
-      const fresh = (await getDocs(collection(db, 'activities', activity.id, 'grades'))).docs.map(docToPlain);
-      const sign = (list) => JSON.stringify(list.map((grade) => [grade.id, grade.mark, grade.absent, grade.feedback]).sort());
-      if (sign(fresh) !== sign(shown)) throw new Error('A mark was changed while you were looking. Check the list again, then approve.');
-      const waiting = fresh.filter((grade) => grade.released !== true);
-      const handedIn = new Set(
-        activity.mode === 'online' ? (await getDocs(collection(db, 'activities', activity.id, 'submissions'))).docs.map((item) => item.id) : []
-      );
-      for (const group of chunk(waiting, 120)) {
-        const batch = writeBatch(db);
-        group.forEach((grade) => {
-          batch.update(doc(db, 'activities', activity.id, 'grades', grade.id), { released: true, releasedAt: serverTimestamp() });
-          batch.update(doc(db, 'learners', grade.id, 'testSeriesLog', activity.id), { released: true, releasedAt: serverTimestamp() });
-          if (handedIn.has(grade.id)) {
-            batch.update(doc(db, 'activities', activity.id, 'submissions', grade.id), {
-              status: 'graded',
-              released: true,
-              mark: grade.mark,
-              maxMark: grade.maxMark,
-              feedback: grade.feedback || ''
-            });
-          }
-        });
-        await batch.commit();
-      }
-      const last = writeBatch(db);
-      last.update(doc(db, 'activities', activity.id), { releasedAt: serverTimestamp(), reviewNote: '' });
-      last.set(
-        doc(collection(db, 'auditLogs')),
-        auditEntry(actor, 'marks.approved', `${activity.subject} "${activity.title}" (${activity.className}): ${waiting.length} marks approved`, { activityId: activity.id })
-      );
-      await last.commit();
-      return waiting.length;
-    },
-
-    /** Sends the marks back to the teacher with a note. They come up again when the teacher changes a mark. */
-    async returnActivityMarks(activity, note, actor) {
-      const batch = writeBatch(db);
-      batch.update(doc(db, 'activities', activity.id), { reviewNote: note, reviewedAt: serverTimestamp() });
-      batch.set(
-        doc(collection(db, 'auditLogs')),
-        auditEntry(actor, 'marks.returned', `${activity.subject} "${activity.title}" (${activity.className}) sent back to ${activity.teacherName}: ${note}`, { activityId: activity.id })
-      );
-      await batch.commit();
-    },
-
-    /** Record sheets of Teacher Hub that wait for the principal. */
+    /** Record sheets that teachers handed in and the principal has not received yet. */
     subscribeWaitingSheets(callback, onError) {
       return listenQuery(query(collection(db, 'recordSheets'), where('state', '==', 'submitted')), callback, onError);
     },
 
-    /** Terms of Teacher Hub that the principal approved for this learner. */
+    /** The final results of this learner, from the record sheets that the principal received. */
     subscribeTermReports(learnerUid, callback, onError) {
       return listenQuery(
         collection(db, 'learners', learnerUid, 'reports'),

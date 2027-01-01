@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import HelperStage from '../../components/helper/HelperStage.jsx';
 import { asset } from '../../utils/asset.js';
-import { BOOKLETS, GUIDES, MEDIA, QUESTIONS, READERS, ROLE_NAMES, guideById, searchGuide } from '../../data/guide.js';
+import { BOOKLETS, GUIDES, MEDIA, QUESTIONS, READERS, ROLE_NAMES, guideById, newsOf, searchGuide } from '../../data/guide.js';
 
 const SITE = 'https://okatanasecondaryschool.web.app';
 const length = (time) => { const seconds = Math.round(time); return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`; };
@@ -240,6 +240,7 @@ function Reader({ guide }) {
           <nav aria-label="Where you are"><Link to="/guide">All guides</Link></nav>
           <h1>{guide.title}</h1>
           <p>{guide.about}</p>
+          {newsOf(guide.id) && <p className="guide-news"><strong>New since January 2027.</strong> {newsOf(guide.id)}</p>}
           <div className="guide-player">
             <div>
               {/* The captions are on from the start, because many people watch without sound. */}

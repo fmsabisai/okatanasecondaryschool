@@ -5,9 +5,9 @@ import { lms, gradeLabel } from '../../../services/lmsService.js';
 import { DEPARTMENTS, isTeaching, rolesOf } from '../../../services/roles.js';
 import { downloadCsv } from '../../../utils/exportHelper.js';
 
-const STATE = { submitted: ['With the principal', 'tag--ochre'], approved: ['Approved', 'tag--ok'], returned: ['Sent back', 'tag--warn'] };
+const STATE = { submitted: ['With the principal', 'tag--ochre'], approved: ['Received', 'tag--ok'], returned: ['Sent back', 'tag--warn'] };
 
-/** The terms that teachers sent in, with their averages. onOpen adds a button that opens the sheet. */
+/** The record sheets that teachers handed in, with their averages. onOpen adds a button that opens the sheet. */
 export function ResultsTable({ sheets: list, year, onOpen }) {
   const sheets = [...list].sort((a, b) => a.subject.localeCompare(b.subject) || Number(a.grade) - Number(b.grade) || String(a.className).localeCompare(String(b.className)) || a.term - b.term);
   return (
@@ -23,7 +23,6 @@ export function ResultsTable({ sheets: list, year, onOpen }) {
                 { label: 'Subject', key: 'subject' },
                 { label: 'Grade', key: 'grade' },
                 { label: 'Class', key: 'className' },
-                { label: 'Term', key: 'term' },
                 { label: 'Teacher', key: 'teacherName' },
                 { label: 'Learners', value: (row) => (row.learners || []).length },
                 { label: 'Average %', value: (row) => row.summary?.average ?? '' },
@@ -39,7 +38,7 @@ export function ResultsTable({ sheets: list, year, onOpen }) {
         )}
       </div>
       {sheets.length === 0 ? (
-        <EmptyState title="No results yet">They appear when teachers send the marks of a term to the principal.</EmptyState>
+        <EmptyState title="No results yet">They appear when teachers hand in the record sheets at the end of the year.</EmptyState>
       ) : (
         <div className="table-scroll">
           <table className="data-table">
@@ -47,7 +46,6 @@ export function ResultsTable({ sheets: list, year, onOpen }) {
               <tr>
                 <th>Subject</th>
                 <th>Class</th>
-                <th>Term</th>
                 <th>Average</th>
                 <th>Highest</th>
                 <th>Lowest</th>
@@ -66,7 +64,6 @@ export function ResultsTable({ sheets: list, year, onOpen }) {
                       {gradeLabel(Number(sheet.grade))} · {sheet.teacherName}
                     </small>
                   </td>
-                  <td>{sheet.term}</td>
                   {['average', 'high', 'low', 'pass'].map((key) => (
                     <td key={key}>{sheet.summary ? `${sheet.summary[key]}%` : ''}</td>
                   ))}
@@ -90,7 +87,7 @@ export function ResultsTable({ sheets: list, year, onOpen }) {
   );
 }
 
-/** What the teachers have prepared in Teacher Hub, and the results of the terms they sent in. */
+/** What the teachers have prepared in Teacher Hub, and the results of the record sheets they handed in. */
 export default function TeachingOverview({ users }) {
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState(thisYear);
@@ -151,7 +148,7 @@ export default function TeachingOverview({ users }) {
       <div className="stat-grid">
         <StatCard label="Teachers working in Teacher Hub" value={`${started.length} of ${shown.length}`} />
         <StatCard label="Subject classes" value={classes.length} />
-        <StatCard label="Terms approved" value={sheets.filter((sheet) => sheet.state === 'approved').length} />
+        <StatCard label="Record sheets received" value={sheets.filter((sheet) => sheet.state === 'approved').length} />
         <StatCard label="Waiting for you" value={sheets.filter((sheet) => sheet.state === 'submitted').length} />
       </div>
       <section className="card">

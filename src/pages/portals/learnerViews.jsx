@@ -137,12 +137,6 @@ export function TaskCard({ activity, learner, canSubmit }) {
 
       {submission === undefined ? (
         <Spinner inline label="Checking" />
-      ) : graded && submission.released !== true ? (
-        // marked, but the principal has not approved the mark yet
-        <div className="feedback-box">
-          <p>Marked by the teacher. The mark and the feedback appear here when the principal has approved them.</p>
-          <SubmissionAttachments submission={submission} />
-        </div>
       ) : graded ? (
         <div className="feedback-box">
           <p>
@@ -329,7 +323,7 @@ export function Home({ learner, entries, activities, unread, onOpen, isOwnAccoun
           {entries === null ? (
             <Spinner label="Loading marks" />
           ) : recent.length === 0 ? (
-            <p className="muted">No marks yet. They appear here as soon as the principal has approved them.</p>
+            <p className="muted">No marks yet. They appear here as soon as a teacher has saved them.</p>
           ) : (
             <ul className="queue">
               {recent.map((entry) => (
@@ -445,9 +439,9 @@ export function LrcUpdates() {
   );
 }
 
-/** Results: the approved term reports, and the marks of single tests and tasks. */
+/** Results: every mark as it comes in, and the final results at the end of the year. */
 export function Results({ learner, entries }) {
-  const [view, setView] = useState('terms');
+  const [view, setView] = useState('tests');
   return (
     <div className="stack">
       <Tabs
@@ -455,8 +449,8 @@ export function Results({ learner, entries }) {
         active={view}
         onChange={setView}
         tabs={[
-          { id: 'terms', label: 'Term reports' },
-          { id: 'tests', label: 'Tests and tasks' }
+          { id: 'tests', label: 'Marks' },
+          { id: 'terms', label: 'Final results' }
         ]}
       />
       {view === 'terms' ? <TermReports learner={learner} /> : <TestSeriesLogView learnerId={learner.id} learnerName={learner.fullName} className={learner.className} entries={entries} />}

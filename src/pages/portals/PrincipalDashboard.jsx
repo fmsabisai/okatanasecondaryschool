@@ -7,7 +7,6 @@ import { useSession } from '../../context/SessionContext.jsx';
 import { useSearchParams } from 'react-router-dom';
 import HubFrame from '../../components/HubFrame.jsx';
 import ChatPanel from '../../components/ChatPanel.jsx';
-import MarksApproval, { waitingActivities } from './principal/MarksApproval.jsx';
 import TeachingOverview from './principal/TeachingOverview.jsx';
 import StaffAccounts from './principal/StaffAccounts.jsx';
 import StaffRoom, { useStaffHandOver } from './principal/StaffRoom.jsx';
@@ -33,7 +32,7 @@ import { isValidLink } from '../../utils/media.js';
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
-  { id: 'approvals', label: 'Approve marks', group: 'Teaching', only: 'principal' },
+  { id: 'approvals', label: 'Record sheets handed in', group: 'Teaching', only: 'principal' },
   { id: 'teaching', label: 'Teaching & results', group: 'Teaching', only: 'principal' },
   { id: 'hub', label: 'Assessment record sheets', group: 'Teaching' },
   { id: 'hostel', label: 'Hostel', group: 'Hostel' },
@@ -1378,8 +1377,7 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
   const [params] = useSearchParams();
   const page = params.get('page') || '';
 
-  const toApprove = sheets.length + waitingActivities(activities).length;
-  const badges = { overview: pending.length, approvals: toApprove, people: draftsOfStaff, staff: claims.filter((claim) => !claim.code).length };
+  const badges = { overview: pending.length, approvals: sheets.length, people: draftsOfStaff, staff: claims.filter((claim) => !claim.code).length };
   const sections = SECTIONS.filter((item) => (isPrincipalMode || item.only !== 'principal') && !(isDemo && item.id === 'demo')).map((item) => (badges[item.id] ? { ...item, badge: badges[item.id] } : item));
   // The management can write to everybody with an account.
   const contacts = useMemo(
@@ -1398,7 +1396,7 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
       {section === 'overview' && (
         <Overview users={users} learners={learners} pending={pending} audit={audit} activities={activities} showFeed={isPrincipalMode} />
       )}
-      {section === 'approvals' && isPrincipalMode && <MarksApproval activities={activities} sheets={sheets} actor={actor} page={page} />}
+      {section === 'approvals' && isPrincipalMode && <HubFrame page={page.startsWith('approvals') ? page : 'approvals'} title="Record sheets handed in" />}
       {section === 'teaching' && isPrincipalMode && <TeachingOverview users={users} />}
       {section === 'hub' && <HubFrame page={page || 'records'} title="Assessment record sheets" />}
       {section === 'hostel' && <HostelForManagement learners={learners} actor={actor} />}

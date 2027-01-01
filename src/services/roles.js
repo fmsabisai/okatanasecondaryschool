@@ -37,9 +37,9 @@ export const ROLE_LABELS = {
 };
 
 export const ROLE_DESCRIPTIONS = {
-  principal: 'Everything an administrator and a teacher can do (own marks need nobody else’s approval), plus the audit log, the live teacher activity feed and appointing administrators.',
+  principal: 'Everything an administrator and a teacher can do, plus the record sheets that teachers hand in, the audit log, the live teacher activity feed and appointing administrators.',
   admin: 'Manages accounts, classes, LRC, school board, announcements, timetables and website content on behalf of the principal.',
-  teacher: 'Subject classes, record sheets, activities, marks, attendance, class notices and messages with parents.',
+  teacher: 'Subject classes, harvest sheets, record sheets, activities, marks, attendance, class notices and messages with parents.',
   hostel: 'Boarders list, hostel announcements and messages with boarders’ parents.',
   parent: 'Family Hub: linked children’s timetable, results, tasks, attendance and messages with their teachers.',
   learner: 'Family Hub: own timetable, results, tasks, attendance, notices and messages with their teachers.'
