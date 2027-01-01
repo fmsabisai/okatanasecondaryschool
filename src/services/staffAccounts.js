@@ -15,6 +15,7 @@ import { collection, deleteDoc, doc, getDoc, getFirestore, onSnapshot, serverTim
 import { auth, db, createSecondaryApp, releaseSecondaryApp } from './firebase.js';
 import { auditRecord, staffProfileRecord, validatePassword } from './authService.js';
 import { asset } from '../utils/asset.js';
+import { sameName } from './names.js';
 import { ROLES, primaryRole, rolesOf } from './roles.js';
 import { START_NAME, cleanUsername, emailProblem, inventedAddress, isSharedPassword, usernameProblem } from './usernames.js';
 
@@ -27,12 +28,11 @@ const listen = (name, callback, onError) =>
       if (onError) onError(error);
     }
   );
-const words = (name) => String(name || '').toLowerCase().replace(/^(mr|ms|mrs|miss|dr|tate|meme)\.?\s+/, '').split(/[^a-z]+/).filter(Boolean).sort().join(' ');
 const slug = (name) => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 /** The account somebody of the list already has: the same name in any order, or the same address. */
 export function accountOf(person, users) {
-  return (person.uid && users.find((user) => user.uid === person.uid)) || users.find((user) => !rolesOf(user).some((role) => [ROLES.LEARNER, ROLES.PENDING, ROLES.STARTER, ROLES.DISABLED].includes(role)) && (words(user.displayName) === words(person.name) || (person.schoolEmail && user.email === person.schoolEmail)));
+  return (person.uid && users.find((user) => user.uid === person.uid)) || users.find((user) => !rolesOf(user).some((role) => [ROLES.LEARNER, ROLES.PENDING, ROLES.STARTER, ROLES.DISABLED].includes(role)) && (sameName(user.displayName, person.name) || (person.schoolEmail && user.email === person.schoolEmail)));
 }
 
 export const staffAccounts = {
@@ -173,6 +173,7 @@ export const staffAccounts = {
     batch.update(doc(db, 'staffRoster', rosterId), { uid: '' });
     if (own?.exists()) {
       batch.update(doc(db, 'users', uid), { role: ROLES.DISABLED, roles: [ROLES.DISABLED], rolesBeforeDisable: [] });
+      batch.delete(doc(db, 'staffProfiles', uid)); // the staff page shows the name from the list again
       if (own.data().username) batch.delete(doc(db, 'usernames', own.data().username));
     }
     batch.set(doc(collection(db, 'auditLogs')), auditRecord(actor, 'account.start_again', `${name} starts again with the first sign-in`, { targetUid: uid || '' }));

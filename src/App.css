@@ -1872,6 +1872,20 @@ legend {
   margin: 6px 0 0;
 }
 
+.person-card__more {
+  margin-top: auto;
+  padding-top: 10px;
+  color: inherit;
+  text-decoration: underline;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.profile-detail__timetable {
+  width: 100%;
+  min-width: 0;
+}
+
 .person-card__quote {
   margin: 10px 0 0;
   font-style: italic;

@@ -5,6 +5,7 @@ import NoticeBoard from '../../components/NoticeBoard.jsx';
 import TimetableViewer from '../../components/TimetableViewer.jsx';
 import LiveFeed from '../../components/LiveFeed.jsx';
 import { Avatar } from '../../components/ui.jsx';
+import { staffDirectory } from '../../services/staffDirectory.js';
 import { lms } from '../../services/lmsService.js';
 
 const FACTS = [
@@ -20,7 +21,7 @@ export default function Home() {
   const [staff, setStaff] = useState([]);
   const [lrc, setLrc] = useState([]);
 
-  useEffect(() => lms.subscribeStaffProfiles(setStaff, () => setStaff([])), []);
+  useEffect(() => staffDirectory.subscribePeople(setStaff), []);
   useEffect(() => lms.subscribeLrc(setLrc, () => setLrc([])), []);
 
   return (

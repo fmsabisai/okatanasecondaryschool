@@ -597,8 +597,8 @@ export function createFirebaseLmsRepository() {
       return importRef.id;
     },
 
-    subscribeTeacherTimetable(teacherUid, callback, onError) {
-      return listenDocument(doc(db, 'teacherTimetables', teacherUid), callback, onError);
+    subscribeTeacherTimetables(callback, onError) {
+      return listenQuery(collection(db, 'teacherTimetables'), callback, onError);
     },
 
     subscribeSchoolCycle(callback, onError) {
@@ -1497,6 +1497,11 @@ export function createFirebaseLmsRepository() {
             .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999) || String(a.displayName).localeCompare(String(b.displayName)))
         );
       }, onError);
+    },
+
+    /** Every card, also of people who are not shown, so that the staff page can leave them out. */
+    subscribeStaffCards(callback, onError) {
+      return listenQuery(collection(db, 'staffProfiles'), callback, onError);
     },
 
     subscribeStaffProfile(staffUid, callback, onError) {

@@ -267,9 +267,10 @@ service cloud.firestore {
       allow delete: if isManager() || (signedIn() && resource.data.uid == uid());
     }
 
-    // The teachers of the school who may make an account with the shared first sign-in.
+    // The teachers of the school: shown on the public staff page (names, subjects, department),
+    // and the people who may make an account with the shared first sign-in.
     match /staffRoster/{personId} {
-      allow read: if isManager() || isStarter();
+      allow read: if true;
       allow write: if isManager();
     }
 
@@ -320,8 +321,9 @@ service cloud.firestore {
 
     // Each teacher's own timetable, imported from the aSc teachers' timetables PDF.
     // Document id is the teacher's uid (or "name-..." for a teacher without an account).
+    // Public, like the timetables of the classes: the staff page shows them.
     match /teacherTimetables/{teacherId} {
-      allow read: if isMember();
+      allow read: if true;
       allow write: if isManager();
     }
 

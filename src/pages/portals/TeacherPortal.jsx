@@ -22,6 +22,7 @@ import {
 import { downloadCsv, formatDate, formatDateTime, printReport, timeAgo, todayIso } from '../../utils/exportHelper.js';
 import { LiveUpdatesManager } from './PrincipalDashboard.jsx';
 import HubFrame from '../../components/HubFrame.jsx';
+import { staffDirectory } from '../../services/staffDirectory.js';
 import { useSearchParams } from 'react-router-dom';
 import SubmissionAttachments from '../../components/SubmissionAttachments.jsx';
 import SubjectGroupsManager from './admin/SubjectGroupsManager.jsx';
@@ -1109,7 +1110,7 @@ function TeacherMessages({ activities, classes, actor }) {
   // Parents a teacher can message: those of learners in the teacher's own class, in classes and
   // subject groups the teacher has set activities for, and in every class on the teacher's timetable.
   const [timetable, setTimetable] = useState(null);
-  useEffect(() => lms.subscribeTeacherTimetable(actor.uid, setTimetable, () => setTimetable(null)), [actor.uid]);
+  useEffect(() => staffDirectory.subscribeTimetable(actor, setTimetable), [actor.uid, actor.displayName]);
   const timetableClassIds = useMemo(() => {
     if (!timetable || !timetable.days) return [];
     const tokens = new Set();
@@ -1307,7 +1308,7 @@ export function TeacherProfile({ actor, profile, showSubjects = true }) {
 /** The teacher's own timetable, imported from the school's aSc teachers' timetable PDF. */
 function MyTimetable({ actor }) {
   const [timetable, setTimetable] = useState(undefined);
-  useEffect(() => lms.subscribeTeacherTimetable(actor.uid, setTimetable, () => setTimetable(null)), [actor.uid]);
+  useEffect(() => staffDirectory.subscribeTimetable(actor, setTimetable), [actor.uid, actor.displayName]);
   return (
     <section className="card">
       <h2>My timetable</h2>

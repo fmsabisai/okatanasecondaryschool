@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { lms } from '../../services/lmsService.js';
+import { staffDirectory, timetableOf } from '../../services/staffDirectory.js';
+import TimetableViewer from '../../components/TimetableViewer.jsx';
 import { Avatar, EmptyState, Modal, Spinner } from '../../components/ui.jsx';
 import { STAFF_TYPE_LABELS, designationLabel } from '../../services/roles.js';
 
@@ -11,7 +12,11 @@ export default function StaffDirectory() {
   const [department, setDepartment] = useState('All');
   const [selected, setSelected] = useState(null);
 
-  useEffect(() => lms.subscribeStaffProfiles(setStaff, () => setStaff([])), []);
+  const [timetables, setTimetables] = useState([]);
+
+  useEffect(() => staffDirectory.subscribePeople(setStaff), []);
+  useEffect(() => staffDirectory.subscribeTimetables(setTimetables), []);
+  const timetable = selected && timetableOf(selected, timetables);
 
   const departments = useMemo(
     () => ['All', ...new Set((staff || []).map((person) => person.department).filter(Boolean))],
@@ -19,7 +24,7 @@ export default function StaffDirectory() {
   );
 
   const filtered = (staff || []).filter((person) => {
-    const haystack = [person.displayName, person.position, person.department, ...(person.subjects || []), ...(person.designations || []).map(designationLabel)].join(' ').toLowerCase();
+    const haystack = [person.displayName, person.position, person.department, ...(person.subjects || []), ...(person.classes || []), ...(person.designations || []).map(designationLabel)].join(' ').toLowerCase();
     const matchesSearch = !search.trim() || haystack.includes(search.trim().toLowerCase());
     const matchesDepartment = department === 'All' || person.department === department;
     return matchesSearch && matchesDepartment;
@@ -30,14 +35,14 @@ export default function StaffDirectory() {
       <header className="page-hero">
         <p className="eyebrow">People</p>
         <h1>Staff directory</h1>
-        <p className="lede">The teachers and leaders of Okatana Secondary School, with the subjects they teach.</p>
+        <p className="lede">The teachers and leaders of Okatana Secondary School, with the subjects they teach and their timetables.</p>
       </header>
 
       <section className="container section">
         <div className="toolbar">
           <label className="inline-field inline-field--grow">
             <span className="sr-only">Search staff</span>
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or subject" />
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name, subject or class" />
           </label>
           {departments.length > 2 && (
             <label className="inline-field">
@@ -79,6 +84,8 @@ export default function StaffDirectory() {
                         </p>
                       )}
                       {person.subjects && person.subjects.length > 0 && <p className="person-card__subjects">{person.subjects.join(' · ')}</p>}
+                      {person.classes.length > 0 && <p className="person-card__subjects">Class teacher of {person.classes.join(', ')}</p>}
+                      {timetableOf(person, timetables) && <span className="person-card__more">See timetable</span>}
                     </button>
                   ))}
                 </div>
@@ -88,7 +95,7 @@ export default function StaffDirectory() {
         )}
       </section>
 
-      <Modal open={Boolean(selected)} title={selected ? selected.displayName : ''} onClose={() => setSelected(null)}>
+      <Modal open={Boolean(selected)} wide={Boolean(timetable)} title={selected ? selected.displayName : ''} onClose={() => setSelected(null)}>
         {selected && (
           <div className="profile-detail">
             <Avatar name={selected.displayName} photoURL={selected.photoURL} size={120} />
@@ -113,6 +120,12 @@ export default function StaffDirectory() {
                   <dd>{selected.subjects.join(', ')}</dd>
                 </>
               )}
+              {selected.classes.length > 0 && (
+                <>
+                  <dt>Class teacher of</dt>
+                  <dd>{selected.classes.join(', ')}</dd>
+                </>
+              )}
               {selected.qualifications && (
                 <>
                   <dt>Qualifications</dt>
@@ -121,6 +134,10 @@ export default function StaffDirectory() {
               )}
             </dl>
             {selected.bio && <p>{selected.bio}</p>}
+            <section className="profile-detail__timetable">
+              <h3>Timetable</h3>
+              {timetable ? <TimetableViewer timetable={timetable} /> : <p className="muted">The timetable of {selected.displayName} is not published yet.</p>}
+            </section>
           </div>
         )}
       </Modal>
