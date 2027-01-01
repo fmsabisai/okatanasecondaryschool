@@ -1382,6 +1382,11 @@ export default function TeacherPortal() {
   return (
     <PortalShell title="Teacher Hub" sections={sections} active={inHub ? (hubPage.startsWith('approvals') ? 'department' : `hub:${HUB_MENU[hubPage.split('/')[0]] || hubPage.split('/')[0]}`) : section} onSelect={select} wide={inHub} bare={inHub}>
       {inHub && <HubFrame page={hubPage} />}
+      {section === 'dashboard' && profile.rosterId && Date.now() - profile.createdAt < 30 * 60000 && (
+        <Alert tone="success">
+          Welcome, {profile.displayName}. Your account is ready. From now on, sign in with the username <strong>{profile.username}</strong> and your own password.
+        </Alert>
+      )}
       {section === 'dashboard' && <TeacherDashboard activities={activities} pending={pending} classes={classes} actor={actor} onOpenActivity={openActivity} />}
       {section === 'activities' && (
         <ActivitiesSection

@@ -20,9 +20,9 @@ rules_version = '2';
 //   learner    their own records
 //   (learners and parents use the same Student & Family portal in the app)
 //
-//   starter    the shared first sign-in of the teachers (default_teacher): may only take a
-//              name from the list of teachers
-//   pending    made an own username and password, waits for the principal's office; no rights
+//   starter    the shared first sign-in of the teachers (default_teacher): may only hand in a
+//              personal code
+//   pending    an account from before the personal codes that the office did not confirm; no rights
 //
 //   Designations (Hostel Matron, Senior Teacher, ...) are descriptive and do not grant
 //   permissions. A Head of Department also has `headOf`, the departments whose classes and
@@ -190,6 +190,20 @@ service cloud.firestore {
       return resource.data.get(fieldName, null) != request.resource.data.get(fieldName, null);
     }
 
+    // ---------- Personal codes of the teachers ----------
+
+    function claimOf(personId) {
+      return get(/databases/$(database)/documents/staffClaims/$(personId)).data;
+    }
+
+    function handedInCode(personId) {
+      return claimOf(personId).uid == uid() && claimOf(personId).code is string;
+    }
+
+    function codeOf(personId) {
+      return get(/databases/$(database)/documents/staffCodes/$(claimOf(personId).code)).data;
+    }
+
     // ---------- First principal bootstrap ----------
     // The very first principal account is created from the "First-time setup"
     // tab on the login page. It is allowed exactly once: the bootstrap document
@@ -219,16 +233,14 @@ service cloud.firestore {
           && !exists(/databases/$(database)/documents/config/bootstrap)
           && getAfter(/databases/$(database)/documents/config/bootstrap).data.principalUid == uid()
         )
-        // A teacher who took a name with the shared first sign-in: an account without rights.
+        // A teacher who handed in a personal code: exactly the account that the office put in it.
         || (
           signedIn()
           && uid() == userId
-          && request.resource.data.keys().hasOnly(['uid', 'email', 'username', 'displayName', 'role', 'roles', 'rosterId', 'schoolEmail', 'createdAt'])
+          && handedInCode(request.resource.data.rosterId)
           && request.resource.data.uid == userId
-          && request.resource.data.role == 'pending'
-          && request.resource.data.roles == ['pending']
           && request.resource.data.email == request.auth.token.email
-          && get(/databases/$(database)/documents/staffClaims/$(request.resource.data.rosterId)).data.uid == userId
+          && request.resource.data.diff(codeOf(request.resource.data.rosterId).account).affectedKeys().hasOnly(['uid', 'email', 'username', 'rosterId', 'createdAt'])
         );
 
       allow update: if isPrincipal()
@@ -274,14 +286,26 @@ service cloud.firestore {
       allow write: if isManager();
     }
 
-    // Names that are taken and wait for the principal's office.
+    // A personal code opens one card: that of the teacher it was made for. Whoever is signed in
+    // with the shared account can look up a code they know, but never a list of codes. A code
+    // can only make a teacher or a hostel account.
+    match /staffCodes/{code} {
+      allow get: if isManager() || isStarter();
+      allow list, delete: if isManager();
+      allow create, update: if isManager()
+        && code.matches('^[A-Z2-9]{8}$')
+        && request.resource.data.account.role in ['teacher', 'hostel']
+        && request.resource.data.account.roles == [request.resource.data.account.role];
+    }
+
+    // Codes that were used, by the person they belong to. Each works once.
     match /staffClaims/{personId} {
-      allow read: if isManager() || isStarter();
+      allow get: if isManager() || isStarter();
+      allow list, update: if isManager();
       allow create: if isStarter()
-        && request.resource.data.keys().hasOnly(['uid', 'username', 'name', 'at', 'recovery'])
-        && exists(/databases/$(database)/documents/staffRoster/$(personId))
-        && get(/databases/$(database)/documents/staffRoster/$(personId)).data.get('uid', '') == ''
-        && get(/databases/$(database)/documents/staffRoster/$(personId)).data.name == request.resource.data.name
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'name', 'at', 'recovery', 'code'])
+        && get(/databases/$(database)/documents/staffCodes/$(request.resource.data.code)).data.personId == personId
+        && get(/databases/$(database)/documents/staffCodes/$(request.resource.data.code)).data.name == request.resource.data.name
         && !exists(userPath(request.resource.data.uid));
       allow delete: if isManager() || (isStarter() && !exists(userPath(resource.data.uid)));
     }
@@ -295,7 +319,16 @@ service cloud.firestore {
     match /staffProfiles/{staffId} {
       allow read: if true;
       allow create: if isManager()
-        || (isStaff() && uid() == staffId && !request.resource.data.keys().hasAny(['designations', 'staffType', 'sortOrder']));
+        || (isStaff() && uid() == staffId && !request.resource.data.keys().hasAny(['designations', 'staffType', 'sortOrder']))
+        // together with the new account, as the personal code says
+        || (
+          signedIn()
+          && uid() == staffId
+          && !exists(userPath(uid()))
+          && handedInCode(getAfter(userPath(uid())).data.rosterId)
+          && request.resource.data.uid == staffId
+          && request.resource.data.diff(codeOf(getAfter(userPath(uid())).data.rosterId).card).affectedKeys().hasOnly(['uid', 'updatedAt'])
+        );
       allow update: if isManager()
         || (
           isStaff()

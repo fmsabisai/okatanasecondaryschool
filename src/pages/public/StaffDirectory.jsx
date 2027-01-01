@@ -4,6 +4,10 @@ import TimetableViewer from '../../components/TimetableViewer.jsx';
 import { Avatar, EmptyState, Modal, Spinner } from '../../components/ui.jsx';
 import { STAFF_TYPE_LABELS, designationLabel } from '../../services/roles.js';
 
+// Management is not a department of subjects: the principal and the heads of department are in it,
+// and every head is also in the own department.
+const MANAGEMENT = STAFF_TYPE_LABELS.management;
+const isManagement = (name) => String(name).toLowerCase() === MANAGEMENT.toLowerCase();
 const GROUP_ORDER = ['management', 'teaching', 'hostel', 'office'];
 
 export default function StaffDirectory() {
@@ -19,14 +23,14 @@ export default function StaffDirectory() {
   const timetable = selected && timetableOf(selected, timetables);
 
   const departments = useMemo(
-    () => ['All', ...new Set((staff || []).map((person) => person.department).filter(Boolean))],
+    () => ['All', MANAGEMENT, ...[...new Set((staff || []).map((person) => person.department).filter((name) => name && !isManagement(name)))].sort()],
     [staff]
   );
 
   const filtered = (staff || []).filter((person) => {
     const haystack = [person.displayName, person.position, person.department, ...(person.subjects || []), ...(person.classes || []), ...(person.designations || []).map(designationLabel)].join(' ').toLowerCase();
     const matchesSearch = !search.trim() || haystack.includes(search.trim().toLowerCase());
-    const matchesDepartment = department === 'All' || person.department === department;
+    const matchesDepartment = department === 'All' || (department === MANAGEMENT ? person.staffType === 'management' : person.department === department);
     return matchesSearch && matchesDepartment;
   });
 

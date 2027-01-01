@@ -138,7 +138,7 @@ export default function Login() {
             <button type="submit" className="button button--block" disabled={busy}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
-            <p className="muted small">Teachers sign in the first time with the username and default password that the principal's office gives out, and then make their own. Other accounts are created by the office.</p>
+            <p className="muted small">Teachers, the first time: sign in with the username and default password from the principal's office, and have your slip with the personal code ready. Other accounts are created by the office.</p>
           </form>
         )}
 

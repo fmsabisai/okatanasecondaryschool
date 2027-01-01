@@ -1352,11 +1352,22 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
   useEffect(() => (isPrincipalMode ? lms.subscribeWaitingSheets(setSheets, () => setSheets([])) : undefined), [isPrincipalMode]);
   const [claims, setClaims] = useState([]);
   useEffect(() => staffAccounts.subscribeClaims(setClaims, () => setClaims([])), []);
+  // Accounts that teachers made with their personal code: link them to the list and to their class.
+  const settling = useRef(new Set());
+  useEffect(() => {
+    if (!classes.length) return;
+    claims
+      .filter((claim) => claim.code && !claim.settled && !settling.current.has(claim.uid))
+      .forEach((claim) => {
+        settling.current.add(claim.uid);
+        staffAccounts.settle(claim, classes).catch((error) => console.warn('Could not link the new account:', error.message));
+      });
+  }, [claims, classes]);
   const [params] = useSearchParams();
   const page = params.get('page') || '';
 
   const toApprove = sheets.length + waitingActivities(activities).length;
-  const badges = { overview: pending.length, approvals: toApprove, staff: claims.length };
+  const badges = { overview: pending.length, approvals: toApprove, staff: claims.filter((claim) => !claim.code).length };
   const sections = SECTIONS.filter((item) => isPrincipalMode || item.only !== 'principal').map((item) => (badges[item.id] ? { ...item, badge: badges[item.id] } : item));
   // The management can write to everybody with an account.
   const contacts = useMemo(

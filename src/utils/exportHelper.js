@@ -79,7 +79,7 @@ export function downloadCsv(fileName, columns, rows) {
   downloadText(fileName.endsWith('.csv') ? fileName : `${fileName}.csv`, `﻿${toCsv(columns, rows)}`, 'text/csv;charset=utf-8');
 }
 
-function escapeHtml(value) {
+export function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -149,6 +149,11 @@ export function printReport({ title, subtitle = '', sections }) {
 </body>
 </html>`;
 
+  openPrintWindow(title, html);
+}
+
+/** Shows a page that prints itself. */
+export function openPrintWindow(title, html) {
   const reportWindow = window.open('', '_blank', 'width=960,height=720');
   if (!reportWindow) {
     // Pop-ups blocked: fall back to downloading the report as an HTML file.

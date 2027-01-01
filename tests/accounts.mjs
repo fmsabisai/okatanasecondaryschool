@@ -18,17 +18,18 @@ test('from the shared sign-in to an own account, and back in after a forgotten p
   const list = JSON.parse(fs.readFileSync('public/data/staff.json')).people; for (const p of list.slice(0, 6)) await staff.savePerson(p); await staff.createStartLogin(FIRST, null, actor());
   const two = list[1], five = list[4]; assert.deepEqual(two.headOf, ['Languages']);
 
-  await auth.signIn('Default_Teacher', FIRST); assert.equal((await raw('users/' + fb.auth.currentUser.uid)).role, 'starter'); assert.equal((await first(staff.subscribeRoster)).length, 6);
-  await assert.rejects(staff.claim({ person: two, username: 'angela', password: FIRST }), /everybody knows/); await assert.rejects(staff.claim({ person: two, username: 'default_x', password: 'own-word-22' }), /of your own/);
-  await staff.claim({ person: two, username: 'Angela.E', password: 'own-word-22', email: 'Angela@gmail.com' });
-  const a = fb.auth.currentUser.uid, u = await raw('users/' + a); assert.equal(u.role, 'pending'); assert.equal(u.email, 'angela@gmail.com'); assert.equal(fb.auth.currentUser.email, 'angela@gmail.com');
+  const made = await staff.makeCodes([two, five]), A = made[two.id], J = made[five.id]; assert.match(A, /^[A-HJKMNP-Z2-9]{8}$/); await staff.savePerson({ ...five, subjects: ['Oshindonga', 'Reading'] }, J);
 
-  await auth.signIn('default_teacher', FIRST); await assert.rejects(staff.claim({ person: two, username: 'angela2', password: 'own-word-22' }), /just taken/); assert.equal(await raw('usernames/angela2'), undefined);
-  await assert.rejects(staff.claim({ person: five, username: 'angela.e', password: 'own-word-22' }), /taken/); await staff.claim({ person: five, username: 'justina', password: 'own-word-33' }); const j = fb.auth.currentUser.uid;
+  await auth.signIn('Default_Teacher', FIRST); assert.equal((await raw('users/' + fb.auth.currentUser.uid)).role, 'starter');
+  await assert.rejects(staff.openCode('ABCD-2345'), /not known/); await assert.rejects(staff.openCode('AB'), /not known/); const own = await staff.openCode(` ${A.slice(0, 4).toLowerCase()} - ${A.slice(4)}`); assert.deepEqual([own.id, own.name, own.designations.length], [two.id, two.name, 1]); assert.equal(await staff.isFree('angela'), true);
+  await assert.rejects(staff.claim({ person: own, username: 'angela', password: FIRST }), /everybody knows/); await assert.rejects(staff.claim({ person: own, username: 'default_x', password: 'own-word-22' }), /of your own/); await assert.rejects(staff.claim({ person: { ...own, id: five.id, name: five.name }, username: 'angela', password: 'own-word-22' }), /just used/); assert.equal(await raw('usernames/angela'), undefined);
+  await staff.claim({ person: own, username: 'Angela.E', password: 'own-word-22', email: 'Angela@gmail.com' });
+  const a = fb.auth.currentUser.uid, t = await raw('users/' + a), card = await raw('staffProfiles/' + a); assert.deepEqual([t.role, t.headOf, t.department, t.email, t.displayName], ['teacher', ['Languages'], 'Languages', 'angela@gmail.com', two.name]); assert.equal(fb.auth.currentUser.email, 'angela@gmail.com'); assert.equal(card.email, 'aekandjo@okatanass.com'); assert.equal(card.staffType, 'management'); assert.doesNotMatch(JSON.stringify(card), /gmail/);
 
-  await auth.signIn('head@x.com', 'principal1'); const claims = await first(staff.subscribeClaims); assert.equal(claims.length, 2);
-  for (const c of claims) await staff.confirm(c, list.find((p) => p.id === c.id), [{ id: 'c9', name: '9E' }], actor());
-  const t = await raw('users/' + a); assert.deepEqual([t.role, t.headOf, t.department], ['teacher', ['Languages'], 'Languages']); const card = await raw('staffProfiles/' + a); assert.equal(card.email, 'aekandjo@okatanass.com'); assert.doesNotMatch(JSON.stringify(card), /gmail/); assert.equal((await raw('classes/c9')).classTeacherUid, j); assert.equal((await first(staff.subscribeClaims)).length, 0);
+  await auth.signIn('default_teacher', FIRST); await assert.rejects(staff.openCode(A), /used already/); await assert.rejects(staff.claim({ person: own, username: 'angela2', password: 'own-word-22' }), /just used/); assert.equal(await staff.isFree('angela2'), true);
+  const second = await staff.openCode(J); assert.deepEqual(second.subjects, ['Oshindonga', 'Reading']); await assert.rejects(staff.claim({ person: second, username: 'angela.e', password: 'own-word-22' }), /taken/); await staff.claim({ person: second, username: 'justina', password: 'own-word-33' }); const j = fb.auth.currentUser.uid;
+
+  await auth.signIn('head@x.com', 'principal1'); const claims = await first(staff.subscribeClaims); assert.equal(claims.length, 2); for (const c of claims) await staff.settle(c, [{ id: 'c9', name: '9E' }]); assert.equal((await raw('classes/c9')).classTeacherUid, j); assert.equal((await raw('staffRoster/' + two.id)).uid, a);
 
   assert.equal(await auth.sendPasswordReset('angela.e'), 'an•••@gmail.com'); const c = (await codes()).filter((x) => x.requestType === 'PASSWORD_RESET').at(-1); assert.equal(c.email, 'angela@gmail.com'); await fetch(`${c.oobLink}&newPassword=new-word-44`);
   await assert.rejects(auth.signIn('angela.e', 'own-word-22')); await auth.signIn('angela.e', 'new-word-44'); await assert.rejects(auth.sendPasswordReset('justina'), /No Google email/);
@@ -37,6 +38,6 @@ test('from the shared sign-in to an own account, and back in after a forgotten p
   const v = (await codes()).filter((x) => /VERIFY_AND_CHANGE/.test(x.requestType)).at(-1); await fetch(v.oobLink); await auth.signOut(); await auth.signIn('justina_a', 'own-word-33'); assert.deepEqual(await raw('usernames/justina_a'), { uid: j, email: 'j@gmail.com' }); const n = await raw('users/' + j); assert.equal(n.email, 'j@gmail.com'); assert.equal(n.schoolEmail, 'janyala@okatanass.com');
   await names.setPassword('own-word-33', 'word-55-new'); await auth.signIn('justina_a', 'word-55-new');
 
-  await auth.signIn('head@x.com', 'principal1'); await staff.startAgain({ rosterId: five.id, uid: j, name: five.name }, actor()); assert.equal((await raw('users/' + j)).role, 'disabled'); assert.equal(await raw('usernames/justina_a'), undefined); assert.equal((await raw('staffRoster/' + five.id)).uid, '');
+  await auth.signIn('head@x.com', 'principal1'); await staff.startAgain({ rosterId: five.id, uid: j, name: five.name, code: J }, actor()); assert.equal(await raw('staffCodes/' + J), undefined); assert.equal(await raw('staffClaims/' + five.id), undefined); assert.ok((await staff.makeCodes([five]))[five.id]); assert.equal((await raw('users/' + j)).role, 'disabled'); assert.equal(await raw('usernames/justina_a'), undefined); assert.equal((await raw('staffRoster/' + five.id)).uid, '');
   const start = await first(staff.subscribeStartLogin); await staff.switchStartLogin(start, false, actor()); await staff.createStartLogin('another-word-2', start, actor()); await assert.rejects(auth.signIn('default_teacher', FIRST)); await auth.signIn('default_teacher', 'another-word-2'); assert.equal((await first(staff.subscribeRoster)).length, 6);
 });

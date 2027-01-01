@@ -1,14 +1,17 @@
 /**
  * First accounts for the teachers.
  *
- * 1. The principal's office loads the list of teachers (staffRoster) and switches on the shared
- *    first sign-in: username default_teacher with a password of their choice (config/startLogin).
- * 2. A teacher signs in with it once, chooses the own name from the list, and makes an own
- *    username and password. That creates an account without any rights (role "pending").
- *    staffClaims/{person} keeps the name taken.
- * 3. The principal's office confirms that it really is that teacher. Only then does the account
- *    get its role, subjects, department and headship. Without this step everybody who hears the
- *    shared password, a learner too, could open the marks of the school.
+ * 1. The principal's office loads the list of teachers (staffRoster), switches on the shared first
+ *    sign-in (username default_teacher, config/startLogin), and gives every teacher an own slip
+ *    with a personal code (staffCodes/{code}).
+ * 2. A teacher signs in with the shared account once and types the code. The code opens one card
+ *    only, the own one: nobody sees or can choose the name of somebody else. After "Is this you?"
+ *    the teacher makes an own username and password.
+ * 3. staffClaims/{person} records who used the code; it works once. The new account gets exactly the
+ *    role, subjects, department and headship that the office put in the code. The teacher cannot
+ *    change them on the way (firestore.rules compares them), so nobody has to confirm anything.
+ *
+ * Accounts of before the codes wait with the role "pending" until the office confirms them.
  */
 import { createUserWithEmailAndPassword, deleteUser, getAuth, sendEmailVerification, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth';
 import { collection, deleteDoc, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
@@ -35,6 +38,37 @@ export function accountOf(person, users) {
   return (person.uid && users.find((user) => user.uid === person.uid)) || users.find((user) => !rolesOf(user).some((role) => [ROLES.LEARNER, ROLES.PENDING, ROLES.STARTER, ROLES.DISABLED].includes(role)) && (sameName(user.displayName, person.name) || (person.schoolEmail && user.email === person.schoolEmail)));
 }
 
+// Without letters and digits that look alike on paper: I, L, O, 0 and 1.
+const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const CODE_LENGTH = 8;
+export const cleanCode = (typed) => String(typed || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LENGTH);
+/** ABCD-EFGH, as on the slip. */
+export const showCode = (code) => [code.slice(0, 4), code.slice(4)].filter(Boolean).join('-');
+
+function newCode() {
+  const code = [];
+  while (code.length < CODE_LENGTH) {
+    // 248 is a multiple of 31: every letter is equally likely.
+    crypto.getRandomValues(new Uint8Array(16)).forEach((byte) => byte < 248 && code.length < CODE_LENGTH && code.push(LETTERS[byte % 31]));
+  }
+  return code.join('');
+}
+
+/** What the account and the public card of this person will be. */
+function contentOf(person) {
+  const roles = [person.role || ROLES.TEACHER];
+  const designations = (person.headOf || []).map((department) => ({ title: 'Head of Department', department }));
+  const details = { roles, designations, displayName: person.name, subjects: person.subjects || [], department: person.department || '', schoolEmail: person.schoolEmail || '' };
+  const { uid, updatedAt, ...card } = staffProfileRecord({ ...details, uid: '' });
+  return {
+    personId: person.id,
+    name: person.name,
+    classTeacher: person.classTeacher || '',
+    account: { ...details, role: primaryRole(roles), headOf: person.headOf || [] },
+    card: { ...card, qualifications: '', bio: '', photoURL: '', visible: true }
+  };
+}
+
 export const staffAccounts = {
   subscribeRoster: (callback, onError) => listen('staffRoster', (list) => callback(list.sort((a, b) => a.name.localeCompare(b.name))), onError),
   subscribeClaims: (callback, onError) => listen('staffClaims', (list) => callback(list.sort((a, b) => a.name.localeCompare(b.name))), onError),
@@ -53,12 +87,50 @@ export const staffAccounts = {
     return missing.length;
   },
 
-  async savePerson({ id, ...person }) {
-    await setDoc(doc(db, 'staffRoster', id || slug(person.name)), { role: ROLES.TEACHER, subjects: [], department: '', headOf: [], classTeacher: '', schoolEmail: '', uid: '', ...person });
+  /** With `code`, the personal code of this person gets the same new details. */
+  async savePerson({ id: known, ...details }, code = '') {
+    const id = known || slug(details.name);
+    const person = { role: ROLES.TEACHER, subjects: [], department: '', headOf: [], classTeacher: '', schoolEmail: '', uid: '', ...details };
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'staffRoster', id), person);
+    if (code) batch.set(doc(db, 'staffCodes', code), contentOf({ ...person, id }));
+    await batch.commit();
   },
 
-  async removePerson(id) {
-    await deleteDoc(doc(db, 'staffRoster', id));
+  async removePerson(id, code = '') {
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'staffRoster', id));
+    if (code) batch.delete(doc(db, 'staffCodes', code));
+    await batch.commit();
+  },
+
+  // ----- Personal codes -----
+
+  subscribeCodes: (callback, onError) => listen('staffCodes', callback, onError),
+
+  /** Makes a code for each of these people. `old` is a code that stops working. Returns { personId: code }. */
+  async makeCodes(people, old = '') {
+    const made = {};
+    const batch = writeBatch(db);
+    if (old) batch.delete(doc(db, 'staffCodes', old));
+    people.forEach((person) => {
+      made[person.id] = newCode();
+      batch.set(doc(db, 'staffCodes', made[person.id]), contentOf(person));
+    });
+    await batch.commit();
+    return made;
+  },
+
+  /** For the teacher, signed in with the shared account: whose code is this? */
+  async openCode(typed) {
+    const code = cleanCode(typed);
+    const found = code.length === CODE_LENGTH ? await getDoc(doc(db, 'staffCodes', code)) : null;
+    if (!found?.exists()) throw new Error('This code is not known. Compare it with your slip, letter by letter.');
+    const { personId, name, account, classTeacher } = found.data();
+    if ((await getDoc(doc(db, 'staffClaims', personId))).exists()) {
+      throw new Error('This code was used already, so there is an account for it. Sign in with that username, or use “Forgot password”. If it was not you, tell the principal’s office now.');
+    }
+    return { code, id: personId, name, classTeacher: classTeacher || '', subjects: account.subjects, department: account.department, designations: account.designations };
   },
 
   // ----- The shared first sign-in -----
@@ -99,7 +171,11 @@ export const staffAccounts = {
 
   // ----- A teacher makes an own account -----
 
-  /** Runs while the shared account is signed in, and ends signed in with the new account. */
+  async isFree(username) {
+    return !(await getDoc(doc(db, 'usernames', cleanUsername(username)))).exists();
+  },
+
+  /** `person` comes from openCode. Runs while the shared account is signed in, and ends signed in with the new account. */
   async claim({ person, username: typed, password, email: google = '' }) {
     const username = cleanUsername(typed);
     const problem = usernameProblem(username) || validatePassword(password) || (google.trim() ? emailProblem(google) : null);
@@ -119,13 +195,15 @@ export const staffAccounts = {
       }
       const claimRef = doc(db, 'staffClaims', person.id);
       try {
-        // The shared account takes the name, which also proves that this person knew its password …
-        await setDoc(claimRef, { uid: user.uid, username, name: person.name, at: Date.now(), recovery: Boolean(google.trim()) });
+        // The shared account hands in the code for the new account …
+        await setDoc(claimRef, { uid: user.uid, username, name: person.name, at: Date.now(), recovery: Boolean(google.trim()), code: person.code });
         try {
-          // … and the new account writes its own record.
+          // … and the new account writes its own records, exactly as the code says.
           const own = getFirestore(app);
+          const { account, card } = (await getDoc(doc(db, 'staffCodes', person.code))).data();
           const batch = writeBatch(own);
-          batch.set(doc(own, 'users', user.uid), { uid: user.uid, email, username, displayName: person.name, role: ROLES.PENDING, roles: [ROLES.PENDING], rosterId: person.id, schoolEmail: person.schoolEmail || '', createdAt: serverTimestamp() });
+          batch.set(doc(own, 'users', user.uid), { ...account, uid: user.uid, email, username, rosterId: person.id, createdAt: serverTimestamp() });
+          batch.set(doc(own, 'staffProfiles', user.uid), { ...card, uid: user.uid, updatedAt: serverTimestamp() });
           batch.set(doc(own, 'usernames', username), { uid: user.uid, email });
           await batch.commit();
         } catch (error) {
@@ -134,7 +212,7 @@ export const staffAccounts = {
         }
       } catch (error) {
         await deleteUser(user).catch(() => {});
-        if (error.code === 'permission-denied') throw new Error('This name was just taken, or the first sign-in was switched off. Speak to the principal’s office.');
+        if (error.code === 'permission-denied') throw new Error('This code was just used, or the shared sign-in was switched off. Speak to the principal’s office.');
         throw error;
       }
       await updateProfile(user, { displayName: person.name }).catch(() => {});
@@ -146,7 +224,18 @@ export const staffAccounts = {
     await signInWithEmailAndPassword(auth, email, password);
   },
 
-  // ----- The principal's office decides -----
+  // ----- The principal's office -----
+
+  /** Runs when the office opens the portal: links a new account to the list and to the class it looks after. */
+  async settle(claim, classes) {
+    const person = (await getDoc(doc(db, 'staffRoster', claim.id))).data();
+    const batch = writeBatch(db);
+    if (person) batch.update(doc(db, 'staffRoster', claim.id), { uid: claim.uid });
+    const group = person?.classTeacher && classes.find((item) => item.name.toUpperCase() === person.classTeacher.toUpperCase() && !item.classTeacherUid);
+    if (group) batch.update(doc(db, 'classes', group.id), { classTeacherUid: claim.uid, classTeacherName: person.name });
+    batch.update(doc(db, 'staffClaims', claim.id), { settled: true });
+    await batch.commit();
+  },
 
   async confirm(claim, person, classes, actor) {
     const own = await getDoc(doc(db, 'users', claim.uid));
@@ -165,12 +254,13 @@ export const staffAccounts = {
     await batch.commit();
   },
 
-  /** Frees the name in the list again: it was somebody else, or the teacher cannot sign in any more. */
-  async startAgain({ rosterId, uid, name }, actor) {
+  /** Closes the account, and its code. The teacher gets a new code: it was somebody else, or cannot sign in any more. */
+  async startAgain({ rosterId, uid, name, code = '' }, actor) {
     const own = uid ? await getDoc(doc(db, 'users', uid)) : null;
     const batch = writeBatch(db);
     batch.delete(doc(db, 'staffClaims', rosterId));
     batch.update(doc(db, 'staffRoster', rosterId), { uid: '' });
+    if (code) batch.delete(doc(db, 'staffCodes', code));
     if (own?.exists()) {
       batch.update(doc(db, 'users', uid), { role: ROLES.DISABLED, roles: [ROLES.DISABLED], rolesBeforeDisable: [] });
       batch.delete(doc(db, 'staffProfiles', uid)); // the staff page shows the name from the list again
