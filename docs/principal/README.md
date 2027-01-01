@@ -8,7 +8,7 @@ Everything here is only for introducing the system. It is not on the website.
 | Message 1, 2 and 3 below | Copy and paste into WhatsApp. The stars make the words bold there |
 | [What is needed before the start](#what-is-needed-before-the-start) | For the meeting, or to print |
 
-**A good order.** Send message 1 with the clip first, and nothing else. When he has looked at it, send message 2. Show him the demo on a phone or a laptop for fifteen minutes, and let him approve a mark himself. Send message 3 after that, when he knows what he is saying yes to.
+**A good order.** Send message 1 with the clip first, and nothing else. When he has looked at it, switch on **Demo mode** in the Principal's Hub, so that the practice users can sign in, and send message 2. Show him the demo on a phone or a laptop for fifteen minutes, and let him approve a mark himself. Send message 3 after that, when he knows what he is saying yes to.
 
 ## Message 1: the first hello, with the clip
 
@@ -17,7 +17,7 @@ Good day, Tate Hango. I hope you and your family had a good start into the new y
 
 I have been building something for our school that I would like you to see before anybody else: the *Okatana portal*. It is one place for marks, attendance, messages and the website of the school.
 
-The clip takes one minute. Nothing has been switched on for teachers or parents, because that is your decision.
+The clip takes one minute. No teacher, learner or parent has an account yet, because that is your decision.
 
 May I come to your office for fifteen minutes this week to show you how it works?
 
