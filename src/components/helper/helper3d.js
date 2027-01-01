@@ -1,6 +1,6 @@
 /**
  * The 3D helper: the learner of the school logo, modelled in Blender (public/helper/helper.glb).
- * Used by the "Ask us" button and, with step(), frame by frame in the guide videos.
+ * Tate Pasi. Used by the button in the corner and, with step(), frame by frame in the guide videos.
  *
  *   const helper = await createHelper({ url, canvas });
  *   helper.mood('idle' | 'listen' | 'think' | 'talk' | 'wave' | 'point' | 'cheer');

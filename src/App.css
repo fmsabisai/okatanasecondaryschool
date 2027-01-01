@@ -1395,12 +1395,33 @@ legend {
   object-fit: cover;
 }
 
-.hero__image + .hero__content::before {
-  content: '';
+.hero__shade {
   position: absolute;
   inset: 0;
-  z-index: -1;
   background: linear-gradient(90deg, rgba(8, 20, 40, 0.82) 0%, rgba(8, 20, 40, 0.45) 55%, rgba(8, 20, 40, 0.1) 100%);
+}
+
+/* The photograph moves slowly while its slide is open. */
+.hero__slide.is-active .hero__image {
+  animation: hero-drift 9s ease-out both;
+}
+
+@keyframes hero-drift {
+  from {
+    transform: scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__slide.is-active .hero__image {
+    animation: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero__shade {
+    background: linear-gradient(180deg, rgba(8, 20, 40, 0.35) 0%, rgba(8, 20, 40, 0.78) 45%, rgba(8, 20, 40, 0.9) 100%);
+  }
 }
 
 .hero__art {
@@ -3881,28 +3902,81 @@ legend {
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.18));
 }
 
-.hero__slide--crest .hero__sun,
-.hero__slide--crest .hero__building,
-.hero__slide--crest .hero__palm {
-  display: none;
+/* The slide with the large crest: the photograph is only a hint behind the blue of the school. */
+.hero__slide--crest .hero__image {
+  opacity: 0.38;
+  mix-blend-mode: luminosity;
 }
 
-.hero__crest {
+.hero__slide--crest .hero__shade {
+  background: linear-gradient(100deg, rgba(12, 32, 66, 0.9) 0%, rgba(20, 62, 122, 0.72) 48%, rgba(35, 98, 178, 0.42) 100%);
+}
+
+.hero-crest {
   position: absolute;
-  right: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+  z-index: 2;
   top: 50%;
-  transform: translateY(-54%);
-  height: min(78%, 420px);
-  width: auto;
-  z-index: 1;
-  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.35));
+  right: max(calc(var(--gutter) - 24px), calc((100vw - var(--container)) / 2));
+  width: min(430px, 62vh);
+  aspect-ratio: 9 / 10;
+  transform: translateY(-53%);
+  transform-origin: 100% 0;
+  transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.hero-crest::before {
+  content: '';
+  position: absolute;
+  inset: 12% 8% 4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(4, 14, 34, 0.5), rgba(4, 14, 34, 0));
+  transform: translateY(5%);
+}
+
+.hero-crest img,
+.hero-crest canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-crest canvas {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.hero-crest.is-live canvas {
+  opacity: 1;
+}
+
+.hero-crest.is-live img {
+  visibility: hidden;
+  transition: visibility 0s 0.5s;
+}
+
+/* Over the photographs it moves to the corner, so that the pictures can be seen. */
+.hero-crest.is-small {
+  transform: translateY(calc(-1 * clamp(440px, 72vh, 640px) / 2 + 14px)) scale(0.36);
 }
 
 @media (max-width: 900px) {
-  .hero__crest {
-    opacity: 0.18;
-    height: 70%;
-    right: -40px;
+  .hero-crest {
+    top: 12px;
+    right: 8px;
+    width: 168px;
+    transform: none;
+  }
+
+  .hero-crest.is-small {
+    transform: scale(0.62);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-crest {
+    transition: none;
   }
 }
 
@@ -5021,4 +5095,62 @@ input.is-invalid {
 .demo-role__try {
   margin: 10px 0 4px;
   font-weight: 700;
+}
+
+/* ---------- Phones: no gap under the menu, and every mark with its comment in full view ---------- */
+@media (max-width: 900px) {
+  .portal {
+    grid-template-rows: auto 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .data-table--marks thead {
+    display: none;
+  }
+
+  .data-table--marks,
+  .data-table--marks tbody {
+    display: block;
+  }
+
+  .data-table--marks tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 2px 12px;
+    align-items: baseline;
+    padding: 12px 2px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table--marks tr:last-child {
+    border-bottom: 0;
+  }
+
+  .data-table--marks td {
+    padding: 0;
+    border: 0;
+  }
+
+  .data-table--marks td:first-child {
+    font-weight: 600;
+  }
+
+  .data-table--marks .mark-note {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    padding: 7px 11px;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    background: var(--surface-alt, rgba(184, 134, 11, 0.08));
+  }
+
+  .data-table--marks .mark-note.is-empty {
+    display: none;
+  }
+
+  .data-table--marks td:last-child {
+    grid-column: 1 / -1;
+    color: var(--text-muted);
+  }
 }

@@ -1,17 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { asset } from '../../utils/asset.js';
-
-const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** The moving helper is for devices and connections that can take it; all others see a picture of it. */
-function canMove() {
-  const line = navigator.connection || {};
-  if (calm() || line.saveData || /2g/.test(line.effectiveType || '')) return false;
-  try {
-    return Boolean(document.createElement('canvas').getContext('webgl2'));
-  } catch {
-    return false;
-  }
-}
+import { canMove } from '../../utils/canMove.js';
 
 /** The helper in 3D. `mood` is what it does now, `voice` a ref with how far the mouth is open (0 to 1). */
 export default function HelperStage({ mood, voice, view = 'bust', watch = true, className = '' }) {

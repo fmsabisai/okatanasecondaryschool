@@ -74,7 +74,7 @@ export default function RAGChatWidget() {
     {
       id: nextId(),
       from: 'assistant',
-      text: 'Hello! I am the Okatana helper. Ask me about subjects, admissions, the hostel or the portal. I only answer from information the school has checked.',
+      text: 'Hello! I am Tate Pasi, the helper of our school. Ask me about subjects, admissions, the hostel or the portal. I only answer from information the school has checked.',
       answered: true,
       sources: []
     }
@@ -144,14 +144,14 @@ export default function RAGChatWidget() {
   return (
     <div className={`assistant ${open ? 'is-open' : ''}`}>
       {open && (
-        <section className="assistant__panel" role="dialog" aria-label="Okatana school helper">
+        <section className="assistant__panel" role="dialog" aria-label="Tate Pasi, the school helper">
           <header className="assistant__header">
             <HelperStage mood={mood} voice={voice} className="assistant__stage" />
             <div className="assistant__title">
-              <strong>Okatana helper</strong>
+              <strong>Tate Pasi</strong>
               <span className="assistant__status">{(mood === 'think' && LOADING[status]) || SAYS[mood]}</span>
             </div>
-            <button type="button" className="icon-button icon-button--light" onClick={() => setOpen(false)} aria-label="Close the helper">
+            <button type="button" className="icon-button icon-button--light" onClick={() => setOpen(false)} aria-label="Close the chat with Tate Pasi">
               ×
             </button>
           </header>
@@ -211,7 +211,7 @@ export default function RAGChatWidget() {
         <>
           {hello && (
             <button type="button" className="assistant__hello" onClick={() => setOpen(true)}>
-              Hi! Can I help you find something?
+              Hi, I am Tate Pasi. Can I help you?
             </button>
           )}
           <button
@@ -223,11 +223,11 @@ export default function RAGChatWidget() {
             onFocus={() => setNear(true)}
             onBlur={() => setNear(false)}
             aria-expanded="false"
-            aria-label="Ask us: open the school helper"
+            aria-label="Ask Tate Pasi, the school helper"
           >
             <span className="assistant__disc" aria-hidden="true" />
             <HelperStage mood={near || hello ? 'wave' : 'idle'} className="assistant__figure" />
-            <span className="assistant__ribbon">Ask us</span>
+            <span className="assistant__ribbon">Tate Pasi</span>
           </button>
         </>
       )}

@@ -22,8 +22,8 @@ export const PEOPLE = [
   },
   {
     id: 'lrc', name: 'LRC member', place: 'Family Hub and LRC page', color: '#8a3ffc',
-    does: 'Is a learner with a card on the public LRC page and a message for the school.',
-    tries: ['Change the message on your LRC card.', 'Open the LRC page of the website and find your card.', 'Write in the live chat of the whole school.']
+    does: 'Is a learner with an extra task: has a card on the public LRC page and speaks for the learners.',
+    tries: ['Open the LRC page of the website and find your card.', 'Write in the live chat of the whole school.', 'Look at your marks and tasks like every learner.']
   },
   {
     id: 'parent', name: 'Parent', place: 'Family Hub', color: '#1d7a4f',

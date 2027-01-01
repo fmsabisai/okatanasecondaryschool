@@ -2,10 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { asset } from '../utils/asset.js';
 import { Link } from 'react-router-dom';
 import { lms } from '../services/lmsService.js';
+import CrestStage from './crest/CrestStage.jsx';
 
 /**
- * Built-in slides shown until the principal adds campus photographs in the
- * dashboard (Website content → Hero carousel). Text is limited to verified facts.
+ * Built-in slides with real photographs of the school (public/home), shown until the
+ * principal adds own ones (Website content → Hero carousel). Text is limited to verified facts.
+ * `photo` is the name of the file, `focus` the part of it that has to stay visible on every screen.
  */
 const DEFAULT_SLIDES = [
   {
@@ -15,7 +17,9 @@ const DEFAULT_SLIDES = [
     text: 'A Christian-oriented public school at Ekuku, Okatana, in the Oshana Region — founded by missionaries in 1932.',
     ctaLabel: 'Meet our staff',
     ctaLink: '/staff',
-    theme: 'teal',
+    photo: 'campus',
+    focus: '55% 65%',
+    imageAlt: 'The school yard with its old trees between the classroom buildings',
     showCrest: true
   },
   {
@@ -25,16 +29,31 @@ const DEFAULT_SLIDES = [
     text: 'First in the Oshana Region in the senior secondary and AS level ratings — thanks to learners and staff working smarter and harder.',
     ctaLabel: 'Read the notices',
     ctaLink: '/notices',
-    theme: 'ochre'
+    photo: 'learners',
+    focus: '72% 60%',
+    imageAlt: 'Learners in school uniform walk to their next lesson'
   },
   {
     id: 'default-academics',
     kicker: 'Grades 8 – 11 and AS level',
     title: 'Science, technology, commerce and languages',
-    text: 'From Oshindonga and English to Computer Science, Woodwork, Biology and Accounting, with AS level in up to five subjects.',
+    text: 'From Oshindonga and English to Computer Science, Biology and Accounting, with AS level in up to five subjects.',
     ctaLabel: 'See class timetables',
     ctaLink: '/timetables',
-    theme: 'clay'
+    photo: 'computers',
+    focus: '78% 40%',
+    imageAlt: 'A learner writes a document in the computer laboratory'
+  },
+  {
+    id: 'default-practical',
+    kicker: 'Practical subjects',
+    title: 'Learning with our hands',
+    text: 'Woodwork and other practical subjects are taught in our own workshops and classrooms.',
+    ctaLabel: 'See class timetables',
+    ctaLink: '/timetables',
+    photo: 'workshop',
+    focus: '60% 50%',
+    imageAlt: 'The woodwork workshop with a table saw, workbenches and planks on the wall'
   },
   {
     id: 'default-hostel',
@@ -43,7 +62,9 @@ const DEFAULT_SLIDES = [
     text: 'Hostel life with dedicated hostel staff. Explore the campus on our interactive tour.',
     ctaLabel: 'Take the campus tour',
     ctaLink: '/gallery',
-    theme: 'night'
+    photo: 'trees',
+    focus: '62% 45%',
+    imageAlt: 'A path under tall trees between the school buildings'
   }
 ];
 
@@ -124,10 +145,18 @@ export default function HeroCarousel() {
             aria-label={`${slideIndex + 1} of ${slides.length}`}
             aria-hidden={!active}
           >
-            {slide.showCrest && !slide.imageUrl && (
-              <img className="hero__crest" src={asset('logo.png')} alt="Okatana Secondary School crest" width="465" height="519" />
-            )}
-            {slide.imageUrl ? (
+            {slide.photo ? (
+              (slideIndex === index || slideIndex === (index + 1) % slides.length) && (
+                <img
+                  className="hero__image"
+                  src={asset(`home/${slide.photo}-1920.webp`)}
+                  srcSet={`${asset(`home/${slide.photo}-960.webp`)} 960w, ${asset(`home/${slide.photo}-1920.webp`)} 1920w`}
+                  sizes="100vw"
+                  style={{ objectPosition: slide.focus }}
+                  alt={slide.imageAlt}
+                />
+              )
+            ) : slide.imageUrl ? (
               <img className="hero__image" src={slide.imageUrl} alt={slide.imageAlt || ''} loading={slideIndex === 0 ? 'eager' : 'lazy'} />
             ) : (
               <div className="hero__art" aria-hidden="true">
@@ -151,6 +180,7 @@ export default function HeroCarousel() {
                 </svg>
               </div>
             )}
+            {(slide.photo || slide.imageUrl) && <span className="hero__shade" aria-hidden="true" />}
             <div className="hero__content container">
               {slide.kicker && <p className="hero__kicker">{slide.kicker}</p>}
               <h1 className="hero__title">{slide.title}</h1>
@@ -164,6 +194,8 @@ export default function HeroCarousel() {
           </article>
         );
       })}
+
+      <CrestStage large={Boolean(slides[index]?.showCrest)} />
 
       {slides.length > 1 && (
         <div className="hero__controls container">

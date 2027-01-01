@@ -121,7 +121,7 @@ export default function TestSeriesLogView({ learnerId, learnerName, className, e
               </span>
             </header>
             <div className="table-scroll">
-              <table className="data-table">
+              <table className="data-table data-table--marks">
                 <thead>
                   <tr>
                     <th>Assessment</th>
@@ -144,7 +144,7 @@ export default function TestSeriesLogView({ learnerId, learnerName, className, e
                       <td className="nowrap">
                         {entry.absent ? '—' : `${entry.percentage}%`} <SymbolPill symbol={entry.symbol} percentage={entry.absent ? null : entry.percentage} />
                       </td>
-                      <td>{entry.feedback || <span className="muted">—</span>}</td>
+                      <td className={entry.feedback ? 'mark-note' : 'mark-note is-empty'}>{entry.feedback || <span className="muted">—</span>}</td>
                       <td className="nowrap small" title={formatDateTime(entry.recordedAt)}>
                         {formatDate(entry.recordedAt)}
                       </td>

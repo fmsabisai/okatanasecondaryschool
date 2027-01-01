@@ -8,7 +8,7 @@ if npm run test:rules > /tmp/rules.txt 2>&1; then
   node scripts/staff-photos.mjs
   npx vite build 2>&1 | tail -1
   GOOGLE_CLOUD_QUOTA_PROJECT=okatanasecondaryschool firebase deploy --only hosting,firestore,database --project okatanasecondaryschool 2>&1 | tail -8
-  if node demo/rules.mjs; then firebase deploy --config firebase.demo.json --only firestore,database --project okatana-demo-school 2>&1 | grep -E 'complete|rror' | head -4; fi
+  if node demo/rules.mjs --push; then firebase deploy --config firebase.demo.json --only firestore --project okatana-demo-school 2>&1 | grep -E 'complete|rror' | head -4; fi
 else
   echo "TESTS FAILED, nothing was published"; grep -aE '(pass|fail) [0-9]+$|^✖|not ok|Error' /tmp/rules.txt | cut -c1-180 | head -40
 fi
