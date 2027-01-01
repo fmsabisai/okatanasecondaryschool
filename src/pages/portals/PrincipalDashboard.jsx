@@ -113,7 +113,10 @@ function Overview({ users, learners, pending, audit, activities, showFeed }) {
     return counts;
   }, [audit]);
 
-  const teacherFeed = audit.filter((entry) => (entry.actorRoles || [entry.actorRole]).includes(ROLES.TEACHER)).slice(0, 30);
+  // Only teachers who have an account now. What a closed account did stays in the audit log.
+  const teacherFeed = audit
+    .filter((entry) => (entry.actorRoles || [entry.actorRole]).includes(ROLES.TEACHER) && teachers.some((user) => user.uid === entry.actorUid))
+    .slice(0, 30);
   const activitiesThisWeek = activities.filter((activity) => activity.createdAt >= Date.now() - 7 * 24 * 60 * 60 * 1000).length;
 
   return (
