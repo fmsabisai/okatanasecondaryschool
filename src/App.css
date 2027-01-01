@@ -2272,11 +2272,17 @@ legend {
 
 .campus-map {
   position: relative;
+  isolation: isolate;
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow-md);
   background: #3c4a3a;
-  line-height: 0;
+}
+
+.campus-map__live {
+  height: clamp(340px, 68vh, 620px);
+  background: #3c4a3a;
+  font: inherit;
 }
 
 .campus-map__image {
@@ -2285,18 +2291,108 @@ legend {
   height: auto;
 }
 
-.campus-map__credit {
-  margin-top: 8px;
+@media (max-width: 700px) {
+  .campus-map__live {
+    height: clamp(300px, 52vh, 460px);
+  }
+}
+
+/* The close-up flows into the satellite map around it. */
+.campus-map__picture {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent) intersect, linear-gradient(transparent, #000 7%, #000 93%, transparent);
+}
+
+.campus-map .leaflet-bar.leaflet-control-zoom a {
+  width: 40px;
+  height: 40px;
+  line-height: 38px;
+  color: #10294d;
+}
+
+.campus-map .leaflet-control-attribution {
+  max-width: min(100vw - 40px, 640px);
+  background: rgba(255, 255, 255, 0.82);
+  color: #333;
+  font-size: 10.5px;
+}
+
+.campus-map .leaflet-control-attribution a {
+  color: #1b4a8a;
+}
+
+.campus-map .leaflet-tooltip {
+  font: 600 13px/1.2 var(--font-body, sans-serif);
+  color: #10294d;
+}
+
+.campus-map__home {
+  position: absolute;
+  z-index: 800;
+  top: 10px;
+  left: 64px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  background: #fff;
+  background-clip: padding-box;
+  color: #10294d;
+  font: 600 14px/1 var(--font-body, sans-serif);
+  cursor: pointer;
+}
+
+.campus-map__home:hover {
+  background-color: #f2f6fc;
+}
+
+.campus-map__hint {
+  position: absolute;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 20, 40, 0.5);
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.campus-map__hint.is-on {
+  opacity: 1;
+}
+
+.tour__map {
+  display: grid;
+  gap: 24px;
+}
+
+.tour__links {
+  margin: 0;
+}
+
+/* On a wide screen the description lies on the map, next to the circles. */
+@media (min-width: 980px) {
+  .tour__map {
+    position: relative;
+  }
+  .tour__panel {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 330px;
+    max-height: calc(clamp(340px, 68vh, 620px) - 28px);
+    overflow: auto;
+    z-index: 1;
+  }
 }
 
 .hotspot {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  padding: 0;
-  border: 0;
-  background: none;
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -2341,14 +2437,9 @@ legend {
 }
 
 @media (max-width: 560px) {
-  .hotspot {
-    width: 28px;
-    height: 28px;
-    margin: -14px 0 0 -14px;
-  }
   .hotspot__dot {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     font-size: 11px;
   }
 }

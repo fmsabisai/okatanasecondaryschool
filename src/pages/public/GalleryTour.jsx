@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { asset } from '../../utils/asset.js';
+import CampusMap from '../../components/CampusMap.jsx';
 import MediaView from '../../components/MediaView.jsx';
 import { lms } from '../../services/lmsService.js';
 import LiveFeed from '../../components/LiveFeed.jsx';
@@ -7,13 +7,13 @@ import { EmptyState, Spinner } from '../../components/ui.jsx';
 
 export const GALLERY_CATEGORIES = ['Campus', 'Classrooms', 'Laboratories', 'Hostel', 'Sports', 'STEM', 'Culture', 'Events', 'Administration'];
 
-/** Where the satellite view of the campus can be opened in Google Earth. */
-const GOOGLE_EARTH_URL =
-  'https://earth.google.com/web/@-17.74198609,15.71320899,1101.95410013a,212.44334937d,35y,0h,0t,0r/data=CgRCAggBOgMKATBCAggASg0I____________ARAA';
+/** The school on Google Maps, for the way there. */
+const GOOGLE_MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=-17.7418356%2C15.7130234';
+const DIRECTIONS_URL = 'https://www.google.com/maps/dir/?api=1&destination=-17.7418356%2C15.7130234';
 
 /**
  * Stops on the campus map. `x` and `y` are percentages of the satellite image
- * (public/campus-map.jpg), placed next to the building labels the school added.
+ * (public/campus-map.jpg, shown on the live map), placed next to the building labels the school added.
  * Each stop shows the gallery photographs whose category matches, so the tour
  * fills itself as the school uploads media.
  */
@@ -109,39 +109,6 @@ function Lightbox({ items, index, onClose, onMove }) {
   );
 }
 
-function CampusMap({ activeId, onSelect }) {
-  return (
-    <div className="campus-map">
-      <img
-        className="campus-map__image"
-        src={asset('campus-map.jpg')}
-        width="1275"
-        height="713"
-        alt="Satellite view of the Okatana Secondary School campus with its buildings labelled"
-        loading="lazy"
-        decoding="async"
-      />
-      {HOTSPOTS.map((spot, position) => (
-        <button
-          key={spot.id}
-          type="button"
-          className={`hotspot ${activeId === spot.id ? 'is-active' : ''}`}
-          style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-          aria-label={`${position + 1}. ${spot.label}`}
-          aria-pressed={activeId === spot.id}
-          title={spot.label}
-          onClick={() => onSelect(spot.id)}
-        >
-          <span className="hotspot__pulse" aria-hidden="true" />
-          <span className="hotspot__dot" aria-hidden="true">
-            {position + 1}
-          </span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export default function GalleryTour() {
   const [items, setItems] = useState(null);
   const [category, setCategory] = useState('All');
@@ -171,40 +138,44 @@ export default function GalleryTour() {
       <header className="page-hero">
         <p className="eyebrow">Media</p>
         <h1>Gallery &amp; campus tour</h1>
-        <p className="lede">Explore Okatana from above: tap a numbered marker on the satellite map of the campus, browse photographs and follow live event updates.</p>
+        <p className="lede">Explore Okatana from above: move and zoom the live map, tap a numbered circle, browse photographs and follow live event updates.</p>
       </header>
 
       <section className="container section tour">
         <div className="tour__map">
-          <CampusMap activeId={activeSpot} onSelect={setActiveSpot} />
-          <p className="muted small campus-map__credit">
-            Satellite imagery © Google Earth; building labels added by the school.{' '}
-            <a href={GOOGLE_EARTH_URL} target="_blank" rel="noopener noreferrer">
-              Open in Google Earth
-            </a>
-          </p>
-        </div>
-        <aside className="tour__panel" aria-live="polite">
-          <p className="eyebrow">Campus tour</p>
-          <h2>{spot.label}</h2>
-          <p>{spot.text}</p>
-          {spotMedia.length > 0 ? (
-            <div className="tour__thumbs">
-              {spotMedia.map((media) => (
-                <MediaView key={media.id} url={media.url} type={media.type} title={media.title || spot.label} mode="thumb" />
+          <div className="campus-map">
+            <CampusMap stops={HOTSPOTS} activeId={activeSpot} onSelect={setActiveSpot} />
+          </div>
+          <aside className="tour__panel" aria-live="polite">
+            <p className="eyebrow">Campus tour</p>
+            <h2>{spot.label}</h2>
+            <p>{spot.text}</p>
+            {spotMedia.length > 0 ? (
+              <div className="tour__thumbs">
+                {spotMedia.map((media) => (
+                  <MediaView key={media.id} url={media.url} type={media.type} title={media.title || spot.label} mode="thumb" />
+                ))}
+              </div>
+            ) : (
+              <p className="muted small">Photographs of this area will appear here when the school adds them to the gallery.</p>
+            )}
+            <div className="tour__stops">
+              {HOTSPOTS.map((item, position) => (
+                <button key={item.id} type="button" className={`chip ${item.id === activeSpot ? 'is-active' : ''}`} onClick={() => setActiveSpot(item.id)}>
+                  {position + 1}. {item.label}
+                </button>
               ))}
             </div>
-          ) : (
-            <p className="muted small">Photographs of this area will appear here when the school adds them to the gallery.</p>
-          )}
-          <div className="tour__stops">
-            {HOTSPOTS.map((item, position) => (
-              <button key={item.id} type="button" className={`chip ${item.id === activeSpot ? 'is-active' : ''}`} onClick={() => setActiveSpot(item.id)}>
-                {position + 1}. {item.label}
-              </button>
-            ))}
-          </div>
-        </aside>
+          </aside>
+        </div>
+        <p className="tour__links">
+          <a className="button button--ghost button--small" href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">
+            Directions to the school
+          </a>{' '}
+          <a className="button button--ghost button--small" href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer">
+            Open in Google Maps
+          </a>
+        </p>
       </section>
 
       <section className="section section--tint">
