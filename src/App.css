@@ -3908,10 +3908,6 @@ html.theme-transition * {
   }
 }
 
-.family-subhead {
-  margin-top: 22px;
-}
-
 .tag--today {
   background: var(--accent-soft);
   color: var(--accent);
@@ -3921,61 +3917,6 @@ html.theme-transition * {
 .detail-list .is-mine {
   font-weight: 700;
 }
-
-.import-step {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px 16px;
-}
-
-.import-step > summary {
-  cursor: pointer;
-  padding: 2px 0;
-}
-
-.import-step[open] > summary {
-  margin-bottom: 10px;
-}
-
-.token-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
-  gap: 10px 16px;
-}
-
-.token-grid--wide {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-}
-
-.token-grid .inline-field {
-  justify-content: space-between;
-}
-
-.token-grid .inline-field > span {
-  min-width: 70px;
-  font-weight: 700;
-}
-
-.token-grid input,
-.token-grid select {
-  min-width: 0;
-  flex: 1;
-}
-
-input.is-invalid {
-  border-color: var(--warning);
-}
-
-.subject-group-class.is-whole {
-  background: var(--info-soft);
-}
-
-.checkbox.whole-class {
-  padding: 4px 6px;
-  border-bottom: 1px dashed var(--border);
-  margin-bottom: 4px;
-}
-
 
 /* ---------- Timetable PDF import ---------- */
 
@@ -4161,4 +4102,337 @@ select.is-invalid {
   }
 }
 
+.family-subhead {
+  margin-top: 22px;
+}
+
+
+.import-step {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+
+.import-step > summary {
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.import-step[open] > summary {
+  margin-bottom: 10px;
+}
+
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  gap: 10px 16px;
+}
+
+.token-grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.token-grid .inline-field {
+  justify-content: space-between;
+}
+
+.token-grid .inline-field > span {
+  min-width: 70px;
+  font-weight: 700;
+}
+
+.token-grid input,
+.token-grid select {
+  min-width: 0;
+  flex: 1;
+}
+
+input.is-invalid {
+  border-color: var(--warning);
+}
+
+.subject-group-class.is-whole {
+  background: var(--info-soft);
+}
+
+.checkbox.whole-class {
+  padding: 4px 6px;
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 4px;
+}
+
+
+
 /* The Family Hub shows who is being viewed in the page header. */
+
+/* ---------- Teacher Hub in the portal, approvals, live chat, hostel ---------- */
+
+.portal__group {
+  margin: 14px 12px 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.portal__content--wide {
+  padding: clamp(12px, 1.6vw, 20px);
+}
+
+.hub-frame iframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - var(--nav-height) - 44px);
+  min-height: 560px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.approval-actions {
+  margin-top: 16px;
+}
+
+.term-report summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.term-report summary small {
+  display: block;
+  color: var(--text-muted);
+}
+
+.term-report[open] summary {
+  margin-bottom: 12px;
+}
+
+.term-report td:last-child {
+  text-align: right;
+}
+
+.term-report__total td {
+  font-weight: 700;
+}
+
+.hostel-room ol {
+  margin: 0 0 12px;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+}
+
+.hostel-room select,
+.duty input {
+  width: 100%;
+  min-width: 0;
+}
+
+.duty input {
+  min-width: 120px;
+}
+
+.duty .is-today td {
+  background: var(--teal-50);
+}
+
+.stack--tight {
+  gap: 6px;
+}
+
+.live {
+  height: min(760px, calc(100vh - 200px));
+}
+
+.live__header {
+  justify-content: space-between;
+}
+
+.live__group {
+  margin: 14px 12px 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.live .chat__threads .chat__thread {
+  padding: 9px 12px;
+  align-items: center;
+}
+
+.live__count {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 5px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.live__people {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.live__person small {
+  color: var(--text-muted);
+}
+
+.live__day {
+  align-self: center;
+  margin: 8px 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.live__message {
+  min-width: 130px;
+}
+
+.live__message.is-staff {
+  border-color: var(--brand);
+}
+
+.live__who {
+  display: block;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.live .chat__message .live__who small {
+  display: inline;
+  font-weight: 400;
+}
+
+.live__quote {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.8;
+  padding-left: 8px;
+  margin-bottom: 4px;
+  border-left: 1px solid currentColor;
+}
+
+.live__actions {
+  display: none;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.live__message:hover .live__actions,
+.live__message:focus-within .live__actions {
+  display: flex;
+}
+
+@media (hover: none) {
+  .live__actions {
+    display: flex;
+  }
+}
+
+.live__actions button {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 0.78rem;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.live__typing {
+  min-height: 1.4em;
+  margin: 0;
+  padding: 0 16px;
+  font-size: 0.82rem;
+}
+
+.live .chat__composer {
+  flex-wrap: wrap;
+}
+
+.live__answer {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.live__private {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  padding: 10px;
+  gap: 8px;
+}
+
+.live__private .chat {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  grid-template-columns: 1fr;
+}
+
+.live__private .chat__threads {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .live {
+    height: auto;
+  }
+
+  .live .chat__threads {
+    max-height: 230px;
+  }
+
+  .live .chat__messages {
+    max-height: 55vh;
+  }
+}
+
+.portal__identity .avatar--initials {
+  color: #fff;
+}
+
+.roll-table .segmented {
+  flex-wrap: nowrap;
+}
+
+.live__count,
+.live__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live__private > .link-button {
+  align-self: flex-start;
+}
+
+@media (max-width: 900px) {
+  .portal__group {
+    display: none;
+  }
+
+  .roll-table th:nth-child(2),
+  .roll-table td:nth-child(2) {
+    display: none;
+  }
+
+  .roll-table .segmented button {
+    padding: 8px;
+  }
+}

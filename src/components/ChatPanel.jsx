@@ -8,7 +8,7 @@ import { Avatar, EmptyState, Alert } from './ui.jsx';
  *   me        { uid, name, role }
  *   contacts  [{ uid, name, role, context }] people this user may start a conversation with
  */
-export default function ChatPanel({ me, contacts = [], emptyHint }) {
+export default function ChatPanel({ me, contacts = [], emptyHint, openWith = null }) {
   const [threads, setThreads] = useState([]);
   const [activeThreadId, setActiveThreadId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -102,6 +102,11 @@ export default function ChatPanel({ me, contacts = [], emptyHint }) {
       }
     }, 50);
   };
+
+  // Live chat opens the conversation with one person directly.
+  useEffect(() => {
+    if (openWith && contacts.some((contact) => contact.uid === openWith)) openContact(openWith);
+  }, [openWith]);
 
   const handleDraftChange = (value) => {
     setDraft(value);

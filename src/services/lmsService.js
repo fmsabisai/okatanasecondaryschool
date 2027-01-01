@@ -34,6 +34,8 @@ import {
   addDoc,
   arrayUnion,
   arrayRemove,
+  deleteField,
+  getCountFromServer,
   Timestamp
 } from 'firebase/firestore';
 import { db, DATA_BACKEND } from './firebase.js';
@@ -940,7 +942,9 @@ export function createFirebaseLmsRepository() {
     },
 
     subscribeTestSeriesLog(learnerUid, callback, onError) {
-      return listenQuery(collection(db, 'learners', learnerUid, 'testSeriesLog'), (entries) => {
+      // Families see a mark only after the principal has approved it (released). The rules
+      // demand the same, so a query without this condition is refused.
+      return listenQuery(query(collection(db, 'learners', learnerUid, 'testSeriesLog'), where('released', '==', true)), (entries) => {
         callback(entries.sort((a, b) => (a.year - b.year) || (a.term - b.term) || ((a.recordedAt || 0) - (b.recordedAt || 0))));
       }, onError);
     },
@@ -955,9 +959,8 @@ export function createFirebaseLmsRepository() {
      *   4. auditLogs/{auto}                                  the principal's audit trail
      *   5. activities/{activityId}                           lastGradedAt for activity feeds
      *
-     * Because the learner portal, parent portal and principal dashboard all listen
-     * to these documents with live snapshots, the change appears on every open
-     * screen as soon as the batch commits.
+     * The mark is not released: the teacher and the principal see it at once, the learner
+     * and the parents only after the principal approves it (approveActivityMarks).
      */
     async recordGrade({ activity, learner, mark, absent = false, feedback = '', actor }) {
       if (!absent) {
@@ -986,6 +989,7 @@ export function createFirebaseLmsRepository() {
         maxMark: Number(activity.maxMark),
         teacherId: actor.uid,
         teacherName: actor.displayName || actor.email,
+        released: false,
         updatedAt: serverTimestamp()
       };
 
@@ -1008,6 +1012,7 @@ export function createFirebaseLmsRepository() {
         feedback: gradeRecord.feedback,
         teacherId: actor.uid,
         teacherName: gradeRecord.teacherName,
+        released: false,
         recordedAt: serverTimestamp()
       };
 
@@ -1024,9 +1029,10 @@ export function createFirebaseLmsRepository() {
         batch.update(submissionRef, {
           status: 'graded',
           gradedAt: serverTimestamp(),
-          mark: numericMark,
-          maxMark: Number(activity.maxMark),
-          feedback: gradeRecord.feedback
+          released: false,
+          // the learner can open this document, so the mark is added when it is approved
+          mark: deleteField(),
+          feedback: deleteField()
         });
       }
       batch.update(doc(db, 'activities', activity.id), { lastGradedAt: serverTimestamp() });
@@ -1071,6 +1077,201 @@ export function createFirebaseLmsRepository() {
           )
         );
       }
+    },
+
+    // ----- Approval by the principal -----
+
+    /**
+     * Releases the marks of an activity to the learners and their parents. `shown` is the list
+     * the principal looked at; when a teacher changed a mark in the meantime nothing is released.
+     */
+    async approveActivityMarks(activity, shown, actor) {
+      const fresh = (await getDocs(collection(db, 'activities', activity.id, 'grades'))).docs.map(docToPlain);
+      const sign = (list) => JSON.stringify(list.map((grade) => [grade.id, grade.mark, grade.absent, grade.feedback]).sort());
+      if (sign(fresh) !== sign(shown)) throw new Error('A mark was changed while you were looking. Check the list again, then approve.');
+      const waiting = fresh.filter((grade) => grade.released !== true);
+      const handedIn = new Set(
+        activity.mode === 'online' ? (await getDocs(collection(db, 'activities', activity.id, 'submissions'))).docs.map((item) => item.id) : []
+      );
+      for (const group of chunk(waiting, 120)) {
+        const batch = writeBatch(db);
+        group.forEach((grade) => {
+          batch.update(doc(db, 'activities', activity.id, 'grades', grade.id), { released: true, releasedAt: serverTimestamp() });
+          batch.update(doc(db, 'learners', grade.id, 'testSeriesLog', activity.id), { released: true, releasedAt: serverTimestamp() });
+          if (handedIn.has(grade.id)) {
+            batch.update(doc(db, 'activities', activity.id, 'submissions', grade.id), {
+              status: 'graded',
+              released: true,
+              mark: grade.mark,
+              maxMark: grade.maxMark,
+              feedback: grade.feedback || ''
+            });
+          }
+        });
+        await batch.commit();
+      }
+      const last = writeBatch(db);
+      last.update(doc(db, 'activities', activity.id), { releasedAt: serverTimestamp(), reviewNote: '' });
+      last.set(
+        doc(collection(db, 'auditLogs')),
+        auditEntry(actor, 'marks.approved', `${activity.subject} "${activity.title}" (${activity.className}): ${waiting.length} marks approved`, { activityId: activity.id })
+      );
+      await last.commit();
+      return waiting.length;
+    },
+
+    /** Sends the marks back to the teacher with a note. They come up again when the teacher changes a mark. */
+    async returnActivityMarks(activity, note, actor) {
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'activities', activity.id), { reviewNote: note, reviewedAt: serverTimestamp() });
+      batch.set(
+        doc(collection(db, 'auditLogs')),
+        auditEntry(actor, 'marks.returned', `${activity.subject} "${activity.title}" (${activity.className}) sent back to ${activity.teacherName}: ${note}`, { activityId: activity.id })
+      );
+      await batch.commit();
+    },
+
+    /** Record sheets of Teacher Hub that wait for the principal. */
+    subscribeWaitingSheets(callback, onError) {
+      return listenQuery(query(collection(db, 'recordSheets'), where('state', '==', 'submitted')), callback, onError);
+    },
+
+    /** Terms of Teacher Hub that the principal approved for this learner. */
+    subscribeTermReports(learnerUid, callback, onError) {
+      return listenQuery(
+        collection(db, 'learners', learnerUid, 'reports'),
+        (list) => callback(list.sort((a, b) => b.year - a.year || a.term - b.term || String(a.subject).localeCompare(String(b.subject)))),
+        onError
+      );
+    },
+
+    /** Dates of coming tests from the assessment plans of the learner's teachers. */
+    subscribeTestDates(learner, callback, onError) {
+      const audiences = [learner.classId, ...(learner.subjectIds || []).map((id) => SUBJECT_GROUP_PREFIX + id)].filter(Boolean).slice(0, 30);
+      if (!audiences.length) {
+        callback([]);
+        return () => {};
+      }
+      return listenQuery(
+        query(collection(db, 'testDates'), where('audience', 'in', audiences)),
+        (plans) => callback(plans.flatMap((plan) => (plan.items || []).map((item) => ({ ...item, id: `${plan.id}-${item.title}-${item.date}`, subject: plan.subject, teacherName: plan.teacherName }))).sort((a, b) => a.date.localeCompare(b.date))),
+        onError
+      );
+    },
+
+    /** For the principal: what each teacher has prepared in Teacher Hub this year. */
+    async getTeachingOverview(year) {
+      const count = async (name, owner) => (await getCountFromServer(query(collection(db, name), where('owner', '==', owner)))).data().count;
+      const [classes, sheets] = await Promise.all(
+        ['hubClasses', 'recordSheets'].map(async (name) => (await getDocs(query(collection(db, name), where('year', '==', year)))).docs.map(docToPlain))
+      );
+      const owners = [...new Set(classes.map((item) => item.owner))];
+      const counts = Object.fromEntries(
+        await Promise.all(owners.map(async (owner) => [owner, { schemes: await count('hubSchemes', owner), plans: await count('hubPlans', owner), activities: await count('hubActivities', owner), assess: await count('hubAssess', owner) }]))
+      );
+      return { classes, sheets, counts };
+    },
+
+    // ----- Hostel -----
+
+    subscribeHostelRooms(callback, onError) {
+      return listenQuery(collection(db, 'hostelRooms'), (rooms) => callback(rooms.sort((a, b) => String(a.name).localeCompare(String(b.name), 'en', { numeric: true }))), onError);
+    },
+
+    async saveHostelRoom({ id, name, side, beds, note = '' }, actor) {
+      const roomRef = id ? doc(db, 'hostelRooms', id) : doc(collection(db, 'hostelRooms'));
+      await setDoc(roomRef, { name: name.trim(), side, beds: Number(beds), note: note.trim(), updatedAt: serverTimestamp(), updatedByUid: actor.uid, updatedByName: actor.displayName || '' });
+      return roomRef.id;
+    },
+
+    async deleteHostelRoom(roomId) {
+      await deleteDoc(doc(db, 'hostelRooms', roomId));
+    },
+
+    /** Every bed that is taken: the document id is the learner, so nobody can have two beds. */
+    subscribeHostelBeds(callback, onError) {
+      return listenQuery(collection(db, 'hostelBeds'), callback, onError);
+    },
+
+    subscribeHostelBed(learnerUid, callback, onError) {
+      return listenDocument(doc(db, 'hostelBeds', learnerUid), callback, onError);
+    },
+
+    async setHostelBed(learner, room, bed, actor) {
+      const bedRef = doc(db, 'hostelBeds', learner.id);
+      if (!room) {
+        await deleteDoc(bedRef);
+        return;
+      }
+      await setDoc(bedRef, { learnerName: learner.fullName, className: learner.className || '', roomId: room.id, roomName: room.name, bed: Number(bed), updatedAt: serverTimestamp(), updatedByUid: actor.uid });
+    },
+
+    /** Roll calls from a date on (YYYY-MM-DD). One document for each roll call, id date_time. */
+    subscribeRollCalls(fromDate, callback, onError) {
+      return listenQuery(query(collection(db, 'hostelRollCalls'), where('date', '>=', fromDate)), (list) => callback(list.sort((a, b) => b.id.localeCompare(a.id))), onError);
+    },
+
+    async saveRollCall({ date, time, records, note = '' }, actor) {
+      await setDoc(doc(db, 'hostelRollCalls', `${date}_${time}`), { date, time, records, note: note.trim(), takenByUid: actor.uid, takenByName: actor.displayName || '', takenAt: serverTimestamp() });
+    },
+
+    /** Leave of boarders: all of it for the hostel staff, or for a family (familyUid) only its own. */
+    subscribeHostelLeave({ familyUid = '' }, callback, onError) {
+      const source = familyUid ? query(collection(db, 'hostelLeave'), where('familyUids', 'array-contains', familyUid)) : query(collection(db, 'hostelLeave'), where('to', '>=', `${new Date().getFullYear()}-01-01`));
+      return listenQuery(source, (list) => callback(list.sort((a, b) => String(b.from).localeCompare(String(a.from)))), onError);
+    },
+
+    async requestHostelLeave({ learner, from, to, reason, collectedBy, phone = '', state = 'requested' }, actor) {
+      const leaveRef = await addDoc(collection(db, 'hostelLeave'), {
+        learnerUid: learner.id,
+        learnerName: learner.fullName,
+        className: learner.className || '',
+        familyUids: [...new Set([...(learner.guardianUids || []), learner.id])],
+        from,
+        to,
+        reason: reason.trim(),
+        collectedBy: collectedBy.trim(),
+        phone: phone.trim(),
+        state,
+        note: '',
+        requestedByUid: actor.uid,
+        requestedByName: actor.displayName || '',
+        ...(state === 'approved' ? { decidedByUid: actor.uid, decidedByName: actor.displayName || '' } : {}),
+        createdAt: serverTimestamp()
+      });
+      return leaveRef.id;
+    },
+
+    /** state: approved, refused, out (left the hostel), back, cancelled */
+    async updateHostelLeave(leave, state, note, actor) {
+      const change = { state, updatedAt: serverTimestamp() };
+      if (note !== undefined && note !== null) change.note = note;
+      if (state === 'approved' || state === 'refused') Object.assign(change, { decidedByUid: actor.uid, decidedByName: actor.displayName || '' });
+      if (state === 'out') Object.assign(change, { outAt: serverTimestamp(), outByName: actor.displayName || '' });
+      if (state === 'back') Object.assign(change, { backAt: serverTimestamp(), backByName: actor.displayName || '' });
+      await updateDoc(doc(db, 'hostelLeave', leave.id), change);
+    },
+
+    subscribeHostelIncidents(callback, onError) {
+      return listenQuery(query(collection(db, 'hostelIncidents'), where('date', '>=', `${new Date().getFullYear() - 1}-01-01`)), (list) => callback(list.sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0))), onError);
+    },
+
+    async saveHostelIncident({ id, ...incident }, actor) {
+      const incidentRef = id ? doc(db, 'hostelIncidents', id) : doc(collection(db, 'hostelIncidents'));
+      await setDoc(
+        incidentRef,
+        { ...incident, updatedAt: serverTimestamp(), updatedByName: actor.displayName || '', ...(id ? {} : { createdAt: serverTimestamp(), reportedByUid: actor.uid, reportedByName: actor.displayName || '' }) },
+        { merge: true }
+      );
+    },
+
+    /** The duty roster of one week; the document id is the date of its Monday. */
+    subscribeDutyWeek(monday, callback, onError) {
+      return listenDocument(doc(db, 'hostelDuty', monday), callback, onError);
+    },
+
+    async saveDutyWeek(monday, days, actor) {
+      await setDoc(doc(db, 'hostelDuty', monday), { days, updatedAt: serverTimestamp(), updatedByUid: actor.uid, updatedByName: actor.displayName || '' });
     },
 
     // ----- Online submissions -----

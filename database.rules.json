@@ -2,7 +2,6 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "presence": {
       "public": {
         ".read": true,
@@ -16,34 +15,34 @@
         "$uid": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.hasChildren(['state', 'lastChanged']) && (newData.child('state').val() === 'online' || newData.child('state').val() === 'offline')"
-        }
+        },
+        ".indexOn": [
+          "state"
+        ]
       }
     },
-
     "chats": {
       "$threadId": {
         ".read": "auth != null && ($threadId.beginsWith(auth.uid + '__') || $threadId.endsWith('__' + auth.uid))",
-
         "meta": {
           ".write": "auth != null && ($threadId.beginsWith(auth.uid + '__') || $threadId.endsWith('__' + auth.uid))",
           ".validate": "newData.hasChildren(['members', 'updatedAt'])"
         },
-
         "messages": {
-          ".indexOn": ["sentAt"],
+          ".indexOn": [
+            "sentAt"
+          ],
           "$messageId": {
             ".write": "auth != null && !data.exists() && ($threadId.beginsWith(auth.uid + '__') || $threadId.endsWith('__' + auth.uid))",
             ".validate": "newData.hasChildren(['senderUid', 'senderName', 'text', 'sentAt']) && newData.child('senderUid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000 && newData.child('sentAt').isNumber() && newData.child('sentAt').val() <= now + 60000"
           }
         },
-
         "reads": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
             ".validate": "newData.isNumber()"
           }
         },
-
         "typing": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid",
@@ -52,13 +51,57 @@
         }
       }
     },
-
     "userThreads": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         "$threadId": {
           ".write": "auth != null && ($threadId.beginsWith(auth.uid + '__') || $threadId.endsWith('__' + auth.uid)) && ($threadId.beginsWith($uid + '__') || $threadId.endsWith('__' + $uid))",
           ".validate": "newData.hasChildren(['otherUid', 'otherName', 'updatedAt'])"
+        }
+      }
+    },
+    "rooms": {
+      "$key": {
+        ".read": "auth != null && $key.length >= 32",
+        "messages": {
+          ".indexOn": [
+            "at"
+          ],
+          "$messageId": {
+            ".write": "auth != null && $key.length >= 32 && ((!data.exists() && newData.exists() && newData.child('by').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('by').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['by', 'text', 'at'])",
+            "by": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+            },
+            "at": {
+              ".validate": "newData.val() === now"
+            },
+            "re": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "last": {
+          ".write": "auth != null && $key.length >= 32 && newData.child('by').val() === auth.uid",
+          ".validate": "newData.hasChildren(['at', 'by']) && newData.child('at').val() === now"
+        },
+        "online": {
+          "$uid": {
+            ".write": "auth != null && $key.length >= 32 && auth.uid === $uid",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "typing": {
+          "$uid": {
+            ".write": "auth != null && $key.length >= 32 && auth.uid === $uid",
+            ".validate": "newData.val() === true"
+          }
         }
       }
     }

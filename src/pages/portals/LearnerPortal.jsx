@@ -2,12 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import PortalShell, { usePortalSection } from '../../components/PortalShell.jsx';
 import NoticeBoard from '../../components/NoticeBoard.jsx';
 import ChatPanel from '../../components/ChatPanel.jsx';
-import TestSeriesLogView, { AttendanceSummary, useTestSeriesLog } from '../../components/TestSeriesLogView.jsx';
+import { AttendanceSummary, useTestSeriesLog } from '../../components/TestSeriesLogView.jsx';
 import { Alert, Spinner } from '../../components/ui.jsx';
 import { useSession } from '../../context/SessionContext.jsx';
 import { lms } from '../../services/lmsService.js';
 import { chat } from '../../services/chatService.js';
-import { Home, LearnerTimetable, LrcUpdates, Tasks, teacherContacts, useLearnerActivities } from './learnerViews.jsx';
+import { HostelFamily } from './hostel/HostelDesk.jsx';
+import { Home, LearnerTimetable, LrcUpdates, Results, Tasks, teacherContacts, useLearnerActivities } from './learnerViews.jsx';
 
 /**
  * Family Hub, learner side: the learner's own dashboard, results, tasks to hand in,
@@ -20,6 +21,7 @@ const SECTIONS = [
   { id: 'tasks', label: 'Tasks & submissions', icon: 'task', blurb: 'Work to hand in' },
   { id: 'timetable', label: 'Timetable', icon: 'clock', blurb: 'My lessons' },
   { id: 'attendance', label: 'Attendance', icon: 'check', blurb: 'Days present this term' },
+  { id: 'hostel', label: 'Hostel', icon: 'bed', blurb: 'My room and leave' },
   { id: 'messages', label: 'Messages', icon: 'chat', blurb: 'Talk to my teachers' },
   { id: 'notices', label: 'Notices & LRC', icon: 'bell', blurb: 'News from the school' }
 ];
@@ -30,6 +32,8 @@ export default function LearnerPortal() {
   const [learner, setLearner] = useState(undefined);
   const [classes, setClasses] = useState([]);
   const [unread, setUnread] = useState(0);
+  const [staff, setStaff] = useState([]);
+  useEffect(() => lms.subscribeStaffProfiles(setStaff, () => setStaff([])), []);
 
   useEffect(() => lms.subscribeLearner(actor.uid, setLearner, () => setLearner(null)), [actor.uid]);
   useEffect(() => lms.subscribeClasses(setClasses, () => setClasses([])), []);
@@ -37,7 +41,7 @@ export default function LearnerPortal() {
 
   const activities = useLearnerActivities(learner || null);
   const entries = useTestSeriesLog(learner ? learner.id : null);
-  const contacts = useMemo(() => teacherContacts({ learner, activities, classes, staff: [], includeHostel: false }), [learner, activities, classes]);
+  const contacts = useMemo(() => teacherContacts({ learner, activities, classes, staff, includeHostel: true }), [learner, activities, classes, staff]);
 
   if (learner === undefined) return <Spinner label="Loading your portal" />;
   if (learner === null) {
@@ -49,7 +53,7 @@ export default function LearnerPortal() {
   }
 
   const tasksOpen = activities.filter((activity) => activity.mode === 'online' && activity.dueDate && activity.dueDate > Date.now()).length;
-  const sections = SECTIONS.map((item) => {
+  const sections = SECTIONS.filter((item) => item.id !== 'hostel' || learner.boarder).map((item) => {
     if (item.id === 'messages' && unread) return { ...item, badge: unread };
     if (item.id === 'tasks' && tasksOpen) return { ...item, badge: tasksOpen };
     return item;
@@ -70,7 +74,8 @@ export default function LearnerPortal() {
       {section === 'dashboard' && (
         <Home learner={learner} entries={entries} activities={activities} unread={unread} onOpen={setSection} isOwnAccount sections={sections} resultsSection="gradebook" />
       )}
-      {section === 'gradebook' && <TestSeriesLogView learnerId={learner.id} learnerName={learner.fullName} className={learner.className} entries={entries} />}
+      {section === 'gradebook' && <Results learner={learner} entries={entries} />}
+      {section === 'hostel' && learner.boarder && <HostelFamily learner={learner} actor={actor} canAsk={false} />}
       {section === 'tasks' && <Tasks activities={activities} learner={learner} canSubmit />}
       {section === 'timetable' && <LearnerTimetable learner={learner} />}
       {section === 'attendance' && (

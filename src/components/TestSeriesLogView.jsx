@@ -5,7 +5,7 @@ import { EmptyState, Spinner, SymbolPill, StatCard } from './ui.jsx';
 
 /**
  * A learner's live term-by-term test series log. Used by the learner and parent portals.
- * Marks appear here the moment a teacher saves them (Firestore snapshot listener).
+ * Marks appear here the moment the principal approves them (Firestore snapshot listener).
  */
 export function useTestSeriesLog(learnerId) {
   const [entries, setEntries] = useState(null);
@@ -55,7 +55,7 @@ export default function TestSeriesLogView({ learnerId, learnerName, className, e
 
   if (entries === null) return <Spinner label="Loading marks" />;
   if (entries.length === 0) {
-    return <EmptyState title="No marks recorded yet">Marks appear here the moment a teacher records them.</EmptyState>;
+    return <EmptyState title="No marks recorded yet">Marks appear here as soon as the principal has approved them.</EmptyState>;
   }
 
   const inTerm = entries.filter((entry) => Number(entry.year) === Number(year) && Number(entry.term) === Number(term));

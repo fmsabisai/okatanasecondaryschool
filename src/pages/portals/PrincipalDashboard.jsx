@@ -4,8 +4,14 @@ import PortalShell, { usePortalSection } from '../../components/PortalShell.jsx'
 import TimetableViewer from '../../components/TimetableViewer.jsx';
 import { Alert, ConfirmButton, EmptyState, Field, Modal, ProgressBar, Spinner, StatCard, Tabs } from '../../components/ui.jsx';
 import { useSession } from '../../context/SessionContext.jsx';
+import { useSearchParams } from 'react-router-dom';
+import HubFrame from '../../components/HubFrame.jsx';
+import ChatPanel from '../../components/ChatPanel.jsx';
+import MarksApproval, { waitingActivities } from './principal/MarksApproval.jsx';
+import TeachingOverview from './principal/TeachingOverview.jsx';
+import { HostelForManagement } from './hostel/HostelDesk.jsx';
 import { authRepository, friendlyAuthError, ROLE_LABELS, ROLES } from '../../services/authService.js';
-import { rolesOf, GENDERS } from '../../services/roles.js';
+import { rolesOf, rolesLabel, GENDERS } from '../../services/roles.js';
 import AccountsManager, { AccountEditor } from './admin/AccountsManager.jsx';
 import { LrcManager, BoardManager } from './admin/LrcBoardManagers.jsx';
 import TimetableImport from './admin/TimetableImport.jsx';
@@ -21,15 +27,20 @@ import { isValidLink } from '../../utils/media.js';
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
-  { id: 'audit', label: 'Audit log' },
-  { id: 'accounts', label: 'Accounts' },
-  { id: 'classes', label: 'Classes & subjects' },
-  { id: 'lrc', label: 'LRC' },
-  { id: 'board', label: 'School board' },
-  { id: 'notices', label: 'Announcements' },
-  { id: 'timetables', label: 'Timetables' },
-  { id: 'content', label: 'Website content' },
-  { id: 'knowledge', label: 'Assistant knowledge' }
+  { id: 'approvals', label: 'Approve marks', group: 'Teaching', only: 'principal' },
+  { id: 'teaching', label: 'Teaching & results', group: 'Teaching', only: 'principal' },
+  { id: 'hub', label: 'Assessment record sheets', group: 'Teaching' },
+  { id: 'hostel', label: 'Hostel', group: 'Hostel' },
+  { id: 'messages', label: 'Messages', group: 'Contact' },
+  { id: 'audit', label: 'Audit log', group: 'School', only: 'principal' },
+  { id: 'accounts', label: 'Accounts', group: 'School' },
+  { id: 'classes', label: 'Classes & subjects', group: 'School' },
+  { id: 'lrc', label: 'LRC', group: 'School' },
+  { id: 'board', label: 'School board', group: 'School' },
+  { id: 'notices', label: 'Announcements', group: 'School' },
+  { id: 'timetables', label: 'Timetables', group: 'School' },
+  { id: 'content', label: 'Website content', group: 'Website' },
+  { id: 'knowledge', label: 'Assistant knowledge', group: 'Website' }
 ];
 
 const NOTICE_CATEGORIES = ['General', 'Academic', 'Admissions', 'Examinations', 'Sports', 'Hostel', 'LRC', 'Events', 'Parents'];
@@ -1332,16 +1343,37 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
   useEffect(() => lms.subscribeLrcPortfolios(setPortfolios, () => setPortfolios([])), []);
   useEffect(() => lms.subscribeSchoolBoard(setBoard, () => setBoard([])), []);
 
-  const sections = SECTIONS.filter((item) => isPrincipalMode || item.id !== 'audit').map((item) =>
-    item.id === 'overview' && pending.length ? { ...item, badge: pending.length } : item
+  const [sheets, setSheets] = useState([]);
+  useEffect(() => (isPrincipalMode ? lms.subscribeWaitingSheets(setSheets, () => setSheets([])) : undefined), [isPrincipalMode]);
+  const [params] = useSearchParams();
+  const page = params.get('page') || '';
+
+  const toApprove = sheets.length + waitingActivities(activities).length;
+  const badges = { overview: pending.length, approvals: toApprove };
+  const sections = SECTIONS.filter((item) => isPrincipalMode || item.only !== 'principal').map((item) => (badges[item.id] ? { ...item, badge: badges[item.id] } : item));
+  // The management can write to everybody with an account.
+  const contacts = useMemo(
+    () =>
+      users
+        .filter((user) => user.uid !== actor.uid && !(user.roles || [user.role]).includes('disabled'))
+        .map((user) => ({ uid: user.uid, name: user.displayName || user.email, role: (user.roles || [user.role])[0], context: rolesLabel(user.roles || [user.role]) }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [users, actor.uid]
   );
   const managedUser = users.find((user) => user.uid === managing);
 
   return (
-    <PortalShell title={isPrincipalMode ? 'Principal dashboard' : 'School administration'} sections={sections} active={section} onSelect={setSection}>
+    <PortalShell title={isPrincipalMode ? "Principal's Hub" : 'School administration'} sections={sections} active={section} onSelect={setSection} bare={section === 'hub' || section === 'approvals'} wide={section === 'hub' || section === 'approvals'}>
       <Alert tone="error">{loadError}</Alert>
       {section === 'overview' && (
         <Overview users={users} learners={learners} pending={pending} audit={audit} activities={activities} showFeed={isPrincipalMode} />
+      )}
+      {section === 'approvals' && isPrincipalMode && <MarksApproval activities={activities} sheets={sheets} actor={actor} page={page} />}
+      {section === 'teaching' && isPrincipalMode && <TeachingOverview users={users} />}
+      {section === 'hub' && <HubFrame page={page || 'records'} title="Assessment record sheets" />}
+      {section === 'hostel' && <HostelForManagement learners={learners} actor={actor} />}
+      {section === 'messages' && (
+        <ChatPanel me={{ uid: actor.uid, name: actor.displayName, role: isPrincipalMode ? 'principal' : 'admin' }} contacts={contacts} emptyHint="Choose a teacher, parent, learner or other staff member to write to." />
       )}
       {section === 'audit' && isPrincipalMode && <AuditLog audit={audit} />}
       {section === 'accounts' && (
@@ -1367,7 +1399,7 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
             learners={learners}
             classes={classes}
             actor={actor}
-            intro="Teachers set up the subject groups for their own subjects in the Teacher portal. You can see and correct any subject group here: tick “Whole class” where every learner in a class takes the subject, or tick individual learners."
+            intro="Teachers set up the subject groups for their own subjects in the Teacher Hub. You can see and correct any subject group here: tick “Whole class” where every learner in a class takes the subject, or tick individual learners."
           />
         </div>
       )}

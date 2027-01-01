@@ -21,22 +21,35 @@ import {
 } from '../../services/lmsService.js';
 import { downloadCsv, formatDate, formatDateTime, printReport, timeAgo, todayIso } from '../../utils/exportHelper.js';
 import { LiveUpdatesManager } from './PrincipalDashboard.jsx';
+import HubFrame from '../../components/HubFrame.jsx';
+import { useSearchParams } from 'react-router-dom';
 import SubmissionAttachments from '../../components/SubmissionAttachments.jsx';
 import SubjectGroupsManager from './admin/SubjectGroupsManager.jsx';
 import { matchClassToken } from '../../services/timetableParser.js';
 
 const SECTIONS = [
   { id: 'dashboard', label: 'Dashboard' },
-  { id: 'activities', label: 'Activities & grading' },
-  { id: 'gradebook', label: 'Live gradebook' },
-  { id: 'attendance', label: 'Attendance' },
-  { id: 'notices', label: 'Class notices' },
-  { id: 'messages', label: 'Messages' },
-  { id: 'subjects', label: 'Subject groups' },
-  { id: 'timetable', label: 'Timetables' },
-  { id: 'live', label: 'Live updates' },
-  { id: 'profile', label: 'My profile' }
+  { id: 'hub:home', label: 'Planning overview', group: 'Teacher Hub' },
+  { id: 'hub:classes', label: 'My subject classes', group: 'Teacher Hub' },
+  { id: 'hub:lessons', label: 'Lesson plans', group: 'Teacher Hub' },
+  { id: 'hub:activities', label: 'Activities & memorandums', group: 'Teacher Hub' },
+  { id: 'hub:assessments', label: 'Assessment & marks', group: 'Teacher Hub' },
+  { id: 'hub:records', label: 'Assessment record sheets', group: 'Teacher Hub' },
+  { id: 'hub:syllabuses', label: 'Syllabuses', group: 'Teacher Hub' },
+  { id: 'hub:settings', label: 'School year & signature', group: 'Teacher Hub' },
+  { id: 'activities', label: 'Tasks & online grading', group: 'Class work' },
+  { id: 'gradebook', label: 'Live gradebook', group: 'Class work' },
+  { id: 'attendance', label: 'Attendance', group: 'Class work' },
+  { id: 'subjects', label: 'Subject groups', group: 'Class work' },
+  { id: 'timetable', label: 'Timetables', group: 'Class work' },
+  { id: 'messages', label: 'Messages', group: 'Contact' },
+  { id: 'notices', label: 'Class notices', group: 'Contact' },
+  { id: 'live', label: 'Live updates', group: 'Contact' },
+  { id: 'profile', label: 'My profile', group: 'Me' }
 ];
+
+/** The menu item of each page of Teacher Hub: a single class belongs to My subject classes, and so on. */
+const HUB_MENU = { class: 'classes', lesson: 'lessons', activity: 'activities', syllabus: 'syllabuses' };
 
 // ===========================================================================
 // Dashboard
@@ -402,7 +415,7 @@ function ActivityGrading({ activity, actor, onClose }) {
         entries: dirty.map((learner) => ({ learner: { uid: learner.id, fullName: learner.fullName }, ...rowValue(learner.id) }))
       });
       setDrafts({});
-      setMessage(`${dirty.length} mark(s) saved. Learners, parents and the principal see them now.`);
+      setMessage(`${dirty.length} mark(s) saved. The principal sees them now; learners and parents see them after the principal approves.`);
     } catch (error) {
       setProblem(friendlyAuthError(error));
     } finally {
@@ -463,6 +476,14 @@ function ActivityGrading({ activity, actor, onClose }) {
       <Alert tone="error" onDismiss={() => setProblem('')}>
         {problem}
       </Alert>
+
+      {activity.reviewNote ? (
+        <Alert tone="warning">The principal sent these marks back: {activity.reviewNote}</Alert>
+      ) : Object.values(grades).some((grade) => grade.released !== true) ? (
+        <p className="muted small">Marks that are new or changed wait for the principal. Learners and parents see them after the approval.</p>
+      ) : Object.keys(grades).length > 0 ? (
+        <p className="muted small">The principal approved these marks. Learners and parents see them.</p>
+      ) : null}
 
       {learners === null ? (
         <Spinner label="Loading class list" />
@@ -1113,11 +1134,15 @@ function TeacherMessages({ activities, classes, actor }) {
     return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
   }, [relevantClassIds.join('|')]);
 
+  const [staff, setStaff] = useState([]);
+  useEffect(() => lms.subscribeStaffProfiles(setStaff, () => setStaff([])), []);
+
   const contacts = useMemo(() => {
-    const list = [];
+    const list = staff.filter((person) => person.uid && person.uid !== actor.uid).map((person) => ({ uid: person.uid, name: person.displayName, role: 'teacher', context: person.position || 'Staff' }));
     Object.values(learnersByClass)
       .flat()
       .forEach((learner) => {
+        list.push({ uid: learner.id, name: learner.fullName, role: 'learner', context: `Learner (${learner.className})` });
         (learner.guardianUids || []).forEach((guardianUid) => {
           list.push({
             uid: guardianUid,
@@ -1129,7 +1154,7 @@ function TeacherMessages({ activities, classes, actor }) {
       });
     const unique = new Map(list.map((contact) => [contact.uid, contact]));
     return [...unique.values()].sort((a, b) => a.name.localeCompare(b.name));
-  }, [learnersByClass]);
+  }, [learnersByClass, staff, actor.uid]);
 
   return (
     <ChatPanel
@@ -1324,6 +1349,7 @@ function TeacherSubjectGroups({ classes, actor, profile }) {
 export default function TeacherPortal() {
   const { actor, profile } = useSession();
   const [section, setSection] = usePortalSection('dashboard');
+  const [params, setParams] = useSearchParams();
   const [activities, setActivities] = useState([]);
   const [classes, setClasses] = useState([]);
   const [pending, setPending] = useState([]);
@@ -1338,10 +1364,14 @@ export default function TeacherPortal() {
     setSection('activities');
   };
 
+  const inHub = section === 'hub';
+  const hubPage = params.get('page') || 'home';
+  const select = (id) => (id.startsWith('hub:') ? setParams({ section: 'hub', page: id.slice(4) }) : setSection(id));
   const sections = SECTIONS.map((item) => (item.id === 'dashboard' && pending.length ? { ...item, badge: pending.length } : item));
 
   return (
-    <PortalShell title="Teacher portal" sections={sections} active={section} onSelect={setSection}>
+    <PortalShell title="Teacher Hub" sections={sections} active={inHub ? `hub:${HUB_MENU[hubPage.split('/')[0]] || hubPage.split('/')[0]}` : section} onSelect={select} wide={inHub} bare={inHub}>
+      {inHub && <HubFrame page={hubPage} />}
       {section === 'dashboard' && <TeacherDashboard activities={activities} pending={pending} classes={classes} actor={actor} onOpenActivity={openActivity} />}
       {section === 'activities' && (
         <ActivitiesSection

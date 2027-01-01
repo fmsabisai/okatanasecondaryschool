@@ -35,7 +35,7 @@ function slug(text) {
  *        Teachers  each teacher timetable is linked to the teacher's portal account
  *        Classes   each class printed on the timetables (8A, 12, ...) is linked to a portal class
  *        Codes     each subject code (COMP.SC, OSH, IC, ...) has the right subject name
- *   4. Publish saves every teacher's timetable (shown in their Teacher portal) and builds the
+ *   4. Publish saves every teacher's timetable (shown in their Teacher Hub) and builds the
  *      timetable of every class from them (shown to learners, parents and on the website).
  */
 export default function TimetableImport({ classes, users, actor }) {
@@ -218,7 +218,7 @@ export default function TimetableImport({ classes, users, actor }) {
     try {
       await lms.importTimetables({ file, classTimetables, teacherTimetables, legend: customCodes, dayOrder, actor, onProgress: setPublishProgress });
       setMessage(
-        `Published ${teacherTimetables.length} teacher timetable(s) and ${classTimetables.length} class timetable(s). Teachers see theirs under Timetables in the Teacher portal; learners, parents and the website show the class timetables now.`
+        `Published ${teacherTimetables.length} teacher timetable(s) and ${classTimetables.length} class timetable(s). Teachers see theirs under Timetables in the Teacher Hub; learners, parents and the website show the class timetables now.`
       );
       reset();
     } catch (error) {
@@ -298,7 +298,7 @@ export default function TimetableImport({ classes, users, actor }) {
                 <strong>1. Teachers</strong> · {teacherEntries.filter(({ index }) => teacherLinks[index]).length} of {teacherEntries.length} linked to a portal account
               </summary>
               <p className="muted small">
-                A linked teacher sees their own timetable in the Teacher portal. Unlinked teachers still appear on the class timetables with the name printed on the PDF.
+                A linked teacher sees their own timetable in the Teacher Hub. Unlinked teachers still appear on the class timetables with the name printed on the PDF.
               </p>
               <div className="table-scroll">
                 <table className="data-table">

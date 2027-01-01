@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import TimetableViewer from '../../components/TimetableViewer.jsx';
 import NoticeBoard from '../../components/NoticeBoard.jsx';
 import SubmissionAttachments from '../../components/SubmissionAttachments.jsx';
-import { Alert, EmptyState, Field, ProgressBar, Spinner, StatCard, SymbolPill } from '../../components/ui.jsx';
+import TermReports from '../../components/TermReports.jsx';
+import TestSeriesLogView from '../../components/TestSeriesLogView.jsx';
+import { Alert, EmptyState, Field, ProgressBar, Spinner, StatCard, SymbolPill, Tabs } from '../../components/ui.jsx';
 import { friendlyAuthError } from '../../services/authService.js';
 import { lms, currentSchoolTerm, symbolForPercentage } from '../../services/lmsService.js';
-import { formatDate, formatDateTime, timeAgo } from '../../utils/exportHelper.js';
+import { formatDate, formatDateTime, timeAgo, todayIso } from '../../utils/exportHelper.js';
 
 /**
  * Building blocks shared by the two halves of the Family Hub: the Learner portal
@@ -19,6 +21,7 @@ const ICON_PATHS = {
   clock: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
   check: 'M8 2v4M16 2v4M3 9h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 15l2 2 4-4',
   chat: 'M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z',
+  bed: 'M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3H9v5M6 11a1.5 1.5 0 1 0 0-.01',
   bell: 'M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16zM10 21a2 2 0 0 0 4 0'
 };
 
@@ -49,7 +52,7 @@ export function TaskCard({ activity, learner, canSubmit }) {
   const [problem, setProblem] = useState('');
   const [editing, setEditing] = useState(false);
 
-  useEffect(() => lms.subscribeMySubmission(activity.id, learner.id, setSubmission, () => setSubmission(null)), [activity.id, learner.id]);
+  useEffect(() => lms.subscribeMySubmission(activity.id, learner.id, setSubmission, () => setSubmission({ status: 'graded' })), [activity.id, learner.id]);
 
   useEffect(() => {
     if (submission && !editing) {
@@ -130,6 +133,12 @@ export function TaskCard({ activity, learner, canSubmit }) {
 
       {submission === undefined ? (
         <Spinner inline label="Checking" />
+      ) : graded && submission.released !== true ? (
+        // marked, but the principal has not approved the mark yet
+        <div className="feedback-box">
+          <p>Marked by the teacher. The mark and the feedback appear here when the principal has approved them.</p>
+          <SubmissionAttachments submission={submission} />
+        </div>
       ) : graded ? (
         <div className="feedback-box">
           <p>
@@ -270,6 +279,10 @@ export function Home({ learner, entries, activities, unread, onOpen, isOwnAccoun
     .filter((activity) => activity.dueDate && activity.dueDate > Date.now())
     .sort((a, b) => a.dueDate - b.dueDate)
     .slice(0, 4);
+  const [tests, setTests] = useState([]);
+  useEffect(() => lms.subscribeTestDates(learner, setTests, () => setTests([])), [learner.id, learner.classId, (learner.subjectIds || []).join()]);
+  const today = todayIso();
+  const comingTests = tests.filter((test) => test.date >= today).slice(0, 6);
   const average = termAverage(entries);
   const tasksOpen = activities.filter((activity) => activity.mode === 'online' && activity.dueDate && activity.dueDate > Date.now()).length;
 
@@ -312,7 +325,7 @@ export function Home({ learner, entries, activities, unread, onOpen, isOwnAccoun
           {entries === null ? (
             <Spinner label="Loading marks" />
           ) : recent.length === 0 ? (
-            <p className="muted">No marks yet. They appear here the moment a teacher saves them.</p>
+            <p className="muted">No marks yet. They appear here as soon as the principal has approved them.</p>
           ) : (
             <ul className="queue">
               {recent.map((entry) => (
@@ -350,6 +363,24 @@ export function Home({ learner, entries, activities, unread, onOpen, isOwnAccoun
                     </small>
                   </div>
                   <span className="muted small">{formatDate(activity.dueDate)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <h3 className="family-subhead">Coming tests</h3>
+          {comingTests.length === 0 ? (
+            <p className="muted">No test dates yet.</p>
+          ) : (
+            <ul className="queue">
+              {comingTests.map((test) => (
+                <li key={test.id}>
+                  <div>
+                    <strong>{test.title}</strong>
+                    <small>
+                      {test.subject} · out of {test.out}
+                    </small>
+                  </div>
+                  <span className="muted small">{formatDate(`${test.date}T12:00:00`)}</span>
                 </li>
               ))}
             </ul>
@@ -408,6 +439,25 @@ export function LrcUpdates() {
   );
 }
 
+/** Results: the approved term reports, and the marks of single tests and tasks. */
+export function Results({ learner, entries }) {
+  const [view, setView] = useState('terms');
+  return (
+    <div className="stack">
+      <Tabs
+        label="Results"
+        active={view}
+        onChange={setView}
+        tabs={[
+          { id: 'terms', label: 'Term reports' },
+          { id: 'tests', label: 'Tests and tasks' }
+        ]}
+      />
+      {view === 'terms' ? <TermReports learner={learner} /> : <TestSeriesLogView learnerId={learner.id} learnerName={learner.fullName} className={learner.className} entries={entries} />}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Live data used by both portals
 // ---------------------------------------------------------------------------
@@ -460,6 +510,12 @@ export function teacherContacts({ learner, activities, classes, staff, includeHo
         list.set(person.uid, { uid: person.uid, name: person.displayName, role: 'hostel', context: `${person.position || 'Hostel staff'} (hostel)` });
       });
   }
+  // after the own teachers: the principal, the office and the other staff
+  staff
+    .filter((person) => person.uid && !list.has(person.uid))
+    .forEach((person) => {
+      list.set(person.uid, { uid: person.uid, name: person.displayName, role: person.staffType === 'hostel' ? 'hostel' : 'teacher', context: person.position || 'Staff' });
+    });
   return [...list.values()];
 }
 

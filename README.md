@@ -18,11 +18,29 @@ switched to a Node.js REST API on Hostinger later without changing the screens.
 | Role → custom-claim sync | `functions/index.js` |
 | One-click Windows deploy | `deploy.bat` |
 
-### How a mark reaches everyone instantly
-`lms.recordGrade()` writes **one atomic batch**: the gradebook cell (`activities/{id}/grades/{learner}`), the learner's
-ledger (`learners/{learner}/testSeriesLog/{activity}`), the submission status, and an `auditLogs` entry. The learner
-portal, parent portal and principal dashboard all hold live Firestore snapshot listeners on those documents, so the
-change appears on every open screen without a refresh.
+### How a mark reaches the families
+A mark is saved with `released: false`. The teacher and the principal see it at once. Learners and parents see it only after
+the principal approves it in the Principal's Hub, under Approve marks. The security rules refuse unreleased marks to families.
+
+* Tasks & online grading: `lms.recordGrade()` saves, `lms.approveActivityMarks()` releases.
+* Record sheets of Teacher Hub: the teacher sends a term (`recordSheets/{class}_t{term}`), the principal approves it, and each
+  learner gets an own line in `learners/{learner}/reports`.
+
+### Teacher Hub
+`public/hub` is Teacher Hub (the program of teachers-hub-na.web.app) built for this school. Do not edit it here: it is made from
+the repository `teachers-hub` with `node tools/edition.mjs okatana <this folder>/public/hub`. It is shown in a frame by
+`src/components/HubFrame.jsx` and uses the account and the database of the portal through `src/services/hubBridge.js`.
+The AI drafts run through the teacher's Google account on Teachers Hub.
+
+### Live chat
+`src/services/liveChatService.js` explains it. Messages are in the Realtime Database under a random key for each room; only
+people who belong in the room can read its key in Firestore. The free plan allows 100 connections at the same time.
+
+### Hostel Hub
+Roll call, leave, rooms and beds, incidents and the duty roster: `src/pages/portals/hostel/HostelDesk.jsx`.
+
+### Tests
+`npm test` checks the calls to the data layer. `npm run test:rules` checks the security rules with the Firebase emulators (needs Java).
 
 ### How the assistant avoids hallucinating
 It never generates text. It embeds the knowledge base in the browser (all-MiniLM-L6-v2 via Transformers.js; keyword

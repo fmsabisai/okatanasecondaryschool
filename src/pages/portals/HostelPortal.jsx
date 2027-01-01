@@ -9,13 +9,20 @@ import { genderLabel, designationLabel } from '../../services/roles.js';
 import { downloadCsv, timeAgo } from '../../utils/exportHelper.js';
 import { LiveUpdatesManager } from './PrincipalDashboard.jsx';
 import { TeacherProfile } from './TeacherPortal.jsx';
+import { HostelDuty, HostelIncidents, HostelLeave, HostelRollCall, HostelRooms, HostelToday, useHostel } from './hostel/HostelDesk.jsx';
 
 const SECTIONS = [
-  { id: 'boarders', label: 'Boarders' },
-  { id: 'notices', label: 'Hostel notices' },
-  { id: 'messages', label: 'Parent messages' },
-  { id: 'live', label: 'Live updates' },
-  { id: 'profile', label: 'My profile' }
+  { id: 'today', label: 'Today' },
+  { id: 'rollcall', label: 'Roll call', group: 'Hostel' },
+  { id: 'leave', label: 'Leave', group: 'Hostel' },
+  { id: 'boarders', label: 'Boarders', group: 'Hostel' },
+  { id: 'rooms', label: 'Rooms & beds', group: 'Hostel' },
+  { id: 'incidents', label: 'Incidents', group: 'Hostel' },
+  { id: 'duty', label: 'Duty roster', group: 'Hostel' },
+  { id: 'messages', label: 'Parent messages', group: 'Contact' },
+  { id: 'notices', label: 'Hostel notices', group: 'Contact' },
+  { id: 'live', label: 'Live updates', group: 'Contact' },
+  { id: 'profile', label: 'My profile', group: 'Me' }
 ];
 
 function Boarders({ boarders }) {
@@ -182,12 +189,14 @@ function HostelNotices({ actor }) {
 
 export default function HostelPortal() {
   const { actor, profile } = useSession();
-  const [section, setSection] = usePortalSection('boarders');
+  const [section, setSection] = usePortalSection('today');
   const [learners, setLearners] = useState(null);
 
   useEffect(() => lms.subscribeAllLearners(setLearners, () => setLearners([])), []);
 
-  const boarders = learners === null ? null : learners.filter((learner) => learner.boarder);
+  const boarders = useMemo(() => (learners === null ? null : learners.filter((learner) => learner.boarder)), [learners]);
+  const hostel = useHostel();
+  const requests = (hostel.leave || []).filter((item) => item.state === 'requested').length;
   const contacts = useMemo(() => {
     const list = new Map();
     (boarders || []).forEach((learner) => {
@@ -203,10 +212,17 @@ export default function HostelPortal() {
     return [...list.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [boarders]);
 
-  const title = (profile?.designations || []).map(designationLabel)[0] || 'Hostel portal';
+  const post = (profile?.designations || []).map(designationLabel)[0];
+  const title = `Hostel Hub${post ? ` · ${post}` : ''}`;
 
   return (
-    <PortalShell title={title} sections={SECTIONS} active={section} onSelect={setSection}>
+    <PortalShell title={title} sections={SECTIONS.map((item) => (item.id === 'leave' && requests ? { ...item, badge: requests } : item))} active={section} onSelect={setSection}>
+      {section === 'today' && <HostelToday boarders={boarders} hostel={hostel} onOpen={setSection} />}
+      {section === 'rollcall' && <HostelRollCall boarders={boarders} hostel={hostel} actor={actor} />}
+      {section === 'leave' && <HostelLeave boarders={boarders} hostel={hostel} actor={actor} />}
+      {section === 'rooms' && <HostelRooms boarders={boarders} hostel={hostel} actor={actor} />}
+      {section === 'incidents' && <HostelIncidents hostel={hostel} actor={actor} />}
+      {section === 'duty' && <HostelDuty actor={actor} />}
       {section === 'boarders' && <Boarders boarders={boarders} />}
       {section === 'notices' && <HostelNotices actor={actor} />}
       {section === 'messages' && (

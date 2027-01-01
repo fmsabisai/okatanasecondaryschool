@@ -2,12 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import PortalShell, { usePortalSection } from '../../components/PortalShell.jsx';
 import NoticeBoard from '../../components/NoticeBoard.jsx';
 import ChatPanel from '../../components/ChatPanel.jsx';
-import TestSeriesLogView, { AttendanceSummary, useTestSeriesLog } from '../../components/TestSeriesLogView.jsx';
+import { AttendanceSummary, useTestSeriesLog } from '../../components/TestSeriesLogView.jsx';
 import { Alert, EmptyState, Spinner } from '../../components/ui.jsx';
 import { useSession } from '../../context/SessionContext.jsx';
 import { lms } from '../../services/lmsService.js';
 import { chat } from '../../services/chatService.js';
-import { Home, LearnerTimetable, Tasks, firstName, teacherContacts, useLearnerActivities } from './learnerViews.jsx';
+import { HostelFamily } from './hostel/HostelDesk.jsx';
+import { Home, LearnerTimetable, Results, Tasks, firstName, teacherContacts, useLearnerActivities } from './learnerViews.jsx';
 
 /**
  * Family Hub, parent side: a parent or guardian follows each linked child's results,
@@ -20,6 +21,7 @@ const SECTIONS = [
   { id: 'results', label: 'Test results & feedback', icon: 'chart', blurb: 'Marks and teacher feedback' },
   { id: 'tasks', label: 'Tasks & homework', icon: 'task', blurb: 'Work set and handed in' },
   { id: 'attendance', label: 'Attendance', icon: 'check', blurb: 'Days present this term' },
+  { id: 'hostel', label: 'Hostel & leave', icon: 'bed', blurb: 'Room and leave requests' },
   { id: 'messages', label: 'Message teachers', icon: 'chat', blurb: 'Talk to the teachers' },
   { id: 'announcements', label: 'Class announcements', icon: 'bell', blurb: 'News from the school' },
   { id: 'timetable', label: 'Timetable', icon: 'clock', blurb: 'Lessons for the week' }
@@ -74,7 +76,7 @@ export default function ParentPortal() {
   }
 
   const tasksOpen = activities.filter((activity) => activity.mode === 'online' && activity.dueDate && activity.dueDate > Date.now()).length;
-  const sections = SECTIONS.map((item) => {
+  const sections = SECTIONS.filter((item) => item.id !== 'hostel' || child.boarder).map((item) => {
     if (item.id === 'messages' && unread) return { ...item, badge: unread };
     if (item.id === 'tasks' && tasksOpen) return { ...item, badge: tasksOpen };
     return item;
@@ -106,7 +108,8 @@ export default function ParentPortal() {
       {section === 'overview' && (
         <Home learner={child} entries={entries} activities={activities} unread={unread} onOpen={setSection} isOwnAccount={false} sections={sections} resultsSection="results" />
       )}
-      {section === 'results' && <TestSeriesLogView learnerId={child.id} learnerName={child.fullName} className={child.className} entries={entries} />}
+      {section === 'results' && <Results learner={child} entries={entries} />}
+      {section === 'hostel' && child.boarder && <HostelFamily learner={child} actor={actor} canAsk />}
       {section === 'tasks' && <Tasks activities={activities} learner={child} canSubmit={false} />}
       {section === 'attendance' && (
         <section className="card">

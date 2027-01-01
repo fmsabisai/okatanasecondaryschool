@@ -156,6 +156,11 @@ service cloud.firestore {
         );
     }
 
+    // Only the principal releases marks to the families.
+    function mayRelease() {
+      return isPrincipal() || request.resource.data.get('released', false) == false;
+    }
+
     function changedOnly(fieldNames) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fieldNames);
     }
@@ -304,11 +309,21 @@ service cloud.firestore {
       // The learner's continuous assessment ledger. One document per activity.
       // Written atomically by the teacher together with the activity grade.
       match /testSeriesLog/{activityId} {
-        allow read: if canViewLearner(learnerId);
+        // Families see a mark only after the principal released it.
+        allow read: if isAcademicStaff()
+          || (resource.data.get('released', false) == true && (isLearnerSelf(learnerId) || isGuardianOf(learnerId)));
         allow create, update: if canGradeActivity(activityId)
+          && mayRelease()
           && request.resource.data.learnerUid == learnerId
           && request.resource.data.activityId == activityId;
         allow delete: if canGradeActivity(activityId);
+      }
+
+      // One approved term of one subject (from the record sheets of Teacher Hub).
+      // Written only by the principal when a sheet is approved.
+      match /reports/{sheetId} {
+        allow read: if canViewLearner(learnerId);
+        allow write: if isPrincipal();
       }
 
       // Daily attendance register. Document id is the ISO date (YYYY-MM-DD).
@@ -331,32 +346,39 @@ service cloud.firestore {
             isTeacher()
             && resource.data.teacherId == uid()
             && request.resource.data.teacherId == uid()
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['releasedAt', 'reviewedAt', 'reviewNote'])
           )
         );
       allow delete: if isPrincipal() || (isTeacher() && resource.data.teacherId == uid());
 
       match /grades/{learnerId} {
         allow read: if canGradeActivity(activityId)
-          || isLearnerSelf(learnerId)
-          || isGuardianOf(learnerId);
-        allow write: if canGradeActivity(activityId);
+          || (resource != null && resource.data.get('released', false) == true && (isLearnerSelf(learnerId) || isGuardianOf(learnerId)));
+        allow create, update: if canGradeActivity(activityId) && mayRelease();
+        allow delete: if canGradeActivity(activityId);
       }
 
       match /submissions/{learnerId} {
+        // A marked submission that still shows its mark is closed to the family until the
+        // principal releases it. (New marks are not written here before that.)
         allow read: if canGradeActivity(activityId)
-          || isLearnerSelf(learnerId)
-          || isGuardianOf(learnerId);
+          || (
+            (isLearnerSelf(learnerId) || isGuardianOf(learnerId))
+            && (resource == null || resource.data.get('released', false) == true || !('mark' in resource.data))
+          );
 
         allow create: if isLearnerSelf(learnerId)
+          && !request.resource.data.keys().hasAny(['mark', 'feedback', 'released'])
           && request.resource.data.learnerUid == learnerId
           && request.resource.data.status == 'submitted'
           && request.resource.data.teacherId == get(activityPath(activityId)).data.teacherId
           && activityReachesLearner(activityId, learnerId);
 
         // A learner may resubmit until the work is graded. The teacher marks it graded.
-        allow update: if canGradeActivity(activityId)
+        allow update: if (canGradeActivity(activityId) && mayRelease())
           || (
             isLearnerSelf(learnerId)
+            && !request.resource.data.keys().hasAny(['mark', 'feedback', 'released'])
             && resource.data.status != 'graded'
             && request.resource.data.status == 'submitted'
             && request.resource.data.learnerUid == learnerId
@@ -372,6 +394,195 @@ service cloud.firestore {
     // Principal dashboard (all submissions) and the Teacher portal (own submissions).
     match /{path=**}/submissions/{learnerId} {
       allow read: if isManager() || (isTeacher() && resource.data.teacherId == uid());
+    }
+
+    // ---------- Teacher Hub (public/hub) ----------
+    // The work of a teacher belongs to that teacher. The principal can look at it.
+
+    function isMine() {
+      return resource.data.owner == uid();
+    }
+
+    function staysMine() {
+      return isAcademicStaff() && request.resource.data.owner == uid();
+    }
+
+    match /hubClasses/{id} {
+      allow read: if signedIn() && (isMine() || isPrincipal());
+      allow create: if staysMine();
+      allow update: if staysMine() && isMine();
+      allow delete: if signedIn() && isMine();
+    }
+
+    match /hubPlans/{id} {
+      allow read: if signedIn() && (isMine() || isPrincipal());
+      allow create: if staysMine();
+      allow update: if staysMine() && isMine();
+      allow delete: if signedIn() && isMine();
+    }
+
+    match /hubActivities/{id} {
+      allow read: if signedIn() && (isMine() || isPrincipal());
+      allow create: if staysMine();
+      allow update: if staysMine() && isMine();
+      allow delete: if signedIn() && isMine();
+    }
+
+    match /hubSchemes/{id} {
+      allow read: if signedIn() && (isMine() || isPrincipal());
+      allow create: if staysMine();
+      allow update: if staysMine() && isMine();
+      allow delete: if signedIn() && isMine();
+    }
+
+    match /hubAssess/{id} {
+      allow read: if signedIn() && (isMine() || isPrincipal());
+      allow create: if staysMine();
+      allow update: if staysMine() && isMine();
+      allow delete: if signedIn() && isMine();
+    }
+
+    match /hubMarks/{id} {
+      allow read: if signedIn() && (isMine() || isPrincipal());
+      allow create: if staysMine();
+      allow update: if staysMine() && isMine();
+      allow delete: if signedIn() && isMine();
+    }
+
+    // A syllabus that a teacher typed in, shared with the other teachers when they wish.
+    match /hubSyllabi/{id} {
+      allow read: if signedIn() && (isMine() || (isAcademicStaff() && resource.data.get('shared', false) == true));
+      allow create: if staysMine();
+      allow update: if staysMine() && isMine();
+      allow delete: if signedIn() && isMine();
+    }
+
+    match /hubProfiles/{userId} {
+      allow read, write: if isAcademicStaff() && uid() == userId;
+      match /files/{fileId} {
+        allow read, write: if isAcademicStaff() && uid() == userId;
+      }
+    }
+
+    // A term of a class as the teacher sent it to the principal. The teacher can send it again
+    // (which takes the approval back); only the principal approves or returns it.
+    match /recordSheets/{sheetId} {
+      allow read: if signedIn() && (isPrincipal() || isMine());
+      allow create: if staysMine() && request.resource.data.state == 'submitted'
+        && get(/databases/$(database)/documents/hubClasses/$(request.resource.data.classId)).data.owner == uid();
+      allow update: if (staysMine() && isMine() && request.resource.data.state == 'submitted')
+        || (isPrincipal() && changedOnly(['state', 'note', 'decidedAt', 'decidedBy', 'decidedByName']) && request.resource.data.state in ['approved', 'returned']);
+      allow delete: if isPrincipal();
+    }
+
+    // Dates of coming tests, for the learners and their parents. No marks.
+    match /testDates/{id} {
+      allow read: if signedIn();
+      allow create: if staysMine();
+      allow update: if staysMine() && isMine();
+      allow delete: if signedIn() && isMine();
+    }
+
+    // ---------- Hostel ----------
+
+    function runsHostel() {
+      return isHostelStaff() || isManager();
+    }
+
+    match /hostelRooms/{id} {
+      allow read, write: if runsHostel();
+    }
+
+    match /hostelBeds/{learnerId} {
+      allow read: if runsHostel() || isLearnerSelf(learnerId) || isGuardianOf(learnerId);
+      allow write: if runsHostel();
+    }
+
+    match /hostelRollCalls/{id} {
+      allow read: if runsHostel();
+      allow create, update: if runsHostel() && request.resource.data.takenByUid == uid();
+      allow delete: if isManager();
+    }
+
+    match /hostelIncidents/{id} {
+      allow read: if runsHostel();
+      allow create: if runsHostel() && request.resource.data.reportedByUid == uid();
+      allow update: if runsHostel() && request.resource.data.reportedByUid == resource.data.reportedByUid;
+      allow delete: if isManager();
+    }
+
+    match /hostelDuty/{monday} {
+      allow read, write: if runsHostel();
+    }
+
+    // Leave of a boarder. Parents ask for their own child and can withdraw the request while
+    // it is open; the hostel staff decide and record when the learner leaves and returns.
+    match /hostelLeave/{id} {
+      allow read: if signedIn() && (runsHostel() || uid() in resource.data.familyUids);
+      allow create: if request.resource.data.requestedByUid == uid()
+        && (
+          (runsHostel() && request.resource.data.state in ['requested', 'approved'])
+          || (
+            isGuardianOf(request.resource.data.learnerUid)
+            && request.resource.data.state == 'requested'
+            && request.resource.data.familyUids.hasOnly(get(learnerPath(request.resource.data.learnerUid)).data.guardianUids.concat([request.resource.data.learnerUid]))
+          )
+        );
+      allow update: if runsHostel()
+        || (
+          signedIn()
+          && resource.data.requestedByUid == uid()
+          && resource.data.state == 'requested'
+          && request.resource.data.state == 'cancelled'
+          && changedOnly(['state', 'updatedAt'])
+        );
+      allow delete: if isManager();
+    }
+
+    // ---------- Live chat ----------
+    // The messages are in the Realtime Database under the key of the room. Only the people
+    // who belong in a room can read its key here (the same list as roomsFor in the app).
+
+    function myLearnerRecord() {
+      return get(learnerPath(uid())).data;
+    }
+
+    function mayEnterRoom(roomId) {
+      return isAcademicStaff()
+        || (roomId in ['school', 'staff', 'parents', 'hostel'] && isHostelStaff())
+        || (roomId in ['school', 'parents'] && isVerifiedParent())
+        || (isLearner() && (
+          roomId == 'school'
+          || roomId == 'class-' + myLearnerRecord().get('classId', '')
+          || (roomId == 'hostel' && myLearnerRecord().get('boarder', false) == true)
+        ));
+    }
+
+    match /chatRooms/{roomId} {
+      allow get: if mayEnterRoom(roomId);
+      allow create: if mayEnterRoom(roomId)
+        && request.resource.data.keys().hasOnly(['key', 'closed', 'hidden', 'muted'])
+        && request.resource.data.key is string && request.resource.data.key.size() >= 32
+        && request.resource.data.closed == false
+        && request.resource.data.hidden == [] && request.resource.data.muted == [];
+      // Staff hide a message or mute somebody; the management closes or empties a room.
+      allow update: if (isStaff() && mayEnterRoom(roomId) && changedOnly(['hidden', 'muted']))
+        || (isManager() && changedOnly(['hidden', 'muted', 'closed', 'key']));
+      allow delete: if isManager();
+    }
+
+    // The name and role that others see in the chat. It must agree with the account.
+    match /chatCards/{userId} {
+      allow get: if signedIn();
+      allow create, update: if signedIn() && uid() == userId
+        && request.resource.data.keys().hasOnly(['name', 'role', 'detail'])
+        && request.resource.data.role in myRoles()
+        && (
+          request.resource.data.role == 'learner'
+            ? (request.resource.data.name == myLearnerRecord().fullName && request.resource.data.detail == myLearnerRecord().get('className', ''))
+            : (request.resource.data.name == get(userPath(uid())).data.displayName && request.resource.data.detail == '')
+        );
+      allow delete: if isManager();
     }
 
     // ---------- Audit trail ----------
