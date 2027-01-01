@@ -37,10 +37,40 @@ export const firebaseConfig = {
   measurementId: 'G-CXX88CKKD7'
 };
 
+/** The separate project of the demo mode. It holds only invented people and marks (see services/demo.js). */
+export const demoConfig = {
+  apiKey: 'AIzaSyCJUTg1Bm0fYIiBEmVyZNA9AONr5LDml8U',
+  authDomain: 'okatana-demo-school.firebaseapp.com',
+  databaseURL: 'https://okatana-demo-school-default-rtdb.firebaseio.com',
+  projectId: 'okatana-demo-school',
+  storageBucket: 'okatana-demo-school.firebasestorage.app',
+  messagingSenderId: '987647883612',
+  appId: '1:987647883612:web:d84788d35e36b6d773e999'
+};
+
+const DEMO_KEY = 'okatana-demo';
+/** Is this browser in the demo now? It changes only with enterDemo and leaveDemo, which load the page again. */
+export const isDemo = (() => {
+  try {
+    return localStorage.getItem(DEMO_KEY) === '1';
+  } catch {
+    return false;
+  }
+})();
+export function setDemoFlag(on) {
+  try {
+    if (on) localStorage.setItem(DEMO_KEY, '1');
+    else localStorage.removeItem(DEMO_KEY);
+  } catch {
+    /* private window: the demo needs storage */
+  }
+}
+const activeConfig = isDemo ? demoConfig : firebaseConfig;
+
 export const DATA_BACKEND = (import.meta.env.VITE_DATA_BACKEND || 'firebase').toLowerCase();
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
-export const app = getApps().find((existing) => existing.name === '[DEFAULT]') || initializeApp(firebaseConfig);
+export const app = getApps().find((existing) => existing.name === '[DEFAULT]') || initializeApp(activeConfig);
 
 export const auth = getAuth(app);
 setPersistence(auth, browserLocalPersistence).catch((error) => {
@@ -76,7 +106,7 @@ export const rtdb = getDatabase(app);
  * so local development traffic does not pollute the school's statistics.
  */
 export async function initAnalytics() {
-  if (!import.meta.env.PROD || typeof window === 'undefined') {
+  if (!import.meta.env.PROD || isDemo || typeof window === 'undefined') {
     return null;
   }
   try {
@@ -98,7 +128,7 @@ export async function initAnalytics() {
  */
 export function createSecondaryApp() {
   const name = `provisioning-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const secondary = initializeApp(firebaseConfig, name);
+  const secondary = initializeApp(activeConfig, name);
   if (EMULATORS) useEmulators(getAuth(secondary), getFirestore(secondary));
   return secondary;
 }

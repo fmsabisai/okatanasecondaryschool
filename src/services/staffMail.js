@@ -6,7 +6,7 @@
  * addresses and the text are not taken from here, so nobody can use it to write to somebody else.
  */
 import { doc, writeBatch } from 'firebase/firestore';
-import { auth, db } from './firebase.js';
+import { auth, db, isDemo } from './firebase.js';
 
 const SCRIPT = 'https://okatanass.com/portal-mail.php';
 const AT_A_TIME = 4;
@@ -19,6 +19,10 @@ export const staffMail = {
       const group = codes.slice(index, index + AT_A_TIME);
       let answer;
       try {
+        if (isDemo) {
+          // The demo never writes to real people.
+          answer = { sent: group, failed: [] };
+        } else {
         const response = await fetch(SCRIPT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
@@ -26,6 +30,7 @@ export const staffMail = {
         });
         answer = await response.json();
         if (!response.ok) throw new Error(answer.error);
+        }
       } catch (error) {
         const reason = error instanceof TypeError || error instanceof SyntaxError ? 'okatanass.com did not answer. Check the internet connection and try again.' : error.message;
         answer = { sent: [], failed: group.map((code) => ({ code, reason })) };

@@ -1,0 +1,5 @@
+/* The rules of the demo project: those of the real one, and the demo principal may put the first data back. node demo/rules.mjs */
+import fs from 'node:fs'; const t = fs.readFileSync('firestore.rules', 'utf8'), last = t.lastIndexOf('match /{document=**}'); if (last < 0) throw Error('The last rule was not found.');
+fs.writeFileSync('demo/firestore.rules', `${t.slice(0, last)}match /{any=**} {\n      allow read, write: if isPrincipal();\n    }\n\n    ${t.slice(last)}`);
+const d = JSON.parse(fs.readFileSync('database.rules.json')); for (const k of ['rooms', 'chats', 'userThreads']) d.rules[k] = { ...(d.rules[k] || {}), '.write': "auth != null && auth.uid === 'demo-principal'" }; fs.writeFileSync('demo/database.rules.json', JSON.stringify(d, null, 2));
+fs.writeFileSync('firebase.demo.json', JSON.stringify({ firestore: { rules: 'demo/firestore.rules', indexes: 'firestore.indexes.json' }, database: { rules: 'demo/database.rules.json' } }, null, 2)); console.log('rules of the demo written');

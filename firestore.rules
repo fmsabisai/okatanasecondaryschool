@@ -361,6 +361,17 @@ service cloud.firestore {
     }
 
     // The timetable cycle (Day 1 to Day 7 and which day today is) and the subject code legend.
+    // Demo mode: everybody may see whether it is on; the practice users and their passwords
+    // are for the management. The demo itself is another project (demo/).
+    match /config/demo {
+      allow read: if true;
+      allow write: if isPrincipal();
+    }
+
+    match /config/demoAccounts {
+      allow read: if isManager();
+    }
+
     match /config/schoolCycle {
       allow read: if true;
       allow write: if isManager();

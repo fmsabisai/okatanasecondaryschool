@@ -11,7 +11,7 @@
  */
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, updateDoc, writeBatch } from 'firebase/firestore';
-import { auth, db } from './firebase.js';
+import { auth, db, isDemo } from './firebase.js';
 
 const INVENTED = '@okatanasecondaryschool.web.app';
 export const START_NAME = 'default_teacher';
@@ -70,6 +70,7 @@ export const rememberShared = (name, password) => {
 export const isSharedPassword = (password) => Boolean(shared) && password === shared;
 
 async function confirmItIsMe(password) {
+  if (isDemo) throw new Error('In the demo the passwords stay as they are, so that the next person can sign in too.');
   const user = auth.currentUser;
   if (!user) throw new Error('You are not signed in.');
   try {
@@ -83,6 +84,7 @@ async function confirmItIsMe(password) {
 
 export const accountSecurity = {
   async setUsername(value, profile) {
+    if (isDemo) throw new Error('In the demo the usernames stay as they are, so that the next person can sign in too.');
     const problem = usernameProblem(value);
     if (problem) throw new Error(problem);
     const username = cleanUsername(value);

@@ -7,3 +7,7 @@ dist/
 .DS_Store
 src/__preview*
 public/photos/
+src/__helper*
+demo/firestore.rules
+demo/database.rules.json
+firebase.demo.json

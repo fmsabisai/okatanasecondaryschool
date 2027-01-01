@@ -10,6 +10,8 @@ import ChatPanel from '../../components/ChatPanel.jsx';
 import MarksApproval, { waitingActivities } from './principal/MarksApproval.jsx';
 import TeachingOverview from './principal/TeachingOverview.jsx';
 import StaffAccounts from './principal/StaffAccounts.jsx';
+import DemoMode from './principal/DemoMode.jsx';
+import { isDemo } from '../../services/firebase.js';
 import AccountSecurity from '../../components/AccountSecurity.jsx';
 import { staffAccounts } from '../../services/staffAccounts.js';
 import { HostelForManagement } from './hostel/HostelDesk.jsx';
@@ -43,6 +45,7 @@ const SECTIONS = [
   { id: 'board', label: 'School board', group: 'School' },
   { id: 'notices', label: 'Announcements', group: 'School' },
   { id: 'timetables', label: 'Timetables', group: 'School' },
+  { id: 'demo', label: 'Demo mode', group: 'Try it out', only: 'principal' },
   { id: 'content', label: 'Website content', group: 'Website' },
   { id: 'knowledge', label: 'Assistant knowledge', group: 'Website' },
   { id: 'signin', label: 'My password & username', group: 'Me' }
@@ -1371,7 +1374,7 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
 
   const toApprove = sheets.length + waitingActivities(activities).length;
   const badges = { overview: pending.length, approvals: toApprove, staff: claims.filter((claim) => !claim.code).length };
-  const sections = SECTIONS.filter((item) => isPrincipalMode || item.only !== 'principal').map((item) => (badges[item.id] ? { ...item, badge: badges[item.id] } : item));
+  const sections = SECTIONS.filter((item) => (isPrincipalMode || item.only !== 'principal') && !(isDemo && item.id === 'demo')).map((item) => (badges[item.id] ? { ...item, badge: badges[item.id] } : item));
   // The management can write to everybody with an account.
   const contacts = useMemo(
     () =>
@@ -1398,6 +1401,7 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
       )}
       {section === 'audit' && isPrincipalMode && <AuditLog audit={audit} />}
       {section === 'staff' && <StaffAccounts users={users} classes={classes} claims={claims} actor={actor} onManage={setManaging} />}
+      {section === 'demo' && isPrincipalMode && !isDemo && <DemoMode actor={actor} />}
       {section === 'signin' && <AccountSecurity />}
       {section === 'accounts' && (
         <AccountsManager

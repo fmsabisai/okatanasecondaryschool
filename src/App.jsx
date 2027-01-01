@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import RAGChatWidget from './components/RAGChatWidget.jsx';
+import DemoBar from './components/DemoBar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import TimetableViewer from './components/TimetableViewer.jsx';
@@ -125,6 +126,7 @@ export default function App() {
         Skip to content
       </a>
       <ScrollAndTitle />
+      <DemoBar />
       <Navbar />
       <div id="main-content">
         <ErrorBoundary resetKey={location.pathname + location.search}>

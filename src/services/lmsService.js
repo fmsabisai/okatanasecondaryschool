@@ -46,7 +46,7 @@ import { createRestLmsRepository } from './rest/restLmsRepository.js';
 // Constants shared by every implementation
 // ---------------------------------------------------------------------------
 
-export const ACTIVITY_TYPES = ['Test', 'Assignment', 'Project', 'Practical', 'Homework', 'Examination'];
+export const ACTIVITY_TYPES = ['Topic task', 'Topic test', 'Test', 'Project', 'Investigation', 'Practical', 'Assignment', 'Homework', 'Examination'];
 export const TERMS = [1, 2, 3];
 export const ATTENDANCE_STATUSES = ['present', 'absent', 'late', 'excused'];
 export const WEEK_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];

@@ -6,12 +6,19 @@ import { useSession } from '../../context/SessionContext.jsx';
 import { authRepository, friendlyAuthError, ROLE_HOME, validatePassword } from '../../services/authService.js';
 import { Alert, Field, Spinner } from '../../components/ui.jsx';
 import { SchoolCrest } from '../../components/Navbar.jsx';
+import { demo, isDemo } from '../../services/demo.js';
+import { PEOPLE } from '../../data/people.js';
+
+/* In the demo: one tap writes the username; the password is on the card from the principal. */
+const DEMO_USERS = { principal: 'demo.principal', admin: 'demo.office', teacher: 'demo.teacher1', learner: 'demo.learner1', lrc: 'demo.lrc1', parent: 'demo.parent1', hostel: 'demo.hostel', starter: 'default_teacher' };
 
 export default function Login() {
   const { status, role, roles, profile } = useSession();
   const location = useLocation();
   const [mode, setMode] = useState('signin');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => (isDemo ? demo.takeUsername() : ''));
+  const [demoOn, setDemoOn] = useState(false);
+  useEffect(() => (isDemo ? undefined : demo.subscribe((state) => setDemoOn(Boolean(state.on)))), []);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
@@ -43,6 +50,12 @@ export default function Login() {
     event.preventDefault();
     setBusy(true);
     setProblem('');
+    if (!isDemo && /^demo\./i.test(email.trim())) {
+      if (demoOn) demo.enter(email.trim().toLowerCase());
+      else setProblem('This is a demo username, and the demo mode is off. The principal can switch it on.');
+      setBusy(false);
+      return;
+    }
     try {
       await authRepository.signIn(email, password);
     } catch (error) {
@@ -95,8 +108,8 @@ export default function Login() {
         <div className="auth-card__brand">
           <SchoolCrest size={56} />
           <div>
-            <h1>Okatana portal</h1>
-            <p>Teachers · Learners · Parents · Principal</p>
+            <h1>{isDemo ? 'Okatana demo' : 'Okatana portal'}</h1>
+            <p>{isDemo ? 'Sign in with a user from your card' : 'Teachers · Learners · Parents · Principal'}</p>
           </div>
         </div>
 
@@ -128,6 +141,16 @@ export default function Login() {
         </Alert>
         <Alert tone="success">{message}</Alert>
 
+        {isDemo && mode === 'signin' && (
+          <div className="demo-pick" role="group" aria-label="Who do you want to be?">
+            {PEOPLE.map((person) => (
+              <button key={person.id} type="button" className={`chip ${email === DEMO_USERS[person.id] ? 'is-active' : ''}`} onClick={() => setEmail(DEMO_USERS[person.id])}>
+                {person.name}
+              </button>
+            ))}
+          </div>
+        )}
+
         {mode === 'signin' && (
           <form onSubmit={handleSignIn} className="form-grid">
             <Field label="Username or email address">
@@ -139,12 +162,24 @@ export default function Login() {
             <button type="submit" className="button button--block" disabled={busy}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
-            <p className="muted small">Teachers, the first time: sign in with the username and default password from the principal's office, and have the personal code from your email ready.{' '}
+            {!isDemo && <p className="muted small">Teachers, the first time: sign in with the username and default password from the principal's office, and have the personal code from your email ready.{' '}
               <a href={asset('guides/teachers-first-sign-in.pdf')} target="_blank" rel="noreferrer">
                 Guide with pictures
               </a>
-              . Other accounts are created by the office.</p>
+              . Other accounts are created by the office.</p>}
           </form>
+        )}
+
+        {demoOn && !isDemo && mode === 'signin' && (
+          <div className="demo-offer">
+            <div>
+              <strong>Just trying it out?</strong>
+              <p>The demo has invented people and marks. You need a demo card from the principal.</p>
+            </div>
+            <button type="button" className="button button--small" onClick={() => demo.enter()}>
+              Open the demo
+            </button>
+          </div>
         )}
 
         {mode === 'reset' && (
