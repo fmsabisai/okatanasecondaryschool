@@ -2442,7 +2442,7 @@ legend {
   display: flex;
   gap: 4px;
   border-bottom: 2px solid var(--border);
-  overflow-x: auto;
+  overflow: auto hidden;
 }
 
 .tabs__tab {
