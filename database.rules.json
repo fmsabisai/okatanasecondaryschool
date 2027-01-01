@@ -1,0 +1,66 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "presence": {
+      "public": {
+        ".read": true,
+        "$sessionId": {
+          ".write": "$sessionId.length >= 10 && $sessionId.length <= 40",
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        }
+      },
+      "users": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['state', 'lastChanged']) && (newData.child('state').val() === 'online' || newData.child('state').val() === 'offline')"
+        }
+      }
+    },
+
+    "chats": {
+      "$threadId": {
+        ".read": "auth != null && ($threadId.beginsWith(auth.uid + '__') || $threadId.endsWith('__' + auth.uid))",
+
+        "meta": {
+          ".write": "auth != null && ($threadId.beginsWith(auth.uid + '__') || $threadId.endsWith('__' + auth.uid))",
+          ".validate": "newData.hasChildren(['members', 'updatedAt'])"
+        },
+
+        "messages": {
+          ".indexOn": ["sentAt"],
+          "$messageId": {
+            ".write": "auth != null && !data.exists() && ($threadId.beginsWith(auth.uid + '__') || $threadId.endsWith('__' + auth.uid))",
+            ".validate": "newData.hasChildren(['senderUid', 'senderName', 'text', 'sentAt']) && newData.child('senderUid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000 && newData.child('sentAt').isNumber() && newData.child('sentAt').val() <= now + 60000"
+          }
+        },
+
+        "reads": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isNumber()"
+          }
+        },
+
+        "typing": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      }
+    },
+
+    "userThreads": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$threadId": {
+          ".write": "auth != null && ($threadId.beginsWith(auth.uid + '__') || $threadId.endsWith('__' + auth.uid)) && ($threadId.beginsWith($uid + '__') || $threadId.endsWith('__' + $uid))",
+          ".validate": "newData.hasChildren(['otherUid', 'otherName', 'updatedAt'])"
+        }
+      }
+    }
+  }
+}

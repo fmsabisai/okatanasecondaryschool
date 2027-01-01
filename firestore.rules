@@ -1,0 +1,456 @@
+rules_version = '2';
+
+// Okatana Secondary School — Cloud Firestore security rules.
+//
+// Role model:
+//   /users/{uid}.roles is the list of roles an account holds, e.g. ['teacher', 'parent'].
+//   Older accounts that only have the single `role` field are still understood.
+//   Roles: principal, admin, teacher, hostel, parent, learner, disabled.
+//
+//   principal  everything, including the audit log and appointing administrators
+//   admin      day-to-day management on behalf of the principal (accounts, classes,
+//              LRC, school board, announcements, website content) but cannot create,
+//              change or remove principal or administrator accounts and cannot read
+//              the audit log
+//   teacher    activities, marks, attendance, class notices, subject groups (which
+//              learners take a subject)
+//   hostel     boarders list, hostel announcements
+//   parent     their linked children (after verifying their email address)
+//   learner    their own records
+//   (learners and parents use the same Student & Family portal in the app)
+//
+//   Designations (Head of Department, Hostel Matron, ...) are descriptive and do not
+//   grant permissions. These rules always read the users document, so a change of
+//   role takes effect immediately.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Identity helpers ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function userPath(userId) {
+      return /databases/$(database)/documents/users/$(userId);
+    }
+
+    function rolesIn(data) {
+      return data.get('roles', [data.get('role', '')]);
+    }
+
+    function myRoles() {
+      return exists(userPath(uid())) ? rolesIn(get(userPath(uid())).data) : [];
+    }
+
+    function hasRole(roleName) {
+      return signedIn() && roleName in myRoles();
+    }
+
+    function isPrincipal() {
+      return hasRole('principal');
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    // Principal or administrator: day-to-day school management.
+    function isManager() {
+      return isPrincipal() || isAdmin();
+    }
+
+    function isTeacher() {
+      return hasRole('teacher');
+    }
+
+    function isHostelStaff() {
+      return hasRole('hostel');
+    }
+
+    // People who may see learners' marks and attendance.
+    function isAcademicStaff() {
+      return isManager() || isTeacher();
+    }
+
+    // Anyone employed by the school (may post live updates and write audit entries).
+    function isStaff() {
+      return isAcademicStaff() || isHostelStaff();
+    }
+
+    function isLearner() {
+      return hasRole('learner');
+    }
+
+    // Parents must have verified the email address the school registered for them
+    // before any learner information is released to them.
+    function isVerifiedParent() {
+      return hasRole('parent') && request.auth.token.email_verified == true;
+    }
+
+    // True when an account document gives principal or administrator powers.
+    function isPrivileged(data) {
+      return rolesIn(data).hasAny(['principal', 'admin']) || data.get('role', '') in ['principal', 'admin'];
+    }
+
+    // ---------- Learner and activity helpers ----------
+
+    function learnerPath(learnerId) {
+      return /databases/$(database)/documents/learners/$(learnerId);
+    }
+
+    function isGuardianOf(learnerId) {
+      return isVerifiedParent()
+        && exists(learnerPath(learnerId))
+        && uid() in get(learnerPath(learnerId)).data.get('guardianUids', []);
+    }
+
+    function isLearnerSelf(learnerId) {
+      return isLearner() && uid() == learnerId;
+    }
+
+    function canViewLearner(learnerId) {
+      return isAcademicStaff() || isLearnerSelf(learnerId) || isGuardianOf(learnerId);
+    }
+
+    function activityPath(activityId) {
+      return /databases/$(database)/documents/activities/$(activityId);
+    }
+
+    function ownsActivity(activityId) {
+      return isTeacher()
+        && exists(activityPath(activityId))
+        && get(activityPath(activityId)).data.teacherId == uid();
+    }
+
+    function canGradeActivity(activityId) {
+      return isPrincipal() || ownsActivity(activityId);
+    }
+
+    // Whether an activity is given to a learner. A class activity reaches the learners of
+    // that class; a subject group activity (audience 'subject') reaches only learners whose
+    // subjectIds list contains the activity's subjectId, whatever their class.
+    function activityReachesLearner(activityId, learnerId) {
+      let activity = get(activityPath(activityId)).data;
+      let learner = get(learnerPath(learnerId)).data;
+      return (activity.get('audience', 'class') == 'subject'
+          && activity.get('subjectId', '') in learner.get('subjectIds', []))
+        || (activity.get('audience', 'class') != 'subject'
+          && activity.get('classId', '') == learner.get('classId', ''));
+    }
+
+    // A new or changed activity is either a class activity or a well-formed subject group
+    // activity whose classId is 'subject:' followed by its subjectId.
+    function validActivityAudience(data) {
+      return data.get('audience', 'class') == 'class'
+        || (
+          data.get('audience', 'class') == 'subject'
+          && data.get('subjectId', '') is string
+          && data.get('subjectId', '').size() > 2
+          && data.classId == 'subject:' + data.get('subjectId', '')
+        );
+    }
+
+    function changedOnly(fieldNames) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fieldNames);
+    }
+
+    // ---------- First principal bootstrap ----------
+    // The very first principal account is created from the "First-time setup"
+    // tab on the login page. It is allowed exactly once: the bootstrap document
+    // and the principal's users document must be written in the same batch, and
+    // once /config/bootstrap exists the path is closed permanently.
+
+    match /config/bootstrap {
+      allow read: if true;
+      allow create: if signedIn()
+        && !exists(/databases/$(database)/documents/config/bootstrap)
+        && request.resource.data.principalUid == uid()
+        && getAfter(userPath(uid())).data.role == 'principal';
+      allow update, delete: if false;
+    }
+
+    // ---------- Accounts ----------
+
+    match /users/{userId} {
+      allow read: if isManager() || (signedIn() && uid() == userId);
+
+      allow create: if isPrincipal()
+        || (isAdmin() && !isPrivileged(request.resource.data))
+        || (
+          signedIn()
+          && uid() == userId
+          && request.resource.data.role == 'principal'
+          && !exists(/databases/$(database)/documents/config/bootstrap)
+          && getAfter(/databases/$(database)/documents/config/bootstrap).data.principalUid == uid()
+        );
+
+      allow update: if isPrincipal()
+        || (isAdmin() && !isPrivileged(resource.data) && !isPrivileged(request.resource.data))
+        || (
+          signedIn()
+          && uid() == userId
+          && changedOnly(['displayName', 'phone', 'photoURL', 'updatedAt', 'lastLoginAt'])
+        );
+
+      allow delete: if isPrincipal();
+    }
+
+    // Public staff profile cards shown in the Staff Directory. Staff edit their own
+    // card, but only management can set designations and the directory section.
+    match /staffProfiles/{staffId} {
+      allow read: if true;
+      allow create: if isManager()
+        || (isStaff() && uid() == staffId && !request.resource.data.keys().hasAny(['designations', 'staffType', 'sortOrder']));
+      allow update: if isManager()
+        || (
+          isStaff()
+          && uid() == staffId
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['designations', 'staffType', 'sortOrder'])
+        );
+      allow delete: if isManager();
+    }
+
+    // ---------- Classes and timetables ----------
+
+    match /classes/{classId} {
+      allow read: if true;
+      allow create, delete: if isManager();
+      // Teachers record that a whole class takes a subject (Subject groups); nothing else.
+      allow update: if isManager()
+        || (
+          isTeacher()
+          && changedOnly(['subjects', 'updatedAt'])
+          && request.resource.data.get('subjects', []) is list
+        );
+    }
+
+    // Each teacher's own timetable, imported from the aSc teachers' timetables PDF.
+    // Document id is the teacher's uid (or "name-..." for a teacher without an account).
+    match /teacherTimetables/{teacherId} {
+      allow read: if signedIn();
+      allow write: if isManager();
+    }
+
+    // The timetable cycle (Day 1 to Day 7 and which day today is) and the subject code legend.
+    match /config/schoolCycle {
+      allow read: if true;
+      allow write: if isManager();
+    }
+
+    match /config/timetableCodes {
+      allow read: if true;
+      allow write: if isManager();
+    }
+
+    match /timetables/{classId} {
+      allow read: if true;
+      allow write: if isManager()
+        || (
+          isTeacher()
+          && exists(/databases/$(database)/documents/classes/$(classId))
+          && get(/databases/$(database)/documents/classes/$(classId)).data.get('classTeacherUid', '') == uid()
+        );
+    }
+
+    // Timetable PDFs imported by the administration. The free Firebase plan has no Cloud
+    // Storage, so the original PDF is kept as base64 text split over the chunks subcollection
+    // (each chunk below the 1 MiB document limit). Timetables are public, so are the originals.
+    match /timetableImports/{importId} {
+      allow read: if true;
+      allow create, update: if isManager() && request.resource.data.uploadedByUid == uid();
+      allow delete: if isManager();
+
+      match /chunks/{chunkId} {
+        allow read: if true;
+        allow create: if isManager()
+          && request.resource.data.data is string
+          && request.resource.data.index is int;
+        allow update: if false;
+        allow delete: if isManager();
+      }
+    }
+
+    // ---------- Learner records ----------
+
+    match /learners/{learnerId} {
+      // Parents list their children with where('guardianUids', 'array-contains', uid),
+      // so the guardian test here is written against resource.data.
+      // Hostel staff can read learner records (to see boarders) but not marks or attendance.
+      allow read: if isStaff()
+        || isLearnerSelf(learnerId)
+        || (isVerifiedParent() && uid() in resource.data.get('guardianUids', []));
+      // Subject allocation: subjects (names) and subjectIds (subject group ids such as
+      // 'g8-agriculture') are set by teachers under Subject groups, or by the administration.
+      // Teachers list a subject group with where('subjectIds', 'array-contains', id), which the
+      // staff read rule above allows.
+      allow create: if isManager()
+        && request.resource.data.get('subjectIds', []) is list
+        && request.resource.data.get('subjects', []) is list;
+      // Teachers allocate learners to subject groups: they may change only the subject fields.
+      allow update: if (
+          isManager()
+          || (isTeacher() && changedOnly(['subjects', 'subjectIds', 'updatedAt']))
+        )
+        && request.resource.data.get('subjectIds', []) is list
+        && request.resource.data.get('subjects', []) is list;
+      allow delete: if isManager();
+
+      // The learner's continuous assessment ledger. One document per activity.
+      // Written atomically by the teacher together with the activity grade.
+      match /testSeriesLog/{activityId} {
+        allow read: if canViewLearner(learnerId);
+        allow create, update: if canGradeActivity(activityId)
+          && request.resource.data.learnerUid == learnerId
+          && request.resource.data.activityId == activityId;
+        allow delete: if canGradeActivity(activityId);
+      }
+
+      // Daily attendance register. Document id is the ISO date (YYYY-MM-DD).
+      match /attendance/{dateId} {
+        allow read: if canViewLearner(learnerId);
+        allow write: if isAcademicStaff();
+      }
+    }
+
+    // ---------- Activities, grades and submissions ----------
+
+    match /activities/{activityId} {
+      allow read: if signedIn();
+      allow create: if validActivityAudience(request.resource.data)
+        && (isPrincipal() || (isTeacher() && request.resource.data.teacherId == uid()));
+      allow update: if validActivityAudience(request.resource.data)
+        && (
+          isPrincipal()
+          || (
+            isTeacher()
+            && resource.data.teacherId == uid()
+            && request.resource.data.teacherId == uid()
+          )
+        );
+      allow delete: if isPrincipal() || (isTeacher() && resource.data.teacherId == uid());
+
+      match /grades/{learnerId} {
+        allow read: if canGradeActivity(activityId)
+          || isLearnerSelf(learnerId)
+          || isGuardianOf(learnerId);
+        allow write: if canGradeActivity(activityId);
+      }
+
+      match /submissions/{learnerId} {
+        allow read: if canGradeActivity(activityId)
+          || isLearnerSelf(learnerId)
+          || isGuardianOf(learnerId);
+
+        allow create: if isLearnerSelf(learnerId)
+          && request.resource.data.learnerUid == learnerId
+          && request.resource.data.status == 'submitted'
+          && request.resource.data.teacherId == get(activityPath(activityId)).data.teacherId
+          && activityReachesLearner(activityId, learnerId);
+
+        // A learner may resubmit until the work is graded. The teacher marks it graded.
+        allow update: if canGradeActivity(activityId)
+          || (
+            isLearnerSelf(learnerId)
+            && resource.data.status != 'graded'
+            && request.resource.data.status == 'submitted'
+            && request.resource.data.learnerUid == learnerId
+            && request.resource.data.teacherId == resource.data.teacherId
+            && activityReachesLearner(activityId, learnerId)
+          );
+
+        allow delete: if canGradeActivity(activityId);
+      }
+    }
+
+    // Collection-group access for the pending-grading counters on the
+    // Principal dashboard (all submissions) and the Teacher portal (own submissions).
+    match /{path=**}/submissions/{learnerId} {
+      allow read: if isManager() || (isTeacher() && resource.data.teacherId == uid());
+    }
+
+    // ---------- Audit trail ----------
+    // Append-only. Every grade change, notice, timetable change and account change
+    // writes one entry. Only the principal can read them; nobody can edit or delete them.
+
+    match /auditLogs/{logId} {
+      allow read: if isPrincipal();
+      allow create: if isStaff() && request.resource.data.actorUid == uid();
+      allow update, delete: if false;
+    }
+
+    // ---------- Notices ----------
+
+    match /notices/{noticeId} {
+      allow read: if resource.data.audience == 'public' || signedIn();
+      allow create: if isManager()
+        || (
+          isTeacher()
+          && request.resource.data.audience == 'class'
+          && request.resource.data.authorUid == uid()
+        )
+        || (
+          isHostelStaff()
+          && request.resource.data.audience == 'public'
+          && request.resource.data.category == 'Hostel'
+          && request.resource.data.authorUid == uid()
+        );
+      allow update, delete: if isManager()
+        || (isStaff() && resource.data.authorUid == uid());
+    }
+
+    // ---------- Public website content ----------
+
+    match /heroSlides/{slideId} {
+      allow read: if true;
+      allow write: if isManager();
+    }
+
+    // Public LRC cards, one per LRC learner (document id = learner uid), kept in
+    // step with the learner's portfolios by the administration screens.
+    match /lrc/{memberId} {
+      allow read: if true;
+      allow write: if isManager();
+    }
+
+    // LRC portfolio slots. The same title can exist once per gender.
+    match /lrcPortfolios/{portfolioId} {
+      allow read: if true;
+      allow write: if isManager();
+    }
+
+    // School board members shown on the public School Board page.
+    match /schoolBoard/{memberId} {
+      allow read: if true;
+      allow write: if isManager();
+    }
+
+    match /gallery/{itemId} {
+      allow read: if true;
+      allow write: if isManager();
+    }
+
+    match /liveUpdates/{updateId} {
+      allow read: if true;
+      allow create: if isStaff() && request.resource.data.authorUid == uid();
+      allow update, delete: if isManager() || (isStaff() && resource.data.authorUid == uid());
+    }
+
+    // School-approved knowledge entries that extend public/data/school_kb.json
+    // for the AI assistant and for the Hostel and Extra-Curricular pages.
+    match /knowledgeBase/{entryId} {
+      allow read: if true;
+      allow write: if isManager();
+    }
+
+    // Everything not matched above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

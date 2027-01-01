@@ -1,0 +1,14 @@
+{
+  "name": "okatanass-functions",
+  "private": true,
+  "description": "Cloud Functions for the Okatana Secondary School portal: mirrors roles into Auth custom claims and keeps account state in sync.",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0",
+    "firebase-functions": "6.6.0"
+  }
+}

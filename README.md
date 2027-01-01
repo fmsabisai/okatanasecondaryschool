@@ -1,23 +1,126 @@
-# Okatana Teacher Hub
+# Okatana Secondary School — Web Portal & LMS
 
-The website for the teachers of **Okatana Secondary School**: classes, schemes of work, lesson plans, activities with their memorandum, assessment plans, marks, and the NIED assessment record sheets of every subject, ready to change and print.
+Public website and learning management system for **Okatana Secondary School** (Ekuku, Okatana · Oshana Region, Namibia).
+React 18 + Vite, Firebase (Auth, Firestore, Realtime Database, Hosting — all on the free Spark plan), with a repository layer that can be
+switched to a Node.js REST API on Hostinger later without changing the screens.
 
-| Where | Address |
+## What is included
+
+| Area | Where |
 | --- | --- |
-| Firebase Hosting | https://okatanasecondaryschool.web.app |
-| GitHub Pages | https://fmsabisai.github.io/okatanasecondaryschool/ |
+| Public site: hero carousel, announcements ticker, notice board, interactive timetables, staff directory, LRC, hostel life, extra-curricular, gallery with lightbox, illustrated campus tour with hotspots, live event feed, "people online" counter | `src/pages/public`, `src/components` |
+| School assistant (RAG) grounded only in `public/data/school_kb.json` + principal-approved entries | `src/services/ragService.js`, `src/components/RAGChatWidget.jsx` |
+| Principal dashboard: live teacher activity feed, pending-grading counts per teacher, append-only audit log, account provisioning (single + CSV bulk), parent–learner links, classes, announcements, timetables, website content, assistant knowledge | `src/pages/portals/PrincipalDashboard.jsx` |
+| Teacher portal: activity manager (manual or online submission), mark entry, live gradebook / test series logger, attendance register, class notices, parent messaging, timetable editor, public profile | `src/pages/portals/TeacherPortal.jsx` |
+| Learner portal: dashboard with today's timetable, term-by-term test series log, online task submission and feedback, attendance, notices & LRC | `src/pages/portals/LearnerPortal.jsx` |
+| Parent portal: child selector, live results and feedback, attendance, private chat with the child's teachers, class announcements | `src/pages/portals/ParentPortal.jsx` |
+| Security rules | `firestore.rules`, `database.rules.json` |
+| Role → custom-claim sync | `functions/index.js` |
+| One-click Windows deploy | `deploy.bat` |
 
-Both addresses are the same app. It uses the accounts and the database of [Teachers Hub](https://teachers-hub-na.web.app), so a teacher signs in with the same Google account on all of them and finds the same work. A new teacher is approved under **Administration**.
+### How a mark reaches everyone instantly
+`lms.recordGrade()` writes **one atomic batch**: the gradebook cell (`activities/{id}/grades/{learner}`), the learner's
+ledger (`learners/{learner}/testSeriesLog/{activity}`), the submission status, and an `auditLogs` entry. The learner
+portal, parent portal and principal dashboard all hold live Firestore snapshot listeners on those documents, so the
+change appears on every open screen without a refresh.
 
-## Changing it
+### How the assistant avoids hallucinating
+It never generates text. It embeds the knowledge base in the browser (all-MiniLM-L6-v2 via Transformers.js; keyword
+BM25 fallback if the model can't load), retrieves the best passage, and only answers if the passage clears a similarity
+threshold **and** shares meaningful words with the question. The reply is the passage itself, with its source.
+Otherwise it gives the office phone, WhatsApp and email.
 
-This repository is made from [fmsabisai/teachers-hub](https://github.com/fmsabisai/teachers-hub). Change the app there. Then open **Actions**, **Build and publish**, **Run workflow** here: it makes this copy again from the newest Teachers Hub, saves it in this repository and publishes it on GitHub Pages.
+## First deployment (Windows)
 
-The name, the crest, the colours and the school details are in `editions/okatana` of that repository.
+1. Install **Node.js LTS** from nodejs.org.
+2. In the [Firebase console](https://console.firebase.google.com/project/okatanasecondaryschool):
+   - **Authentication → Sign-in method:** enable *Email/Password*.
+   - **Firestore Database:** create the database (production mode).
+   - **Realtime Database:** create the database (locked mode). Its URL must be `https://okatanasecondaryschool-default-rtdb.firebaseio.com`.
+3. Double-click **`deploy.bat`** (sign in to Firebase when the browser opens). It installs, builds and deploys
+   Hosting plus all security rules and indexes. Cloud Storage is **not** needed.
+4. Immediately open `https://okatanasecondaryschool.web.app/portal/login`, choose **First-time setup** and create the
+   principal account. This tab disappears permanently once used.
+5. In the dashboard: add classes → create teacher accounts → import learners → create parents and link them.
+6. Optional (needs the Blaze plan): `deploy.bat all` also deploys the Cloud Function that mirrors roles into Auth custom
+   claims and disables the sign-in of accounts set to *Disabled*. If your Firestore location is not `nam5`, set
+   `FIRESTORE_TRIGGER_REGION` in `functions/.env` first.
+7. Connect `www.okatanass.com` under **Hosting → Add custom domain**.
 
-## Publishing
+### Large learner imports
+Firebase limits account creation from a browser to roughly 100 accounts per hour per network. For a whole intake use
+`node scripts/importLearners.mjs learners.csv` (instructions at the top of the file). Keep the service-account key and
+the results file private.
 
-* **GitHub Pages:** the workflow above, `.github/workflows/pages.yml`. A push to `main` starts it too.
-* **Firebase Hosting:** `firebase deploy --only hosting`.
+## Roles and positions
+An account can hold several **roles** (each opens a portal; people with more than one get a portal switcher):
 
-The address of each site has to be in the list of authorised domains of the Firebase project `teachers-hub-na` (Authentication, Settings), or Google sign-in is refused.
+| Role | Can do |
+| --- | --- |
+| Principal | Everything, plus the audit log, live teacher activity feed and appointing administrators |
+| School Administrator | Accounts, classes, LRC, school board, announcements, timetables, website content (cannot create or change principal/administrator accounts or read the audit log) |
+| Teacher | Activities, marks, attendance, class notices, parent messages |
+| Hostel staff | Boarders list, hostel notices, messages with boarders' parents |
+| Parent / Guardian | Linked children's results and attendance, messages to their teachers (and hostel staff for boarders) |
+| Learner | Own timetable, marks, tasks, notices (cannot be combined with other roles) |
+
+A teacher who is also a parent simply has both roles ticked. **Positions** (Head of Department with its department,
+Deputy Principal, Hostel Matron, Hostel Superintendent, Secretary, ... or any typed title) are shown in the staff
+directory and accounts list; they describe a person but do not change permissions.
+
+**LRC:** under *LRC* create portfolios. "Two slots" creates the same portfolio once for girls and once for boys. Add
+learners to the LRC, then open a learner's account (Manage) to give them portfolios, a photo and a message. A slot can
+only go to a learner of the matching gender, so record each learner's gender. The public LRC page updates immediately.
+
+**School board:** under *School board* add members with position, term and photo; they appear on the public
+`/board` page.
+
+## Roles and positions
+An account can hold several **roles** (each opens a portal; people with more than one get a portal switcher):
+
+| Role | Can do |
+| --- | --- |
+| Principal | Everything, plus the audit log, live teacher activity feed and appointing administrators |
+| School Administrator | Accounts, classes, LRC, school board, announcements, timetables, website content (cannot create or change principal/administrator accounts or read the audit log) |
+| Teacher | Activities, marks, attendance, class notices, parent messages |
+| Hostel staff | Boarders list, hostel notices, messages with boarders' parents |
+| Parent / Guardian | Linked children's results and attendance, messages to their teachers (and hostel staff for boarders) |
+| Learner | Own timetable, marks, tasks, notices (cannot be combined with other roles) |
+
+A teacher who is also a parent simply has both roles ticked. **Positions** (Head of Department with its department,
+Deputy Principal, Hostel Matron, Hostel Superintendent, Secretary, ... or any typed title) are shown in the staff
+directory and accounts list; they describe a person but do not change permissions.
+
+**LRC:** under *LRC* create portfolios. "Two slots" creates the same portfolio once for girls and once for boys. Add
+learners to the LRC, then open a learner's account (Manage) to give them portfolios, a photo and a message. A slot can
+only go to a learner of the matching gender, so record each learner's gender. The public LRC page updates immediately.
+
+**School board:** under *School board* add members with position, term and photo; they appear on the public
+`/board` page.
+
+## Photos, videos and documents without Cloud Storage
+Firebase Cloud Storage now requires the paid Blaze plan, so this site does not use it:
+
+- **Photos** (staff, LRC, hero slides, gallery, live updates, learners' photos of written work) are resized and
+  compressed in the browser and saved inside Firestore (free tier: 1 GB, enough for thousands of photos).
+- **Videos** are added as YouTube links (can be "Unlisted") or Google Drive links.
+- **Worksheets and learners' PDF/Word work** are shared as Google Drive links with sharing set to
+  "Anyone with the link".
+
+Google Drive and YouTube links are shown inside the site automatically (`src/utils/media.js`, `src/components/MediaView.jsx`).
+
+## Local development
+```
+npm install
+npm run dev
+```
+
+## Content that must come from the school
+`public/data/school_kb.json` contains only facts confirmed from okatanass.com and an NBC News report on the 2024
+national rankings (each entry lists its source). Hostel routines, boarding rules, fees, sports, STEM and debate details
+were **not** published anywhere, so those pages show a "contact the office" message until the principal adds entries
+under **Assistant knowledge** in the dashboard. The assistant, Hostel page and Extra-Curricular page pick them up
+automatically.
+
+## Moving to Hostinger
+See `docs/HOSTINGER_MIGRATION.md`.

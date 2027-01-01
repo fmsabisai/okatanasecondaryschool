@@ -1,0 +1,149 @@
+{
+  "version": "2026-10-20",
+  "school": "Okatana Secondary School",
+  "fallbackContact": {
+    "message": "I don't have verified information about that yet. Please contact the Okatana Secondary School office directly.",
+    "phone": "065 221 310",
+    "whatsapp": "+264 81 124 2326",
+    "email": "info@okatanass.com",
+    "postal": "Private Bag 5544, Oshakati"
+  },
+  "entries": [
+    {
+      "id": "about-overview",
+      "category": "about",
+      "title": "About Okatana Secondary School",
+      "content": "Okatana Secondary School is a public secondary school at Ekuku, Okatana, in the Oshakati Circuit of the Oshana Region in northern Namibia. The school was established in 1932 by missionaries. It describes itself as a Christian-oriented school that maintains strict discipline. The school's tagline is \"Striving for Success\".",
+      "keywords": ["about", "history", "founded", "established", "1932", "location", "where", "missionaries", "christian", "discipline", "oshana", "oshakati", "ekuku"],
+      "source": "okatanass.com; NBC News report on the 2024 national rankings"
+    },
+    {
+      "id": "contact-details",
+      "category": "contact",
+      "title": "Contact details",
+      "content": "You can reach Okatana Secondary School by telephone on 065 221 310, on WhatsApp at +264 81 124 2326, or by email at info@okatanass.com. The postal address is Private Bag 5544, Oshakati. The school website is www.okatanass.com.",
+      "keywords": ["contact", "phone", "telephone", "call", "email", "whatsapp", "address", "postal", "reach", "office", "number"],
+      "source": "okatanass.com"
+    },
+    {
+      "id": "leadership-principal",
+      "category": "leadership",
+      "title": "Principal",
+      "content": "The principal of Okatana Secondary School is Mr Markus Hango. He can be contacted by email at mhango@okatanass.com.",
+      "keywords": ["principal", "head", "headmaster", "hango", "markus", "leader", "management"],
+      "source": "okatanass.com"
+    },
+    {
+      "id": "leadership-hods",
+      "category": "leadership",
+      "title": "Heads of Department",
+      "content": "The Heads of Department are: Social Science and Commerce, Mr Robert Nsundano (caretaker HOD); Languages, Ms Angela Ekandjo; Mathematics and Natural Sciences, Ms Aino Iindongo.",
+      "keywords": ["hod", "head of department", "departments", "languages", "mathematics", "science", "commerce", "social science", "nsundano", "ekandjo", "iindongo"],
+      "source": "okatanass.com"
+    },
+    {
+      "id": "mission-vision",
+      "category": "about",
+      "title": "Mission, vision and values",
+      "content": "Mission: to provide accessible, equitable and inclusive quality education. Vision: to be the school of excellence in providing quality inclusive education. Core values: Integrity, Teamwork, Commitment, Accountability, Professionalism, Respect and Empathy.",
+      "keywords": ["mission", "vision", "values", "core values", "motto", "integrity", "teamwork", "commitment", "accountability", "professionalism", "respect", "empathy"],
+      "source": "okatanass.com"
+    },
+    {
+      "id": "grades-offered",
+      "category": "academics",
+      "title": "Grades offered",
+      "content": "Okatana Secondary School offers Grades 8, 9, 10 and 11, as well as the Advanced Subsidiary (AS) level.",
+      "keywords": ["grades", "grade 8", "grade 9", "grade 10", "grade 11", "as level", "advanced subsidiary", "levels", "phases", "which grades"],
+      "source": "okatanass.com"
+    },
+    {
+      "id": "subjects-grade-8-9",
+      "category": "academics",
+      "title": "Subjects for Grades 8 and 9",
+      "content": "Compulsory subjects in Grades 8 and 9 are Mathematics, Oshindonga, English, Geography, History, Life Science and Physics. Learners also take one elective combination: Agriculture and Entrepreneurship; Accounting and Entrepreneurship; Computer Science and Entrepreneurship; Fashion and Fabrics with Home Economics; or Technical Studies with Technical Drawing.",
+      "keywords": ["subjects", "grade 8", "grade 9", "junior", "compulsory", "electives", "agriculture", "accounting", "computer science", "fashion", "home economics", "technical studies", "technical drawing", "geography", "history", "life science"],
+      "source": "okatanass.com"
+    },
+    {
+      "id": "subjects-grade-10-11",
+      "category": "academics",
+      "title": "Subjects for Grades 10 and 11",
+      "content": "Compulsory subjects in Grades 10 and 11 are Mathematics, Oshindonga, English and Physics. Elective combinations are: Woodwork, Metalwork and Chemistry or Entrepreneurship; Home Economics and Biology; Fashion and Fabrics and Biology; Entrepreneurship and Biology; or Biology and Computer Science.",
+      "keywords": ["subjects", "grade 10", "grade 11", "senior", "nssco", "compulsory", "electives", "woodwork", "metalwork", "chemistry", "biology", "entrepreneurship", "computer science", "home economics", "fashion"],
+      "source": "okatanass.com"
+    },
+    {
+      "id": "subjects-as-level",
+      "category": "academics",
+      "title": "AS level subjects",
+      "content": "At Advanced Subsidiary (AS) level, learners choose between three and five subjects from: Mathematics, Biology, Chemistry, Physics, Entrepreneurship, Oshindonga, English and Computer Science.",
+      "keywords": ["as level", "advanced subsidiary", "nssc as", "subjects", "choose", "grade 12", "biology", "chemistry", "physics", "mathematics", "computer science"],
+      "source": "okatanass.com"
+    },
+    {
+      "id": "admissions",
+      "category": "admissions",
+      "title": "Admissions and applications",
+      "content": "Grade 8 application forms are available online on the school website or at the school office. For the 2026 Grade 8 intake, the application deadline was 01 August 2025. Dates for later intakes are announced by the school on the notice board, so please check the notices on this website or contact the office on 065 221 310.",
+      "keywords": ["admission", "admissions", "apply", "application", "enrol", "enroll", "registration", "register", "grade 8", "deadline", "forms", "intake", "new learner"],
+      "source": "okatanass.com"
+    },
+    {
+      "id": "academic-performance",
+      "category": "achievements",
+      "title": "Academic performance",
+      "content": "In the 2024 national senior secondary and AS level results, Okatana Secondary School moved from 50th place to 3rd place nationally and was ranked first in the Oshana Region, as reported by NBC News. The principal credited staff and learners for working smarter and harder in 2024.",
+      "keywords": ["results", "ranking", "rankings", "performance", "achievement", "position", "best", "top", "national", "oshana", "pass rate", "2024"],
+      "source": "NBC News report on the 2024 national rankings"
+    },
+    {
+      "id": "enrolment",
+      "category": "about",
+      "title": "Enrolment",
+      "content": "At the time of the NBC News report on the 2024 results, Okatana Secondary School had 804 learners enrolled.",
+      "keywords": ["how many learners", "learners", "students", "enrolment", "enrollment", "size", "population", "number of learners"],
+      "source": "NBC News report on the 2024 national rankings"
+    },
+    {
+      "id": "hostel-overview",
+      "category": "hostel",
+      "title": "Hostel and boarding",
+      "content": "Okatana Secondary School has boarding facilities with dedicated hostel staff and hostel institutional workers. NBC News reported that the school accommodated its Grade 12 (now AS level) learners at the Okatana Roman Catholic mission hostel. For hostel space, fees and the list of items to bring, please contact the school office on 065 221 310 or info@okatanass.com.",
+      "keywords": ["hostel", "boarding", "boarder", "dormitory", "dorm", "accommodation", "stay", "mission hostel", "roman catholic", "hostel space", "live at school"],
+      "source": "okatanass.com; NBC News report on the 2024 national rankings"
+    },
+    {
+      "id": "partnerships",
+      "category": "about",
+      "title": "Partnerships",
+      "content": "The school has reported partnerships with HP Campus and with Dose Edward Do Santos in Ongwediva in support of its academic programme.",
+      "keywords": ["partners", "partnership", "sponsors", "hp campus", "ongwediva", "support"],
+      "source": "NBC News report on the 2024 national rankings"
+    },
+    {
+      "id": "portal-accounts",
+      "category": "portal",
+      "title": "Portal accounts and signing in",
+      "content": "Teacher, learner and parent accounts for the Okatana portal are created by the principal's office; there is no public sign-up. Sign in on the Portal Login page with the email address the school registered for you. If you forgot your password, use \"Forgot password\" on the login page and a reset link will be emailed to you. Parents must open the verification email the school sends before their child's results become visible.",
+      "keywords": ["login", "log in", "sign in", "account", "password", "forgot password", "reset", "portal", "register", "sign up", "verify", "verification", "parent account", "learner account"],
+      "source": "Okatana portal"
+    },
+    {
+      "id": "portal-parents",
+      "category": "portal",
+      "title": "What parents can see in the portal",
+      "content": "Once the school links a parent account to a learner, the parent portal shows the learner's attendance, test and task results with teacher feedback, class announcements, and a private messaging channel with the learner's teachers. Results appear the moment a teacher records them.",
+      "keywords": ["parent", "guardian", "child", "progress", "results", "marks", "attendance", "message teacher", "contact teacher", "parent portal", "link child"],
+      "source": "Okatana portal"
+    },
+    {
+      "id": "portal-learners",
+      "category": "portal",
+      "title": "What learners can do in the portal",
+      "content": "In the learner portal you can see your class timetable, your term-by-term test series log for every subject, tasks your teachers have set, submit work online before the due date, and read your teachers' feedback and marks as soon as they are recorded.",
+      "keywords": ["learner", "student", "submit", "submission", "homework", "assignment", "task", "timetable", "marks", "test series", "gradebook", "feedback", "learner portal"],
+      "source": "Okatana portal"
+    }
+  ]
+}

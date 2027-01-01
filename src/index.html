@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Okatana Secondary School · Striving for Success</title>
+    <meta
+      name="description"
+      content="Okatana Secondary School, Oshana Region, Namibia. Grades 8 to 11 and AS level. Notices, timetables, staff directory, hostel life, gallery and the parent, learner and teacher portal."
+    />
+    <meta name="theme-color" content="#1b4a8a" />
+    <script>
+      // Apply the visitor's saved light/dark choice before the page draws (see components/ThemeToggle.jsx).
+      (function () {
+        try {
+          var saved = localStorage.getItem('okatana.theme');
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+            if (saved === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d1524');
+          }
+        } catch (error) {}
+      })();
+    </script>
+    <meta property="og:title" content="Okatana Secondary School" />
+    <meta property="og:description" content="Striving for Success — Grades 8 to 11 and AS level in the Oshana Region, Namibia." />
+    <meta property="og:url" content="https://www.okatanass.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://www.okatanass.com/icon-512.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <noscript>The Okatana Secondary School website needs JavaScript. Please enable it, or call the school office on 065 221 310.</noscript>
+    <div id="root"></div>
+    <script type="module" src="./main.jsx"></script>
+  </body>
+</html>
