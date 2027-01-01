@@ -28,7 +28,7 @@ export function usePlace(box) {
     const { x, y } = latest.current;
     if (!box.current || x === null) { setShift({ x: 0, y: 0 }); return; }
     const at = home();
-    const left = clamp(x * window.innerWidth - at.width / 2, EDGE, window.innerWidth - at.width - EDGE);
+    const left = clamp(x * document.documentElement.clientWidth - at.width / 2, EDGE, document.documentElement.clientWidth - at.width - EDGE);
     const top = clamp(y * window.innerHeight - at.height / 2, EDGE, window.innerHeight - at.height - EDGE);
     setShift({ x: left - at.left, y: top - at.top });
   }, []);
@@ -36,7 +36,7 @@ export function usePlace(box) {
   useEffect(() => { window.addEventListener('resize', fit); return () => window.removeEventListener('resize', fit); }, []);
 
   const change = (values) => { const next = { ...latest.current, ...values }; latest.current = next; setPlace(next); keep(next); };
-  const moveTo = (left, top) => { const at = home(); change({ x: (left + at.width / 2) / window.innerWidth, y: (top + at.height / 2) / window.innerHeight }); fit(); };
+  const moveTo = (left, top) => { const at = home(); change({ x: (left + at.width / 2) / document.documentElement.clientWidth, y: (top + at.height / 2) / window.innerHeight }); fit(); };
 
   const handlers = {
     onPointerDown: (event) => {
@@ -53,7 +53,7 @@ export function usePlace(box) {
       if (!moved.current && Math.hypot(by.x, by.y) < 7) return;
       if (!moved.current) { moved.current = true; setDragging(true); }
       const at = home();
-      setShift({ x: clamp(start.from.x + by.x, EDGE - at.left, window.innerWidth - at.width - EDGE - at.left), y: clamp(start.from.y + by.y, EDGE - at.top, window.innerHeight - at.height - EDGE - at.top) });
+      setShift({ x: clamp(start.from.x + by.x, EDGE - at.left, document.documentElement.clientWidth - at.width - EDGE - at.left), y: clamp(start.from.y + by.y, EDGE - at.top, window.innerHeight - at.height - EDGE - at.top) });
     },
     onPointerUp: () => {
       drag.current = null;
@@ -69,7 +69,7 @@ export function usePlace(box) {
       if (!step) return;
       event.preventDefault();
       const at = home();
-      moveTo(clamp(at.left + where.current.x + step[0], EDGE, window.innerWidth - at.width - EDGE), clamp(at.top + where.current.y + step[1], EDGE, window.innerHeight - at.height - EDGE));
+      moveTo(clamp(at.left + where.current.x + step[0], EDGE, document.documentElement.clientWidth - at.width - EDGE), clamp(at.top + where.current.y + step[1], EDGE, window.innerHeight - at.height - EDGE));
     }
   };
 
@@ -83,7 +83,7 @@ export function usePlace(box) {
     /** True for the click that ends a drag. */
     wasDragged: () => { const was = moved.current; moved.current = false; return was; },
     pin: (pinned) => {
-      if (pinned && latest.current.x === null) { const at = home(); change({ pinned, x: (at.left + at.width / 2) / window.innerWidth, y: (at.top + at.height / 2) / window.innerHeight }); } else change({ pinned });
+      if (pinned && latest.current.x === null) { const at = home(); change({ pinned, x: (at.left + at.width / 2) / document.documentElement.clientWidth, y: (at.top + at.height / 2) / window.innerHeight }); } else change({ pinned });
     },
     resize: () => change({ small: !latest.current.small }),
     /** Runs to the corner; says how long that takes. */

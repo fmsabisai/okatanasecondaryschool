@@ -218,11 +218,11 @@ export default function RAGChatWidget() {
   const panelAt = () => {
     if (!stays || !corner.current) return undefined;
     const box = corner.current.getBoundingClientRect();
-    const wide = Math.min(380, window.innerWidth - 32);
+    const wide = Math.min(380, document.documentElement.clientWidth - 32);
     const high = Math.min(620, window.innerHeight - 32);
     const left = box.left + place.shift.x;
     const top = box.top + place.shift.y;
-    return { position: 'fixed', left: Math.max(16, Math.min(left + box.width / 2 > window.innerWidth / 2 ? left + box.width - wide : left, window.innerWidth - wide - 16)), top: Math.max(16, Math.min(top + box.height - high, window.innerHeight - high - 16)) };
+    return { position: 'fixed', left: Math.max(16, Math.min(left + box.width / 2 > document.documentElement.clientWidth / 2 ? left + box.width - wide : left, document.documentElement.clientWidth - wide - 16)), top: Math.max(16, Math.min(top + box.height - high, window.innerHeight - high - 16)) };
   };
 
   const mood = game ? game.mood : thinking ? 'think' : typing ? 'talk' : input ? 'listen' : 'idle';

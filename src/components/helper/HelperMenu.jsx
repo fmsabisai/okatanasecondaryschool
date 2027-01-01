@@ -9,7 +9,7 @@ export default function HelperMenu({ at, items, onClose }) {
   const [place, setPlace] = useState({ left: at.x, top: at.y, visibility: 'hidden' });
   useLayoutEffect(() => {
     const { offsetWidth: wide, offsetHeight: high } = box.current;
-    setPlace({ left: Math.max(10, Math.min(at.x, window.innerWidth - wide - 10)), top: Math.max(10, Math.min(at.y, window.innerHeight - high - 10)) });
+    setPlace({ left: Math.max(10, Math.min(at.x, document.documentElement.clientWidth - wide - 10)), top: Math.max(10, Math.min(at.y, window.innerHeight - high - 10)) });
     box.current.querySelector('button').focus({ preventScroll: true });
   }, []);
   useEffect(() => {
