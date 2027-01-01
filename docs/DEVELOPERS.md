@@ -29,6 +29,9 @@ Nobody approves marks. Learners and parents see a mark as soon as the teacher sa
 * Record sheet: columns as NIED prints them, no marks can be changed there. Only the calculation, the heading and the paper can.
   At the end of the year the teacher hands it in (`recordSheets/{class}_y`). When the principal receives it, each learner gets
   the final results in `learners/{learner}/reports/{class}_t{term}`.
+* Calculation: `calculations/{syllabus}_{grade}` holds what the school decided (weights, terms, examination). Without a document
+  the calculation of NIED is used. The principal writes it, and accounts with `calculates: true`, which the positions Deputy
+  Principal and Principal's Assistant carry (`setsCalculation()` in `src/services/roles.js`). Teachers see it, and cannot change it.
 * Tasks & online grading: `lms.recordGrade()` saves and releases in one step. A task can be taken into the harvest sheet.
 * `node demo/harvest.mjs <launcher>` walks through all of this with the real website.
 

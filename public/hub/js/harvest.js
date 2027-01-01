@@ -5,7 +5,7 @@
      col   the column of the record sheet that it feeds, or '' when it is only for the class
      task  the id of a task of "Tasks & online grading" whose marks come in by themselves
    sheet   = { at, from: { columnId: { id, title, out } }, marks: { learnerId: { columnId: mark } } }   what was fed last */
-import { layout } from './records.js'; import { build } from './record-view.js';
+import { layout, yearParts, officialSheet } from './records.js'; import { build } from './record-view.js';
 /** The record sheet as it is handed in: all columns, always with their letters. Nobody hides or removes one. */
 export const fixed = plan => ({ ...plan, record: { ...layout(), ...plan.record, letters: true, hide: (plan.record?.hide || []).filter(h => h.startsWith('field:')) } });
 /** The columns that take a mark, with the letter that stands above them. In sheets with one line for each term a letter comes back in every term. */
@@ -45,4 +45,20 @@ export function behind(sheet, now, learners) {
 }
 /** For the question before feeding: each letter, what it takes, and how many marks are there. */
 export function overview(plan, harvest, marks, learners) { return inputs(plan).map(k => { const a = harvest.items.find(i => i.col === k.id) || null; return { ...k, from: a, n: a ? learners.filter(l => { const m = marks?.[l.id]?.[a.id]; return m !== undefined && m !== null; }).length : 0, of: learners.length }; }); }
+/* ---- the calculation of the school ----
+   calc = { weights: { itemId: what it counts }, parts: [{ t, use, of }], ca, share, out, papers: { paperId: out } }, one for each syllabus and grade */
+export const variantOf = (syllabus, grade) => officialSheet(syllabus, grade)?.variant || '';
+export const calcKey = (syllabus, grade, variant = '') => [syllabus, grade === '' || grade === undefined ? 'all' : grade, variant].filter(x => x !== '').join('_').replace(/[^\w.-]+/g, '-');
+export const calcOf = plan => ({ weights: Object.fromEntries(plan.items.map(i => [i.id, i.weight])), parts: yearParts(plan).map(p => ({ t: p.t, use: p.use, of: p.of })), ca: plan.year?.ca || 100, share: plan.exam?.share || 0, out: plan.exam?.out || 100, papers: Object.fromEntries((plan.exam?.papers || []).map(p => [p.id, p.out])) });
+export const sameCalc = (a, b) => { const flat = p => { const c = calcOf(p); return JSON.stringify([Object.entries(c.weights).sort(), c.parts, c.ca, c.share, c.out, Object.entries(c.papers).sort()]); }; return flat(a) === flat(b); };
+/** The sheet of NIED with the calculation that the school decided on. */
+export function withCalc(plan, calc) {
+  if (!calc) return plan; const ok = (v, min) => typeof v === 'number' && isFinite(v) && v >= min, p = structuredClone(plan);
+  p.items.forEach(i => { if (ok(calc.weights?.[i.id], 0)) i.weight = calc.weights[i.id]; }); if (calc.parts?.length && calc.parts.every(x => ok(x.of, 0)) && calc.parts.some(x => x.of)) p.year = { ...p.year, parts: calc.parts.map(x => ({ ...x })) }; p.year = { parts: yearParts(p), ...p.year, ...(ok(calc.ca, 1) ? { ca: calc.ca } : {}) };
+  if (p.exam) { if (ok(calc.share, 0) && calc.share < 100 && !!calc.share === !!p.exam.share) p.exam.share = calc.share; if (ok(calc.out, 1)) p.exam.out = calc.out; p.exam.papers?.forEach(x => { if (ok(calc.papers?.[x.id], 1)) x.out = calc.papers[x.id]; }); }
+  p.source = 'school'; p.note = `The columns are those of NIED. The calculation was set by ${calc.byName || 'the principal'}${calc.at ? ` on ${new Date(calc.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''} for the whole school.`; return p;
+}
+/** What a teacher may arrange: the heading, the paper and the signatures. Never a column or a calculation. */
+const OWN = ['title', 'heading', 'school', 'teacher', 'fields', 'paper', 'landscape', 'split', 'fill', 'size', 'rowHeight', 'blank', 'sign', 'signBy', 'foot'];
+export const withLayout = (plan, record) => record ? { ...plan, record: { ...plan.record, ...Object.fromEntries(OWN.filter(k => record[k] !== undefined).map(k => [k, record[k]])) } } : plan;
 export const KINDS = ['Topic task', 'Topic test', 'Practical task', 'Practical investigation', 'Project', 'Classwork', 'Homework', 'Quiz', 'Oral or listening', 'End-of-term test', 'Examination', 'Other'];

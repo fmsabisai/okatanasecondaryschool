@@ -3,7 +3,7 @@ export const PEOPLE = [
   {
     id: 'principal', name: 'Principal', place: "Principal's Hub", color: '#10294d',
     does: 'Receives the record sheets at the end of the year, manages the staff, accounts, notices and timetables, and teaches too.',
-    tries: ['Open "Record sheets handed in", look at English 8A and receive it.', 'Open "Teaching & results" and compare the classes.', 'Open "Staff members", then "Positions", and add the replacement for the open position.', 'Finish the draft of the new secretary and publish it.', 'Write a notice for the notice board.']
+    tries: ['Open "Record sheets handed in", look at English 8A and receive it.', 'Open "Assessment record sheets", choose Mathematics Grade 8 and change what a mark counts. Then go back to NIED.', 'Open "Staff members", then "Positions", and add the replacement for the open position.', 'Finish the draft of the new secretary and publish it.', 'Write a notice for the notice board.']
   },
   {
     id: 'admin', name: 'School office', place: 'School administration', color: '#4a5b78',

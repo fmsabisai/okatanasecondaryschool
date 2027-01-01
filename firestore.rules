@@ -569,6 +569,20 @@ service cloud.firestore {
       return isAcademicStaff() && request.resource.data.owner == uid();
     }
 
+    // How the record sheets are calculated, one document per syllabus and grade, for the whole school.
+    // The principal decides it, or somebody with the position of Deputy Principal or Principal's Assistant.
+    function setsCalculation() {
+      return isPrincipal() || (isAcademicStaff() && get(userPath(uid())).data.get('calculates', false) == true);
+    }
+
+    match /calculations/{sheetId} {
+      allow read: if isAcademicStaff();
+      allow create, update: if setsCalculation()
+        && request.resource.data.by == uid()
+        && request.resource.data.keys().hasOnly(['syllabus', 'grade', 'variant', 'subject', 'weights', 'parts', 'ca', 'share', 'out', 'papers', 'by', 'byName', 'at']);
+      allow delete: if setsCalculation();
+    }
+
     match /hubClasses/{id} {
       allow read: if signedIn() && (isMine() || isPrincipal() || headsDepartment(resource.data.department));
       allow create: if staysMine();

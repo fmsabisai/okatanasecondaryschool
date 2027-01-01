@@ -1,7 +1,7 @@
-import { $, esc, icon, head, empty, BRAND, shows } from '../ui.js'; import { U, className, year, calendar, schoolWeeks } from '../store.js'; import { todayIso, dayName, short, termOf } from '../calendar.js'; import { longDate } from '../util.js'; import { presetFor } from '../marks.js'; import { harvestOf } from '../harvest.js';
+import { $, esc, icon, head, empty, BRAND, shows } from '../ui.js'; import { U, planFor, className, year, calendar, schoolWeeks } from '../store.js'; import { todayIso, dayName, short, termOf } from '../calendar.js'; import { longDate } from '../util.js'; import { harvestOf } from '../harvest.js';
 const pad = n => String(n).padStart(2, '0');
 /** The assessments of a class, also before its harvest sheet was opened for the first time. */
-export const itemsOf = c => { const a = U.assess[c.id]; if (a?.harvest) return a.harvest.items; try { return harvestOf(a?.plan || presetFor(c.subject, c.grade, c.syllabus)).items; } catch { return []; } };
+export const itemsOf = c => { const a = U.assess[c.id]; if (a?.harvest) return a.harvest.items; try { return harvestOf(planFor(c)).items; } catch { return []; } };
 /** Marks entered and marks expected for a class in one term. */
 export function progress(c, term) { const m = U.marks[c.id]?.m || {}, it = itemsOf(c).filter(i => i.term === term), of = it.length * c.learners.length; let n = 0; for (const l of c.learners) for (const i of it) if (m[l.id]?.[i.id] !== undefined) n++; return { n, of, p: of ? Math.round(n / of * 100) : 0 }; }
 const averages = c => { const m = U.marks[c.id]?.m || {}; return itemsOf(c).map(i => { const v = c.learners.map(l => m[l.id]?.[i.id]).filter(x => typeof x === 'number'); return v.length ? { t: i.title, term: i.term, y: v.reduce((a, b) => a + b, 0) / v.length / i.out * 100 } : null; }).filter(Boolean); };

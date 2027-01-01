@@ -19,7 +19,7 @@ import { auth, db, createSecondaryApp, releaseSecondaryApp } from './firebase.js
 import { auditRecord, staffProfileRecord, validatePassword } from './authService.js';
 import { asset } from '../utils/asset.js';
 import { sameName } from './names.js';
-import { ROLES, primaryRole, rolesOf } from './roles.js';
+import { ROLES, primaryRole, rolesOf, setsCalculation } from './roles.js';
 import { START_NAME, cleanUsername, emailProblem, inventedAddress, isSharedPassword, usernameProblem } from './usernames.js';
 
 const listen = (name, callback, onError) =>
@@ -67,7 +67,7 @@ export function contentOf(person) {
     personId: person.id,
     name: person.name,
     classTeacher: person.classTeacher || '',
-    account: { ...details, role: primaryRole(roles), headOf: person.headOf || [], ...(person.photo ? { photoURL: person.photo } : {}) },
+    account: { ...details, role: primaryRole(roles), headOf: person.headOf || [], ...(setsCalculation(designations) ? { calculates: true } : {}), ...(person.photo ? { photoURL: person.photo } : {}) },
     card: { ...card, qualifications: person.qualifications || '', bio: person.bio || '', photoURL: person.photo || '', ...(person.photo ? { photo: person.photo, photoId: person.photoId || '' } : {}), visible: true }
   };
 }
@@ -237,7 +237,7 @@ export const staffAccounts = {
     const designations = designationsOf(person);
     const details = { roles, displayName: person.name, designations, subjects: person.subjects || [], department: person.department || '' };
     const batch = writeBatch(db);
-    batch.update(doc(db, 'users', claim.uid), { ...details, role: primaryRole(roles), headOf: person.headOf || [], schoolEmail: person.schoolEmail || '', createdByUid: actor.uid, updatedAt: serverTimestamp() });
+    batch.update(doc(db, 'users', claim.uid), { ...details, role: primaryRole(roles), headOf: person.headOf || [], calculates: setsCalculation(designations), schoolEmail: person.schoolEmail || '', createdByUid: actor.uid, updatedAt: serverTimestamp() });
     batch.set(doc(db, 'staffProfiles', claim.uid), { ...staffProfileRecord({ ...details, uid: claim.uid, schoolEmail: person.schoolEmail || '' }), qualifications: '', bio: '', photoURL: '', visible: true });
     batch.update(doc(db, 'staffRoster', person.id), { uid: claim.uid });
     batch.delete(doc(db, 'staffClaims', person.id));

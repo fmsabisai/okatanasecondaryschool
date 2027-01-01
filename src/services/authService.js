@@ -54,7 +54,8 @@ import {
   staffTypeFor,
   designationLabel,
   mayTeach,
-  headOf
+  headOf,
+  setsCalculation
 } from './roles.js';
 
 export { ROLES, ROLE_LABELS, ROLE_HOME } from './roles.js';
@@ -400,7 +401,7 @@ export function createFirebaseAuthRepository() {
         });
       }
       if (mayTeach(roles)) userRecord.subjects = input.subjects || [];
-      if (isStaffRoleSet(roles)) Object.assign(userRecord, { headOf: headOf(designations), department: input.department || headOf(designations)[0] || '' });
+      if (isStaffRoleSet(roles)) Object.assign(userRecord, { headOf: headOf(designations), calculates: setsCalculation(designations), department: input.department || headOf(designations)[0] || '' });
       if (roles.includes(ROLES.PARENT)) userRecord.linkedLearnerIds = input.linkedLearnerIds || [];
       batch.set(doc(db, 'users', uid), userRecord);
 
@@ -506,6 +507,7 @@ export function createFirebaseAuthRepository() {
         role: primaryRole(roles),
         designations,
         headOf: headOf(designations),
+        calculates: setsCalculation(designations),
         updatedAt: serverTimestamp()
       };
       const department = (changes.department ?? target.department) || headOf(designations)[0] || '';

@@ -8,7 +8,9 @@
  *
  * DESIGNATIONS describe a staff member's position (Head of Department, Hostel
  * Matron, Superintendent, ...). They are shown on the staff directory and in the
- * accounts list but do not by themselves grant extra permissions.
+ * accounts list. Two kinds carry a right: a Head of Department looks at the sheets of the department
+ * (headOf), and the Deputy Principal or the Principal's Assistant may set how the record sheets are
+ * calculated (setsCalculation).
  */
 
 export const ROLES = {
@@ -129,7 +131,7 @@ export const DESIGNATION_GROUPS = [
     id: 'management',
     label: 'School management',
     staffType: 'management',
-    options: ['Principal', 'Deputy Principal', 'Head of Department', 'Senior Teacher', 'Subject Head']
+    options: ['Principal', 'Deputy Principal', "Principal's Assistant", 'Head of Department', 'Senior Teacher', 'Subject Head']
   },
   {
     id: 'hostel',
@@ -169,6 +171,12 @@ export function headOf(designations) {
   return [...new Set((designations || []).filter((item) => item.title === 'Head of Department' && item.department).map((item) => item.department))];
 }
 
+/** Positions that may set how the record sheets are calculated, for the whole school. The principal always may. */
+export const CALCULATION_POSITIONS = ['Deputy Principal', "Principal's Assistant"];
+export function setsCalculation(designations) {
+  return (designations || []).some((item) => CALCULATION_POSITIONS.includes(item.title));
+}
+
 export function designationLabel(designation) {
   if (!designation) return '';
   return designation.department ? `${designation.title} — ${designation.department}` : designation.title;
@@ -180,7 +188,7 @@ export function designationLabel(designation) {
  */
 export function staffTypeFor(roles, designations = []) {
   const titles = designations.map((designation) => designation.title);
-  if (roles.includes(ROLES.PRINCIPAL) || titles.some((title) => ['Principal', 'Deputy Principal', 'Head of Department'].includes(title))) {
+  if (roles.includes(ROLES.PRINCIPAL) || titles.some((title) => ['Principal', 'Deputy Principal', "Principal's Assistant", 'Head of Department'].includes(title))) {
     return 'management';
   }
   if (roles.includes(ROLES.TEACHER)) return 'teaching';
