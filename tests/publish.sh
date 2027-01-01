@@ -1,0 +1,13 @@
+#!/bin/bash
+# In Cloud Shell, in the folder of the website:  bash tests/publish.sh
+# Runs the tests against the emulators and publishes the website and its rules only when all of them pass.
+cd "$(dirname "$0")/.." || exit 1
+git pull -q; npm ci --silent
+if npm run test:rules > /tmp/rules.txt 2>&1; then
+  echo "TESTS PASSED"; grep -aE '(pass|fail) [0-9]+$' /tmp/rules.txt
+  npx vite build 2>&1 | tail -1
+  GOOGLE_CLOUD_QUOTA_PROJECT=okatanasecondaryschool firebase deploy --only hosting,firestore,database --project okatanasecondaryschool 2>&1 | tail -8
+else
+  echo "TESTS FAILED, nothing was published"; grep -aE '(pass|fail) [0-9]+$|^✖|not ok|Error' /tmp/rules.txt | cut -c1-180 | head -40
+fi
+echo FINISHED

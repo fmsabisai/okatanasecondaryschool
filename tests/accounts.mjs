@@ -10,7 +10,7 @@ const actor = () => ({ uid: fb.auth.currentUser.uid, displayName: 'P Head', role
 before(async () => {
   process.env.VITE_EMULATORS = '1'; vite = await createServer({ configFile: 'vite.config.js', server: { middlewareMode: true }, appType: 'custom', logLevel: 'error', define: { 'import.meta.env.VITE_EMULATORS': '"1"' } });
   env = await initializeTestEnvironment({ projectId: PROJECT, firestore: { host: '127.0.0.1', port: 8080, rules: fs.readFileSync('firestore.rules', 'utf8') } }); await env.clearFirestore(); await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE', headers: { Authorization: 'Bearer owner' } });
-  fb = await vite.ssrLoadModule('/src/services/firebase.js'); auth = (await vite.ssrLoadModule('/src/services/authService.js')).authRepository; staff = (await vite.ssrLoadModule('/src/services/staffAccounts.js')).staffAccounts; names = (await vite.ssrLoadModule('/src/services/usernames.js')).accountSecurity;
+  fb = await vite.ssrLoadModule('/services/firebase.js'); auth = (await vite.ssrLoadModule('/services/authService.js')).authRepository; staff = (await vite.ssrLoadModule('/services/staffAccounts.js')).staffAccounts; names = (await vite.ssrLoadModule('/services/usernames.js')).accountSecurity;
 });
 after(async () => { await env?.cleanup(); await vite?.close(); setTimeout(() => process.exit(), 500).unref(); });
 test('from the shared sign-in to an own account, and back in after a forgotten password', async () => {
