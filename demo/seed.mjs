@@ -11,6 +11,8 @@ const TMP = 'temporary-1', HOST = '@okatanasecondaryschool.web.app', root = { ui
 const names = async (p) => { const uid = C.uidOf(p.u); await fire.setDoc(fire.doc(fb.db, 'usernames', p.u), { uid, email: p.u + HOST }); await fire.updateDoc(fire.doc(fb.db, 'users', uid), { username: p.u }); };
 const make = async (p, more = {}) => { await auth.provisionUser({ displayName: p.name, email: p.u + HOST, password: TMP, phone: '', roles: p.roles, subjects: p.subjects, department: p.department, designations: p.designations, ...more }, root); await names(p); };
 
+const saveStaff = ({ id, ...p }) => fire.setDoc(fire.doc(fb.db, 'staffRoster', id), { role: 'teacher', subjects: [], department: '', headOf: [], classTeacher: '', schoolEmail: '', uid: '', ...p });
+
 /* people and classes */
 for (const [name, grade, room] of C.CLASSES) { const t = C.TEACHERS.find((x) => x.classTeacher === name); await lms.saveClass({ id: `grade${grade}-${name.toLowerCase()}`, name, grade, room, classTeacherUid: t ? C.uidOf(t.u) : '', classTeacherName: t?.name || '' }, root); }
 const classOf = (name) => list('classes').find((c) => c.name === name);
@@ -19,8 +21,8 @@ for (const t of C.TEACHERS) await make(t);
 let no = 2701; for (const l of [...C.LEARNERS, ...C.LRC]) { const c = classOf(l.className); await make(l, { classId: c.id, className: c.name, grade: c.grade, admissionNo: `OSS${no++}`, gender: l.gender, boarder: l.boarder }); await lms.saveLearnerSubjects({ ...read(`learners/${C.uidOf(l.u)}`), id: C.uidOf(l.u) }, C.SUBJECTS_OF[l.className], root); }
 for (const p of C.PARENTS) await make(p, { linkedLearnerIds: p.children.map(C.uidOf) });
 const learner = (u) => ({ ...read(`learners/${C.uidOf(u)}`), id: C.uidOf(u), uid: C.uidOf(u) }), inClass = (name) => [...C.LEARNERS, ...C.LRC].filter((l) => l.className === name).map((l) => learner(l.u));
-for (const t of [C.PRINCIPAL, ...C.TEACHERS]) await staff.savePerson({ id: t.name.toLowerCase().replace(/^mr /, '').replace(/\s+/g, '-'), name: t.name, subjects: t.subjects, department: t.department || '', headOf: (t.designations || []).map((d) => d.department), classTeacher: t.classTeacher || '', uid: C.uidOf(t.u), schoolEmail: '' });
-await staff.savePerson(C.NEW_TEACHER); await fire.setDoc(fire.doc(fb.db, 'staffCodes', 'DEMACDE2'), {}); { const made = await staff.makeCodes([{ ...C.NEW_TEACHER, role: 'teacher', headOf: [] }], 'DEMACDE2'); const code = Object.values(made)[0]; await fire.setDoc(fire.doc(fb.db, 'staffCodes', 'DEMACDE2'), read(`staffCodes/${code}`)); await fire.deleteDoc(fire.doc(fb.db, 'staffCodes', code)); }
+for (const t of [C.PRINCIPAL, ...C.TEACHERS]) await saveStaff({ id: t.name.toLowerCase().replace(/^mr /, '').replace(/\s+/g, '-'), name: t.name, subjects: t.subjects, department: t.department || '', headOf: (t.designations || []).map((d) => d.department), classTeacher: t.classTeacher || '', uid: C.uidOf(t.u), schoolEmail: '' });
+await saveStaff(C.NEW_TEACHER); await fire.setDoc(fire.doc(fb.db, 'staffCodes', 'DEMACDE2'), {}); { const made = await staff.makeCodes([{ ...C.NEW_TEACHER, role: 'teacher', headOf: [] }], 'DEMACDE2'); const code = Object.values(made)[0]; await fire.setDoc(fire.doc(fb.db, 'staffCodes', 'DEMACDE2'), read(`staffCodes/${code}`)); await fire.deleteDoc(fire.doc(fb.db, 'staffCodes', code)); }
 globalThis.__fakeUid = () => 'demo-first-sign-in'; await staff.createStartLogin(TMP, null, root);
 
 /* timetables: a cycle of seven days, eight periods */
