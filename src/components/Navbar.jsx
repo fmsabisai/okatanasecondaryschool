@@ -15,7 +15,8 @@ const PUBLIC_LINKS = [
   { to: '/board', label: 'Board' },
   { to: '/hostel', label: 'Hostel' },
   { to: '/extra-curricular', label: 'Activities' },
-  { to: '/gallery', label: 'Gallery & Tour' }
+  { to: '/gallery', label: 'Gallery' },
+  { to: '/guide', label: 'Guide' }
 ];
 
 /** The official Okatana Secondary School crest (public/logo.png). `size` is the rendered height in pixels. */

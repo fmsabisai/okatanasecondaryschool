@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { askAssistant, loadKnowledgeBase, onAssistantStatus } from '../services/ragService.js';
+import { Link, useLocation } from 'react-router-dom';
 import HelperStage from './helper/HelperStage.jsx';
 import { useTyping } from './helper/useTyping.js';
 
 const SUGGESTIONS = [
+  'How do I enter marks?',
   'How do I sign in to the portal?',
   'Which grades does the school offer?',
   'How do parents see the marks?',
@@ -29,6 +31,7 @@ const pause = (time) => new Promise((resolve) => { window.setTimeout(resolve, ti
 function Extras({ message }) {
   return (
     <>
+      {message.link && <Link className="bubble__link" to={message.link.to}>{message.link.label}</Link>}
       {message.contact && (
         <div className="bubble__contact">
           <a href={`tel:${message.contact.phone.replace(/\s+/g, '')}`}>Call {message.contact.phone}</a>
@@ -91,6 +94,17 @@ export default function RAGChatWidget() {
 
   useEffect(() => onAssistantStatus(setStatus), []);
 
+  // On a phone the chat would cover the page that an answer leads to.
+  const { pathname } = useLocation();
+  useEffect(() => { if (window.matchMedia('(max-width: 700px)').matches) setOpen(false); }, [pathname]);
+
+  // The guide opens the chat with its own button.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener('ask-tate-pasi', show);
+    return () => window.removeEventListener('ask-tate-pasi', show);
+  }, []);
+
   // Says hello once in a visit, and not in the portal, where people work.
   useEffect(() => {
     if (window.location.pathname.startsWith('/portal')) return undefined;
@@ -124,7 +138,8 @@ export default function RAGChatWidget() {
 
   const send = async (text) => {
     const question = text.trim();
-    if (!question || thinking || typing) return;
+    if (!question || thinking) return;
+    if (typing) typed(typing); // who asks does not have to wait for the end of the last answer
     setInput('');
     setMessages((current) => [...current, { id: nextId(), from: 'user', text: question }]);
     setThinking(true);
@@ -200,7 +215,7 @@ export default function RAGChatWidget() {
               maxLength={500}
               aria-label="Your question"
             />
-            <button type="submit" className="button button--small" disabled={!input.trim() || thinking || Boolean(typing)}>
+            <button type="submit" className="button button--small" disabled={!input.trim() || thinking}>
               Ask
             </button>
           </form>

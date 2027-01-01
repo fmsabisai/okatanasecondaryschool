@@ -72,6 +72,9 @@ export default function Footer() {
             <li>
               <Link to="/portal/login">Teacher, learner &amp; parent login</Link>
             </li>
+            <li>
+              <Link to="/guide">Guide with videos and pictures</Link>
+            </li>
             <li className="footer__muted">Accounts are issued by the principal's office.</li>
             {online !== null && (
               <li className="footer__online">

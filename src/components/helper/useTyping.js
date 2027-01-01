@@ -49,5 +49,6 @@ export function useTyping(text, { voice, onDone, off = false }) {
     return () => { cancelAnimationFrame(handle); if (voice) voice.current = 0; };
   }, [text, off, voice]);
 
+  if (off) return [text, true, () => {}]; // also when it is switched off halfway
   return [text.slice(0, count), count >= text.length, () => { skip.current = true; }];
 }

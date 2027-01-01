@@ -25,6 +25,7 @@ const TeacherPortal = lazy(() => import('./pages/portals/TeacherPortal.jsx'));
 const LearnerPortal = lazy(() => import('./pages/portals/LearnerPortal.jsx'));
 const ParentPortal = lazy(() => import('./pages/portals/ParentPortal.jsx'));
 const HostelPortal = lazy(() => import('./pages/portals/HostelPortal.jsx'));
+const Guide = lazy(() => import('./pages/public/Guide.jsx'));
 const BoardPage = lazy(() => import('./pages/public/BoardPage.jsx'));
 
 const PAGE_TITLES = {
@@ -36,6 +37,7 @@ const PAGE_TITLES = {
   '/staff': 'Staff Directory · Okatana Secondary School',
   '/lrc': 'Learner Representative Council · Okatana Secondary School',
   '/gallery': 'Gallery & Campus Tour · Okatana Secondary School',
+  '/guide': 'Guide · Okatana Secondary School',
   '/board': 'School Board · Okatana Secondary School',
   '/portal/login': 'Portal Login · Okatana Secondary School'
 };
@@ -43,6 +45,7 @@ const PAGE_TITLES = {
 function ScrollAndTitle() {
   const location = useLocation();
   useEffect(() => {
+    if (location.hash && location.pathname.startsWith('/guide/')) return;
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
     document.title = PAGE_TITLES[location.pathname] || 'Okatana Secondary School Portal';
   }, [location.pathname]);
@@ -141,6 +144,8 @@ export default function App() {
             <Route path="/lrc" element={<LRCPage />} />
             <Route path="/gallery" element={<GalleryTour />} />
             <Route path="/board" element={<BoardPage />} />
+            <Route path="/guide" element={<Guide />} />
+            <Route path="/guide/:id" element={<Guide />} />
 
             <Route path="/portal" element={<PortalRedirect />} />
             <Route path="/portal/login" element={<Login />} />

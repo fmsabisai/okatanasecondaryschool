@@ -27,6 +27,9 @@ export function usePortalSection(defaultSection) {
  * sections: [{ id, label, badge, group }]. A group name is printed above its first section.
  * Every portal gets the Live chat section here, right after Messages.
  */
+/** The part of the guide for each role. */
+const READER = { principal: 'principal', admin: 'principal', teacher: 'teacher', hostel: 'hostel', hostel_staff: 'hostel', parent: 'parent', learner: 'learner' };
+
 export default function PortalShell({ title, sections: own, active, onSelect, children, headerExtra, wide = false, bare = false }) {
   const live = useLiveRooms();
   const after = own.findIndex((section) => section.id === 'messages') + 1 || Math.max(1, own.length - 1);
@@ -71,6 +74,7 @@ export default function PortalShell({ title, sections: own, active, onSelect, ch
             </React.Fragment>
           ))}
         </nav>
+        <NavLink className="portal__help" to={`/guide?for=${READER[roles.find((role) => READER[role])] || 'all'}`}>Guide and videos</NavLink>
       </aside>
       <section className={`portal__content ${wide ? 'portal__content--wide' : ''}`}>
         <header className={bare && active !== 'chat' ? 'sr-only' : 'portal__header'}>

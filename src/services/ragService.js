@@ -19,6 +19,7 @@
  *      source. No text is generated, so the assistant cannot invent facts.
  */
 
+import { guideAnswer } from '../data/guide.js';
 import { lms } from './lmsService.js';
 
 const MODEL_ID = 'Xenova/all-MiniLM-L6-v2';
@@ -430,6 +431,9 @@ export async function askAssistant(question) {
   if (THANKS_PATTERN.test(trimmed)) {
     return { answered: true, reason: 'thanks', text: "You're welcome. Is there anything else about Okatana Secondary School I can help with?", sources: [] };
   }
+
+  const shown = guideAnswer(trimmed);
+  if (shown) return shown;
 
   await loadKnowledgeBase();
   if (tokenize(trimmed).length === 0) {
