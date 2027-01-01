@@ -25,18 +25,20 @@ import HubFrame from '../../components/HubFrame.jsx';
 import { useSearchParams } from 'react-router-dom';
 import SubmissionAttachments from '../../components/SubmissionAttachments.jsx';
 import SubjectGroupsManager from './admin/SubjectGroupsManager.jsx';
+import DepartmentPage from './teacher/DepartmentPage.jsx';
+import AccountSecurity from '../../components/AccountSecurity.jsx';
 import { matchClassToken } from '../../services/timetableParser.js';
 
 const SECTIONS = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'hub:home', label: 'Planning overview', group: 'Teacher Hub' },
   { id: 'hub:classes', label: 'My subject classes', group: 'Teacher Hub' },
-  { id: 'hub:lessons', label: 'Lesson plans', group: 'Teacher Hub' },
   { id: 'hub:activities', label: 'Activities & memorandums', group: 'Teacher Hub' },
   { id: 'hub:assessments', label: 'Assessment & marks', group: 'Teacher Hub' },
   { id: 'hub:records', label: 'Assessment record sheets', group: 'Teacher Hub' },
   { id: 'hub:syllabuses', label: 'Syllabuses', group: 'Teacher Hub' },
   { id: 'hub:settings', label: 'School year & signature', group: 'Teacher Hub' },
+  { id: 'department', label: 'My department', group: 'Department', only: 'head' },
   { id: 'activities', label: 'Tasks & online grading', group: 'Class work' },
   { id: 'gradebook', label: 'Live gradebook', group: 'Class work' },
   { id: 'attendance', label: 'Attendance', group: 'Class work' },
@@ -49,7 +51,7 @@ const SECTIONS = [
 ];
 
 /** The menu item of each page of Teacher Hub: a single class belongs to My subject classes, and so on. */
-const HUB_MENU = { class: 'classes', lesson: 'lessons', activity: 'activities', syllabus: 'syllabuses' };
+const HUB_MENU = { class: 'classes', activity: 'activities', syllabus: 'syllabuses' };
 
 // ===========================================================================
 // Dashboard
@@ -335,6 +337,8 @@ function ActivityGrading({ activity, actor, onClose }) {
     });
   }, [activity.id, activity.mode]);
 
+  // The principal approves the own marks by saving them.
+  const own = actor.roles.includes('principal');
   const rowValue = (learnerId) => {
     const grade = grades[learnerId];
     const draft = drafts[learnerId];
@@ -415,7 +419,7 @@ function ActivityGrading({ activity, actor, onClose }) {
         entries: dirty.map((learner) => ({ learner: { uid: learner.id, fullName: learner.fullName }, ...rowValue(learner.id) }))
       });
       setDrafts({});
-      setMessage(`${dirty.length} mark(s) saved. The principal sees them now; learners and parents see them after the principal approves.`);
+      setMessage(`${dirty.length} mark(s) saved. ${own ? 'Learners and parents see them now.' : 'The principal sees them now; learners and parents see them after the principal approves.'}`);
     } catch (error) {
       setProblem(friendlyAuthError(error));
     } finally {
@@ -482,7 +486,7 @@ function ActivityGrading({ activity, actor, onClose }) {
       ) : Object.values(grades).some((grade) => grade.released !== true) ? (
         <p className="muted small">Marks that are new or changed wait for the principal. Learners and parents see them after the approval.</p>
       ) : Object.keys(grades).length > 0 ? (
-        <p className="muted small">The principal approved these marks. Learners and parents see them.</p>
+        <p className="muted small">{own ? 'You are the principal, so your marks need no other approval.' : 'The principal approved these marks.'} Learners and parents see them.</p>
       ) : null}
 
       {learners === null ? (
@@ -1174,6 +1178,7 @@ function TeacherMessages({ activities, classes, actor }) {
 // ===========================================================================
 
 export function TeacherProfile({ actor, profile, showSubjects = true }) {
+  const principal = (profile.roles || [profile.role]).includes('principal');
   const [staffProfile, setStaffProfile] = useState(null);
   const [form, setForm] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -1186,9 +1191,8 @@ export function TeacherProfile({ actor, profile, showSubjects = true }) {
     if (staffProfile !== null && form === null) {
       setForm({
         displayName: (staffProfile && staffProfile.displayName) || profile.displayName,
-        position: (staffProfile && staffProfile.position) || 'Teacher',
-        department: (staffProfile && staffProfile.department) || '',
-        subjects: (staffProfile && staffProfile.subjects) || profile.subjects || [],
+        position: (staffProfile && staffProfile.position) || (principal ? 'Principal' : 'Teacher'),
+        subjects: (principal && profile.subjects) || (staffProfile && staffProfile.subjects) || profile.subjects || [],
         qualifications: (staffProfile && staffProfile.qualifications) || '',
         bio: (staffProfile && staffProfile.bio) || '',
         photoURL: (staffProfile && staffProfile.photoURL) || '',
@@ -1205,8 +1209,8 @@ export function TeacherProfile({ actor, profile, showSubjects = true }) {
     setProblem('');
     try {
       const photoURL = form.photoURL;
-      await lms.saveStaffProfile(actor.uid, { ...form, photoURL, uid: actor.uid, email: profile.email }, actor);
-      await authRepository.updateOwnProfile({ displayName: form.displayName, photoURL });
+      await lms.saveStaffProfile(actor.uid, { ...form, photoURL, uid: actor.uid, email: profile.schoolEmail ?? profile.email }, actor);
+      await authRepository.updateOwnProfile({ displayName: form.displayName, photoURL, ...(principal ? { subjects: form.subjects } : {}) });
       setMessage('Profile saved. The public staff directory shows it now.');
     } catch (error) {
       setProblem(friendlyAuthError(error));
@@ -1254,9 +1258,11 @@ export function TeacherProfile({ actor, profile, showSubjects = true }) {
       <Field label="Position">
         <input value={form.position} onChange={(event) => setForm({ ...form, position: event.target.value })} />
       </Field>
-      <Field label="Department">
-        <input value={form.department} onChange={(event) => setForm({ ...form, department: event.target.value })} />
-      </Field>
+      {showSubjects && (
+        <Field label="Department" hint="The principal’s office sets the department.">
+          <input readOnly value={(profile.headOf || []).join(', ') || profile.department || staffProfile?.department || 'Not set yet'} />
+        </Field>
+      )}
       <Field label="Qualifications" hint="e.g. B.Ed (Hons) Mathematics, University of Namibia">
         <input value={form.qualifications} onChange={(event) => setForm({ ...form, qualifications: event.target.value })} />
       </Field>
@@ -1328,7 +1334,7 @@ function TeacherSubjectGroups({ classes, actor, profile }) {
     <div className="stack">
       {mySubjects.length === 0 && (
         <Alert tone="warning">
-          Your subjects are not recorded on your account yet, so every subject is listed. Ask the school office to record the subjects you teach.
+          Your subjects are not recorded on your account yet, so every subject is listed. {(profile.roles || [profile.role]).includes('principal') ? 'Tick them under My profile.' : 'Ask the school office to record the subjects you teach.'}
         </Alert>
       )}
       <SubjectGroupsManager
@@ -1367,10 +1373,11 @@ export default function TeacherPortal() {
   const inHub = section === 'hub';
   const hubPage = params.get('page') || 'home';
   const select = (id) => (id.startsWith('hub:') ? setParams({ section: 'hub', page: id.slice(4) }) : setSection(id));
-  const sections = SECTIONS.map((item) => (item.id === 'dashboard' && pending.length ? { ...item, badge: pending.length } : item));
+  const heads = profile.headOf || [];
+  const sections = SECTIONS.filter((item) => item.only !== 'head' || heads.length).map((item) => (item.id === 'dashboard' && pending.length ? { ...item, badge: pending.length } : item));
 
   return (
-    <PortalShell title="Teacher Hub" sections={sections} active={inHub ? `hub:${HUB_MENU[hubPage.split('/')[0]] || hubPage.split('/')[0]}` : section} onSelect={select} wide={inHub} bare={inHub}>
+    <PortalShell title="Teacher Hub" sections={sections} active={inHub ? (hubPage.startsWith('approvals') ? 'department' : `hub:${HUB_MENU[hubPage.split('/')[0]] || hubPage.split('/')[0]}`) : section} onSelect={select} wide={inHub} bare={inHub}>
       {inHub && <HubFrame page={hubPage} />}
       {section === 'dashboard' && <TeacherDashboard activities={activities} pending={pending} classes={classes} actor={actor} onOpenActivity={openActivity} />}
       {section === 'activities' && (
@@ -1383,6 +1390,7 @@ export default function TeacherPortal() {
           setOpenActivityId={setOpenActivityId}
         />
       )}
+      {section === 'department' && heads.length > 0 && <DepartmentPage departments={heads} onOpenSheets={(id) => select(`hub:approvals/${id}`)} />}
       {section === 'gradebook' && <LiveGradebook activities={activities} classes={classes} />}
       {section === 'attendance' && <AttendanceRegister classes={classes} actor={actor} />}
       {section === 'notices' && <TeacherNotices classes={classes} actor={actor} />}
@@ -1399,7 +1407,12 @@ export default function TeacherPortal() {
       )}
       {section === 'subjects' && <TeacherSubjectGroups classes={classes} actor={actor} profile={profile} />}
       {section === 'live' && <LiveUpdatesManager actor={actor} />}
-      {section === 'profile' && <TeacherProfile actor={actor} profile={profile} />}
+      {section === 'profile' && (
+        <div className="stack">
+          <TeacherProfile actor={actor} profile={profile} />
+          <AccountSecurity />
+        </div>
+      )}
     </PortalShell>
   );
 }

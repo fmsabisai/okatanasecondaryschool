@@ -41,6 +41,7 @@ import {
 import { auth, db, DATA_BACKEND, createSecondaryApp, releaseSecondaryApp } from './firebase.js';
 import { createRestAuthRepository } from './rest/restAuthRepository.js';
 import { subjectGroupId } from './lmsService.js';
+import { addressesFor, syncSignIn, usesInventedAddress, hideAddress, rememberShared } from './usernames.js';
 
 import {
   ROLES,
@@ -51,7 +52,9 @@ import {
   validateRoles,
   rolesLabel,
   staffTypeFor,
-  designationLabel
+  designationLabel,
+  mayTeach,
+  headOf
 } from './roles.js';
 
 export { ROLES, ROLE_LABELS, ROLE_HOME } from './roles.js';
@@ -63,7 +66,7 @@ function isStaffRoleSet(roles) {
 }
 
 /** Public staff-directory card derived from an account. */
-function staffProfileRecord({ uid, displayName, email, roles, designations = [], subjects = [], position, department }) {
+export function staffProfileRecord({ uid, displayName, email, schoolEmail, roles, designations = [], subjects = [], position, department }) {
   const titles = designations.map(designationLabel);
   const mainTitle =
     position ||
@@ -71,20 +74,22 @@ function staffProfileRecord({ uid, displayName, email, roles, designations = [],
   return {
     uid,
     displayName,
-    email,
+    // The public card shows the address of the school. An own Google address for the recovery of the
+    // password is nobody else's business, so it never comes here.
+    email: schoolEmail === undefined ? email : schoolEmail,
     position: mainTitle,
     department: department || (designations.find((designation) => designation.department) || {}).department || '',
     designations,
     staffType: staffTypeFor(roles, designations),
-    subjects: roles.includes(ROLES.TEACHER) ? subjects : [],
+    subjects: mayTeach(roles) ? subjects : [],
     sortOrder: roles.includes(ROLES.PRINCIPAL) ? 0 : designations.some((designation) => designation.title === 'Deputy Principal') ? 10 : designations.some((designation) => designation.title === 'Head of Department') ? 50 : 500,
     updatedAt: serverTimestamp()
   };
 }
 
 const FRIENDLY_ERRORS = {
-  'auth/invalid-credential': 'The email address or password is incorrect.',
-  'auth/wrong-password': 'The email address or password is incorrect.',
+  'auth/invalid-credential': 'The username, email address or password is incorrect.',
+  'auth/wrong-password': 'The username, email address or password is incorrect.',
   'auth/user-not-found': 'No account exists for that email address. Accounts are created by the school office.',
   'auth/invalid-email': 'That email address is not valid.',
   'auth/user-disabled': 'This account has been disabled. Please contact the school office.',
@@ -116,7 +121,7 @@ function normalizeTimestamps(data) {
   return result;
 }
 
-function auditRecord(actor, type, summary, details) {
+export function auditRecord(actor, type, summary, details) {
   return {
     type,
     summary,
@@ -199,8 +204,20 @@ export function createFirebaseAuthRepository() {
       };
     },
 
-    async signIn(email, password) {
-      const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+    /** With an email address or a username. */
+    async signIn(name, password) {
+      const addresses = await addressesFor(name);
+      let credential;
+      for (let index = 0; !credential; index += 1) {
+        try {
+          credential = await signInWithEmailAndPassword(auth, addresses[index], password);
+        } catch (error) {
+          // A recovery address that was confirmed in the meantime is the second one.
+          if (!addresses[index + 1] || !['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(error.code)) throw error;
+        }
+      }
+      rememberShared(name, password);
+      await syncSignIn(credential.user);
       try {
         await updateDoc(doc(db, 'users', credential.user.uid), { lastLoginAt: serverTimestamp() });
       } catch (error) {
@@ -213,8 +230,12 @@ export function createFirebaseAuthRepository() {
       await firebaseSignOut(auth);
     },
 
-    async sendPasswordReset(email) {
-      await sendPasswordResetEmail(auth, email.trim());
+    /** Returns what may be shown of the address the link went to. */
+    async sendPasswordReset(name) {
+      const addresses = (await addressesFor(name)).filter((address) => !usesInventedAddress(address));
+      if (!addresses.length) throw new Error('No Google email was added to this username, so a link cannot be sent. Speak to the principal’s office: they can let you start again.');
+      for (const address of addresses) await sendPasswordResetEmail(auth, address);
+      return name.includes('@') ? name.trim() : addresses.map(hideAddress).join(' or ');
     },
 
     async sendVerificationEmail() {
@@ -362,7 +383,8 @@ export function createFirebaseAuthRepository() {
           gender: input.gender || ''
         });
       }
-      if (roles.includes(ROLES.TEACHER)) userRecord.subjects = input.subjects || [];
+      if (mayTeach(roles)) userRecord.subjects = input.subjects || [];
+      if (isStaffRoleSet(roles)) Object.assign(userRecord, { headOf: headOf(designations), department: input.department || headOf(designations)[0] || '' });
       if (roles.includes(ROLES.PARENT)) userRecord.linkedLearnerIds = input.linkedLearnerIds || [];
       batch.set(doc(db, 'users', uid), userRecord);
 
@@ -467,8 +489,11 @@ export function createFirebaseAuthRepository() {
         roles,
         role: primaryRole(roles),
         designations,
+        headOf: headOf(designations),
         updatedAt: serverTimestamp()
       };
+      const department = (changes.department ?? target.department) || headOf(designations)[0] || '';
+      if (isStaffRoleSet(roles)) update.department = department;
       if (roles.includes(ROLES.DISABLED) && !previousRoles.includes(ROLES.DISABLED)) {
         update.rolesBeforeDisable = previousRoles;
       }
@@ -488,11 +513,12 @@ export function createFirebaseAuthRepository() {
               uid: target.uid,
               displayName: changes.displayName || target.displayName,
               email: target.email,
+              schoolEmail: target.schoolEmail,
               roles,
               designations,
               subjects: changes.subjects || target.subjects || [],
               position: changes.position,
-              department: changes.department
+              department
             }),
             visible: true
           },
@@ -581,6 +607,8 @@ export function createFirebaseAuthRepository() {
       if (allowed.displayName) {
         await updateProfile(auth.currentUser, { displayName: allowed.displayName });
       }
+      // The principal decides on the subjects of everybody, so also on the own ones.
+      if (changes.subjects !== undefined) allowed.subjects = changes.subjects;
       await updateDoc(doc(db, 'users', auth.currentUser.uid), { ...allowed, updatedAt: serverTimestamp() });
     }
   };

@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+import { portalsFor } from '../../services/roles.js';
 import { useSession } from '../../context/SessionContext.jsx';
 import { authRepository, friendlyAuthError, ROLE_HOME, validatePassword } from '../../services/authService.js';
 import { Alert, Field, Spinner } from '../../components/ui.jsx';
 import { SchoolCrest } from '../../components/Navbar.jsx';
 
 export default function Login() {
-  const { status, role, profile } = useSession();
+  const { status, role, roles, profile } = useSession();
   const location = useLocation();
   const [mode, setMode] = useState('signin');
   const [email, setEmail] = useState('');
@@ -27,7 +28,7 @@ export default function Login() {
   if (status === 'loading') return <Spinner label="Checking your account" />;
   if (status === 'signedIn' && profile && ROLE_HOME[role]) {
     const from = location.state && location.state.from;
-    const target = from && from.startsWith(ROLE_HOME[role]) ? from : ROLE_HOME[role];
+    const target = from && portalsFor(roles).some((portal) => from.startsWith(portal.path)) ? from : ROLE_HOME[role];
     return <Navigate to={target} replace />;
   }
 
@@ -55,14 +56,10 @@ export default function Login() {
     setBusy(true);
     setProblem('');
     try {
-      await authRepository.sendPasswordReset(email);
-      setMessage(`If an account exists for ${email}, a password reset link has been sent. Check your inbox and spam folder.`);
+      const address = await authRepository.sendPasswordReset(email);
+      setMessage(`A link to choose a new password was sent to ${address}, if that address belongs to an account. Look in the inbox and in the spam folder.`);
     } catch (error) {
-      if (error.code === 'auth/user-not-found') {
-        setMessage(`If an account exists for ${email}, a password reset link has been sent. Check your inbox and spam folder.`);
-      } else {
-        setProblem(friendlyAuthError(error));
-      }
+      setProblem(error.code === 'auth/invalid-credential' ? 'There is no account with that username. Check the spelling, or type your email address.' : friendlyAuthError(error));
     } finally {
       setBusy(false);
     }
@@ -132,8 +129,8 @@ export default function Login() {
 
         {mode === 'signin' && (
           <form onSubmit={handleSignIn} className="form-grid">
-            <Field label="Email address">
-              <input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            <Field label="Username or email address">
+              <input autoComplete="username" autoCapitalize="none" spellCheck={false} required value={email} onChange={(event) => setEmail(event.target.value)} />
             </Field>
             <Field label="Password">
               <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} />
@@ -141,14 +138,14 @@ export default function Login() {
             <button type="submit" className="button button--block" disabled={busy}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
-            <p className="muted small">Accounts are created by the principal's office. There is no public sign-up.</p>
+            <p className="muted small">Teachers sign in the first time with the username and default password that the principal's office gives out, and then make their own. Other accounts are created by the office.</p>
           </form>
         )}
 
         {mode === 'reset' && (
           <form onSubmit={handleReset} className="form-grid">
-            <Field label="Email address" hint="We will email you a link to choose a new password.">
-              <input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
+            <Field label="Username or email address" hint="A link to choose a new password is sent to your email address. Teachers: to the Google email you added.">
+              <input autoComplete="username" autoCapitalize="none" spellCheck={false} required value={email} onChange={(event) => setEmail(event.target.value)} />
             </Field>
             <button type="submit" className="button button--block" disabled={busy}>
               {busy ? 'Sending…' : 'Send reset link'}

@@ -8,6 +8,7 @@ import { lms } from '../../services/lmsService.js';
 import { genderLabel, designationLabel } from '../../services/roles.js';
 import { downloadCsv, timeAgo } from '../../utils/exportHelper.js';
 import { LiveUpdatesManager } from './PrincipalDashboard.jsx';
+import AccountSecurity from '../../components/AccountSecurity.jsx';
 import { TeacherProfile } from './TeacherPortal.jsx';
 import { HostelDuty, HostelIncidents, HostelLeave, HostelRollCall, HostelRooms, HostelToday, useHostel } from './hostel/HostelDesk.jsx';
 
@@ -233,7 +234,12 @@ export default function HostelPortal() {
         />
       )}
       {section === 'live' && <LiveUpdatesManager actor={actor} />}
-      {section === 'profile' && <TeacherProfile actor={actor} profile={profile} showSubjects={false} />}
+      {section === 'profile' && (
+        <div className="stack">
+          <TeacherProfile actor={actor} profile={profile} showSubjects={false} />
+          <AccountSecurity />
+        </div>
+      )}
     </PortalShell>
   );
 }

@@ -9,9 +9,12 @@ import HubFrame from '../../components/HubFrame.jsx';
 import ChatPanel from '../../components/ChatPanel.jsx';
 import MarksApproval, { waitingActivities } from './principal/MarksApproval.jsx';
 import TeachingOverview from './principal/TeachingOverview.jsx';
+import StaffAccounts from './principal/StaffAccounts.jsx';
+import AccountSecurity from '../../components/AccountSecurity.jsx';
+import { staffAccounts } from '../../services/staffAccounts.js';
 import { HostelForManagement } from './hostel/HostelDesk.jsx';
 import { authRepository, friendlyAuthError, ROLE_LABELS, ROLES } from '../../services/authService.js';
-import { rolesOf, rolesLabel, GENDERS } from '../../services/roles.js';
+import { rolesOf, rolesLabel, isTeaching, GENDERS } from '../../services/roles.js';
 import AccountsManager, { AccountEditor } from './admin/AccountsManager.jsx';
 import { LrcManager, BoardManager } from './admin/LrcBoardManagers.jsx';
 import TimetableImport from './admin/TimetableImport.jsx';
@@ -33,6 +36,7 @@ const SECTIONS = [
   { id: 'hostel', label: 'Hostel', group: 'Hostel' },
   { id: 'messages', label: 'Messages', group: 'Contact' },
   { id: 'audit', label: 'Audit log', group: 'School', only: 'principal' },
+  { id: 'staff', label: 'Teacher accounts', group: 'School' },
   { id: 'accounts', label: 'Accounts', group: 'School' },
   { id: 'classes', label: 'Classes & subjects', group: 'School' },
   { id: 'lrc', label: 'LRC', group: 'School' },
@@ -40,7 +44,8 @@ const SECTIONS = [
   { id: 'notices', label: 'Announcements', group: 'School' },
   { id: 'timetables', label: 'Timetables', group: 'School' },
   { id: 'content', label: 'Website content', group: 'Website' },
-  { id: 'knowledge', label: 'Assistant knowledge', group: 'Website' }
+  { id: 'knowledge', label: 'Assistant knowledge', group: 'Website' },
+  { id: 'signin', label: 'My password & username', group: 'Me' }
 ];
 
 const NOTICE_CATEGORIES = ['General', 'Academic', 'Admissions', 'Examinations', 'Sports', 'Hostel', 'LRC', 'Events', 'Parents'];
@@ -66,7 +71,7 @@ const AUDIT_GROUPS = [
 // ===========================================================================
 
 function Overview({ users, learners, pending, audit, activities, showFeed }) {
-  const teachers = users.filter((user) => rolesOf(user).includes(ROLES.TEACHER));
+  const teachers = users.filter(isTeaching);
   const parents = users.filter((user) => rolesOf(user).includes(ROLES.PARENT));
   const seenIds = useRef(new Set());
   const [freshIds, setFreshIds] = useState(new Set());
@@ -1345,17 +1350,19 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
 
   const [sheets, setSheets] = useState([]);
   useEffect(() => (isPrincipalMode ? lms.subscribeWaitingSheets(setSheets, () => setSheets([])) : undefined), [isPrincipalMode]);
+  const [claims, setClaims] = useState([]);
+  useEffect(() => staffAccounts.subscribeClaims(setClaims, () => setClaims([])), []);
   const [params] = useSearchParams();
   const page = params.get('page') || '';
 
   const toApprove = sheets.length + waitingActivities(activities).length;
-  const badges = { overview: pending.length, approvals: toApprove };
+  const badges = { overview: pending.length, approvals: toApprove, staff: claims.length };
   const sections = SECTIONS.filter((item) => isPrincipalMode || item.only !== 'principal').map((item) => (badges[item.id] ? { ...item, badge: badges[item.id] } : item));
   // The management can write to everybody with an account.
   const contacts = useMemo(
     () =>
       users
-        .filter((user) => user.uid !== actor.uid && !(user.roles || [user.role]).includes('disabled'))
+        .filter((user) => user.uid !== actor.uid && !rolesOf(user).some((role) => ['disabled', 'starter', 'pending'].includes(role)))
         .map((user) => ({ uid: user.uid, name: user.displayName || user.email, role: (user.roles || [user.role])[0], context: rolesLabel(user.roles || [user.role]) }))
         .sort((a, b) => a.name.localeCompare(b.name)),
     [users, actor.uid]
@@ -1376,6 +1383,8 @@ export default function PrincipalDashboard({ mode = 'principal' }) {
         <ChatPanel me={{ uid: actor.uid, name: actor.displayName, role: isPrincipalMode ? 'principal' : 'admin' }} contacts={contacts} emptyHint="Choose a teacher, parent, learner or other staff member to write to." />
       )}
       {section === 'audit' && isPrincipalMode && <AuditLog audit={audit} />}
+      {section === 'staff' && <StaffAccounts users={users} classes={classes} claims={claims} actor={actor} onManage={setManaging} />}
+      {section === 'signin' && <AccountSecurity />}
       {section === 'accounts' && (
         <AccountsManager
           users={users}

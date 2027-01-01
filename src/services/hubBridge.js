@@ -21,7 +21,7 @@ const revive = (value) => {
 const at = (path) => doc(db, ...path.split('/'));
 const record = (snapshot) => ({ ...snapshot.data(), id: snapshot.id });
 
-/** person: { uid, name, email, roles, subjects } */
+/** person: { uid, name, email, roles, subjects, department, headOf } */
 export function createHubBridge(person) {
   const open = new Set();
   return {

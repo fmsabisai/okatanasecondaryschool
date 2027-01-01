@@ -15,8 +15,10 @@
  */
 
 import { initializeApp, getApps, deleteApp } from 'firebase/app';
-import { getAuth, browserLocalPersistence, setPersistence } from 'firebase/auth';
+import { connectAuthEmulator, getAuth, browserLocalPersistence, setPersistence } from 'firebase/auth';
 import {
+  connectFirestoreEmulator,
+  getFirestore,
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
@@ -59,6 +61,14 @@ function createFirestore() {
 }
 
 export const db = createFirestore();
+
+// Only for tests/accounts.mjs, which runs the real account functions against the emulators.
+const EMULATORS = import.meta.env.VITE_EMULATORS === '1';
+function useEmulators(ofAuth, ofDb) {
+  connectAuthEmulator(ofAuth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(ofDb, '127.0.0.1', 8080);
+}
+if (EMULATORS) useEmulators(auth, db);
 export const rtdb = getDatabase(app);
 
 /**
@@ -88,7 +98,9 @@ export async function initAnalytics() {
  */
 export function createSecondaryApp() {
   const name = `provisioning-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  return initializeApp(firebaseConfig, name);
+  const secondary = initializeApp(firebaseConfig, name);
+  if (EMULATORS) useEmulators(getAuth(secondary), getFirestore(secondary));
+  return secondary;
 }
 
 export async function releaseSecondaryApp(secondaryApp) {

@@ -967,6 +967,8 @@ export function createFirebaseLmsRepository() {
         const problem = validateMark(mark, activity.maxMark);
         if (problem) throw new Error(problem);
       }
+      // The principal's own marks need nobody else's approval: the families see them at once.
+      const released = (actor.roles || [actor.role]).includes('principal') && activity.teacherId === actor.uid;
       const numericMark = absent ? null : Number(mark);
       const percentage = absent ? null : percentageOf(numericMark, activity.maxMark);
 
@@ -989,7 +991,8 @@ export function createFirebaseLmsRepository() {
         maxMark: Number(activity.maxMark),
         teacherId: actor.uid,
         teacherName: actor.displayName || actor.email,
-        released: false,
+        released,
+        ...(released ? { releasedAt: serverTimestamp() } : {}),
         updatedAt: serverTimestamp()
       };
 
@@ -1012,7 +1015,8 @@ export function createFirebaseLmsRepository() {
         feedback: gradeRecord.feedback,
         teacherId: actor.uid,
         teacherName: gradeRecord.teacherName,
-        released: false,
+        released,
+        ...(released ? { releasedAt: serverTimestamp() } : {}),
         recordedAt: serverTimestamp()
       };
 
@@ -1029,13 +1033,12 @@ export function createFirebaseLmsRepository() {
         batch.update(submissionRef, {
           status: 'graded',
           gradedAt: serverTimestamp(),
-          released: false,
+          released,
           // the learner can open this document, so the mark is added when it is approved
-          mark: deleteField(),
-          feedback: deleteField()
+          ...(released ? { mark: numericMark, maxMark: gradeRecord.maxMark, feedback: gradeRecord.feedback } : { mark: deleteField(), feedback: deleteField() })
         });
       }
-      batch.update(doc(db, 'activities', activity.id), { lastGradedAt: serverTimestamp() });
+      batch.update(doc(db, 'activities', activity.id), { lastGradedAt: serverTimestamp(), ...(released ? { releasedAt: serverTimestamp(), reviewNote: '' } : {}) });
       batch.set(
         doc(collection(db, 'auditLogs')),
         auditEntry(actor, previous ? 'grade.changed' : 'grade.recorded', summary, {
@@ -1160,6 +1163,14 @@ export function createFirebaseLmsRepository() {
     },
 
     /** For the principal: what each teacher has prepared in Teacher Hub this year. */
+    /** The classes and record sheets of the departments somebody is head of. */
+    async getDepartmentOverview(departments, year) {
+      const load = async (name) =>
+        (await Promise.all(departments.map(async (item) => (await getDocs(query(collection(db, name), where('department', '==', item)))).docs.map(docToPlain)))).flat().filter((item) => item.year === year);
+      const [classes, sheets] = await Promise.all(['hubClasses', 'recordSheets'].map(load));
+      return { classes, sheets };
+    },
+
     async getTeachingOverview(year) {
       const count = async (name, owner) => (await getCountFromServer(query(collection(db, name), where('owner', '==', owner)))).data().count;
       const [classes, sheets] = await Promise.all(
@@ -1167,7 +1178,7 @@ export function createFirebaseLmsRepository() {
       );
       const owners = [...new Set(classes.map((item) => item.owner))];
       const counts = Object.fromEntries(
-        await Promise.all(owners.map(async (owner) => [owner, { schemes: await count('hubSchemes', owner), plans: await count('hubPlans', owner), activities: await count('hubActivities', owner), assess: await count('hubAssess', owner) }]))
+        await Promise.all(owners.map(async (owner) => [owner, { schemes: await count('hubSchemes', owner), activities: await count('hubActivities', owner), assess: await count('hubAssess', owner) }]))
       );
       return { classes, sheets, counts };
     },

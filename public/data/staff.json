@@ -1,0 +1,398 @@
+{
+ "source": "https://okatanass.com/staff.html and academics.html, 1 January 2027",
+ "people": [
+  {
+   "id": "nsundano-robert",
+   "name": "Nsundano Robert",
+   "role": "teacher",
+   "subjects": [],
+   "department": "Social Science and Commerce",
+   "headOf": [
+    "Social Science and Commerce"
+   ],
+   "classTeacher": "",
+   "schoolEmail": "nrobert@okatanass.com"
+  },
+  {
+   "id": "angela-ekandjo",
+   "name": "Angela Ekandjo",
+   "role": "teacher",
+   "subjects": [],
+   "department": "Languages",
+   "headOf": [
+    "Languages"
+   ],
+   "classTeacher": "",
+   "schoolEmail": "aekandjo@okatanass.com"
+  },
+  {
+   "id": "aino-iindongo",
+   "name": "Aino Iindongo",
+   "role": "teacher",
+   "subjects": [],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [
+    "Mathematics and Natural Sciences"
+   ],
+   "classTeacher": "",
+   "schoolEmail": "aiindongo@okatanass.com"
+  },
+  {
+   "id": "ndapunikwa-abisai",
+   "name": "Ndapunikwa Abisai",
+   "role": "teacher",
+   "subjects": [
+    "Computer Science"
+   ],
+   "department": "",
+   "headOf": [],
+   "classTeacher": "",
+   "schoolEmail": "nabisai@okatanass.com"
+  },
+  {
+   "id": "justina-anyala",
+   "name": "Justina Anyala",
+   "role": "teacher",
+   "subjects": [
+    "Oshindonga"
+   ],
+   "department": "Languages",
+   "headOf": [],
+   "classTeacher": "9E",
+   "schoolEmail": "janyala@okatanass.com"
+  },
+  {
+   "id": "gotlieb-ashipala",
+   "name": "Gotlieb Ashipala",
+   "role": "teacher",
+   "subjects": [
+    "English"
+   ],
+   "department": "Languages",
+   "headOf": [],
+   "classTeacher": "",
+   "schoolEmail": "gashipala@okatanass.com"
+  },
+  {
+   "id": "leophelia-caparros",
+   "name": "Leophelia Caparros",
+   "role": "teacher",
+   "subjects": [
+    "Life Science",
+    "Physical Science"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "",
+   "schoolEmail": "lcaparros@okatanass.com"
+  },
+  {
+   "id": "selma-gideon",
+   "name": "Selma Gideon",
+   "role": "teacher",
+   "subjects": [
+    "Technical Studies",
+    "Technical Drawing",
+    "Metalwork"
+   ],
+   "department": "",
+   "headOf": [],
+   "classTeacher": "9B",
+   "schoolEmail": "sgideon@okatanass.com"
+  },
+  {
+   "id": "petrina-haitamba",
+   "name": "Petrina Haitamba",
+   "role": "teacher",
+   "subjects": [
+    "English"
+   ],
+   "department": "Languages",
+   "headOf": [],
+   "classTeacher": "11C",
+   "schoolEmail": "phaitamba@okatanass.com"
+  },
+  {
+   "id": "veronika-iipumbu",
+   "name": "Veronika Iipumbu",
+   "role": "teacher",
+   "subjects": [
+    "Entrepreneurship",
+    "Geography"
+   ],
+   "department": "Social Science and Commerce",
+   "headOf": [],
+   "classTeacher": "8A",
+   "schoolEmail": "viipumbu@okatanass.com"
+  },
+  {
+   "id": "efraim-ismael",
+   "name": "Efraim Ismael",
+   "role": "teacher",
+   "subjects": [
+    "Mathematics"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "11E",
+   "schoolEmail": "eismael@okatanass.com"
+  },
+  {
+   "id": "loini-johannes",
+   "name": "Loini Johannes",
+   "role": "teacher",
+   "subjects": [
+    "Biology",
+    "Home Economics"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "10B",
+   "schoolEmail": "ljohannes@okatanass.com"
+  },
+  {
+   "id": "julia-shikongo",
+   "name": "Julia Shikongo",
+   "role": "teacher",
+   "subjects": [
+    "Technical Studies",
+    "Woodwork"
+   ],
+   "department": "",
+   "headOf": [],
+   "classTeacher": "8B",
+   "schoolEmail": "jshikongo@okatanass.com"
+  },
+  {
+   "id": "paulinus-kakelo",
+   "name": "Paulinus Kakelo",
+   "role": "teacher",
+   "subjects": [
+    "Physical Science"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "9C",
+   "schoolEmail": "pkakelo@okatanass.com"
+  },
+  {
+   "id": "douglas-kambinda",
+   "name": "Douglas Kambinda",
+   "role": "teacher",
+   "subjects": [
+    "Physics",
+    "Biology",
+    "Chemistry"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "AS",
+   "schoolEmail": "dkambinda@okatanass.com"
+  },
+  {
+   "id": "helaria-kamhulu",
+   "name": "Helaria Kamhulu",
+   "role": "teacher",
+   "subjects": [
+    "Fashion and Fabrics",
+    "Home Economics"
+   ],
+   "department": "",
+   "headOf": [],
+   "classTeacher": "",
+   "schoolEmail": "hkamhulu@okatanass.com"
+  },
+  {
+   "id": "theo-kandume",
+   "name": "Theo Kandume",
+   "role": "teacher",
+   "subjects": [
+    "English",
+    "Oshindonga"
+   ],
+   "department": "Languages",
+   "headOf": [],
+   "classTeacher": "10D",
+   "schoolEmail": "tkandume@okatanass.com"
+  },
+  {
+   "id": "hosea-makili",
+   "name": "Hosea Makili",
+   "role": "teacher",
+   "subjects": [
+    "Mathematics",
+    "Biology"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "11A",
+   "schoolEmail": "hmakili@okatanass.com"
+  },
+  {
+   "id": "lukas-mbenge",
+   "name": "Lukas Mbenge",
+   "role": "teacher",
+   "subjects": [
+    "History",
+    "Oshindonga"
+   ],
+   "department": "Social Science and Commerce",
+   "headOf": [],
+   "classTeacher": "11B",
+   "schoolEmail": "lmbenge@okatanass.com"
+  },
+  {
+   "id": "petronela-milunga",
+   "name": "Petronela Milunga",
+   "role": "teacher",
+   "subjects": [
+    "Life Skills"
+   ],
+   "department": "",
+   "headOf": [],
+   "classTeacher": "",
+   "schoolEmail": "pmilunga@okatanass.com"
+  },
+  {
+   "id": "herta-nabot",
+   "name": "Herta Nabot",
+   "role": "teacher",
+   "subjects": [
+    "English",
+    "Fashion and Fabrics"
+   ],
+   "department": "Languages",
+   "headOf": [],
+   "classTeacher": "",
+   "schoolEmail": "hnabot@okatanass.com"
+  },
+  {
+   "id": "auguste-negongo",
+   "name": "Auguste Negongo",
+   "role": "teacher",
+   "subjects": [
+    "Oshindonga"
+   ],
+   "department": "Languages",
+   "headOf": [],
+   "classTeacher": "9A",
+   "schoolEmail": "anegongo@okatanass.com"
+  },
+  {
+   "id": "frans-nelongo",
+   "name": "Frans Nelongo",
+   "role": "teacher",
+   "subjects": [
+    "History",
+    "Development Studies"
+   ],
+   "department": "Social Science and Commerce",
+   "headOf": [],
+   "classTeacher": "11D",
+   "schoolEmail": "fnelongo@okatanass.com"
+  },
+  {
+   "id": "paskali-nelumbu",
+   "name": "Paskali Nelumbu",
+   "role": "teacher",
+   "subjects": [
+    "Agriculture",
+    "Life Science"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "",
+   "schoolEmail": "pnelumbu@okatanass.com"
+  },
+  {
+   "id": "calvin-shamu",
+   "name": "Calvin Shamu",
+   "role": "teacher",
+   "subjects": [
+    "Life Skills"
+   ],
+   "department": "",
+   "headOf": [],
+   "classTeacher": "",
+   "schoolEmail": "cshamu@okatanass.com"
+  },
+  {
+   "id": "mahevo-shigwedha",
+   "name": "Mahevo Shigwedha",
+   "role": "teacher",
+   "subjects": [
+    "Physics",
+    "Physical Science"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "10A",
+   "schoolEmail": "mshigwedha@okatanass.com"
+  },
+  {
+   "id": "loini-shimwetheleni",
+   "name": "Loini Shimwetheleni",
+   "role": "teacher",
+   "subjects": [
+    "Mathematics"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "10C",
+   "schoolEmail": "lshimwetheleni@okatanass.com"
+  },
+  {
+   "id": "hileni-shiningayamwe",
+   "name": "Hileni Shiningayamwe",
+   "role": "teacher",
+   "subjects": [
+    "Geography",
+    "Development Studies"
+   ],
+   "department": "Social Science and Commerce",
+   "headOf": [],
+   "classTeacher": "9D",
+   "schoolEmail": "hshiningayamwe@okatanass.com"
+  },
+  {
+   "id": "loide-shiweda",
+   "name": "Loide Shiweda",
+   "role": "teacher",
+   "subjects": [
+    "Accounting",
+    "Entrepreneurship"
+   ],
+   "department": "Social Science and Commerce",
+   "headOf": [],
+   "classTeacher": "8E",
+   "schoolEmail": "lshiweda@okatanass.com"
+  },
+  {
+   "id": "lusia-silvanus",
+   "name": "Lusia Silvanus",
+   "role": "teacher",
+   "subjects": [
+    "Biology",
+    "Life Science"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "8D",
+   "schoolEmail": "lsilvanus@okatanass.com"
+  },
+  {
+   "id": "aili-uugulu",
+   "name": "Aili Uugulu",
+   "role": "teacher",
+   "subjects": [
+    "Chemistry",
+    "Mathematics",
+    "Physics"
+   ],
+   "department": "Mathematics and Natural Sciences",
+   "headOf": [],
+   "classTeacher": "8C",
+   "schoolEmail": "luugulu@okatanass.com"
+  }
+ ]
+}

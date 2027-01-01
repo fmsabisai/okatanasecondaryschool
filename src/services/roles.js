@@ -18,7 +18,10 @@ export const ROLES = {
   HOSTEL: 'hostel',
   PARENT: 'parent',
   LEARNER: 'learner',
-  DISABLED: 'disabled'
+  DISABLED: 'disabled',
+  // Two steps on the way to a staff account (see staffAccounts.js). Neither gives any rights.
+  STARTER: 'starter', // the shared first sign-in, default_teacher
+  PENDING: 'pending' // somebody who made an own username and waits for the principal's office
 };
 
 export const ROLE_LABELS = {
@@ -28,13 +31,15 @@ export const ROLE_LABELS = {
   hostel: 'Hostel staff',
   parent: 'Parent / Guardian',
   learner: 'Learner',
-  disabled: 'Disabled'
+  disabled: 'Disabled',
+  starter: 'First sign-in of teachers',
+  pending: 'Waiting to be confirmed'
 };
 
 export const ROLE_DESCRIPTIONS = {
-  principal: 'Everything an administrator can do, plus the audit log, the live teacher activity feed and appointing administrators.',
+  principal: 'Everything an administrator and a teacher can do (own marks need nobody else’s approval), plus the audit log, the live teacher activity feed and appointing administrators.',
   admin: 'Manages accounts, classes, LRC, school board, announcements, timetables and website content on behalf of the principal.',
-  teacher: 'Activities, marks, attendance, class notices and messages with parents.',
+  teacher: 'Subject classes, record sheets, activities, marks, attendance, class notices and messages with parents.',
   hostel: 'Boarders list, hostel announcements and messages with boarders’ parents.',
   parent: 'Family Hub: linked children’s timetable, results, tasks, attendance and messages with their teachers.',
   learner: 'Family Hub: own timetable, results, tasks, attendance, notices and messages with their teachers.'
@@ -44,7 +49,7 @@ export const ROLE_DESCRIPTIONS = {
 export const PORTALS = [
   { role: 'principal', path: '/portal/principal', label: "Principal's Hub" },
   { role: 'admin', path: '/portal/admin', label: 'Administration' },
-  { role: 'teacher', path: '/portal/teacher', label: 'Teacher Hub' },
+  { role: 'teacher', path: '/portal/teacher', label: 'Teacher Hub', also: ['principal'] },
   { role: 'hostel', path: '/portal/hostel', label: 'Hostel Hub' },
   { role: 'parent', path: '/portal/parent', label: 'Family Hub (parent)' },
   { role: 'learner', path: '/portal/learner', label: 'Family Hub (learner)' }
@@ -53,7 +58,7 @@ export const PORTALS = [
 export const ROLE_HOME = PORTALS.reduce((map, portal) => {
   map[portal.role] = portal.path;
   return map;
-}, {});
+}, { starter: '/portal/start', pending: '/portal/start' });
 
 /** Roles held by an account. Older accounts that only have a single `role` field are supported. */
 export function rolesOf(profile) {
@@ -71,6 +76,16 @@ export function isManager(profile) {
   return roles.includes(ROLES.PRINCIPAL) || roles.includes(ROLES.ADMIN);
 }
 
+/** People who can have subjects: teachers, and the principal, who can do everything a teacher does. */
+export function mayTeach(roles) {
+  return (roles || []).includes(ROLES.TEACHER) || (roles || []).includes(ROLES.PRINCIPAL);
+}
+
+/** Teachers, and a principal who has subjects. */
+export function isTeaching(profile) {
+  return hasRole(profile, ROLES.TEACHER) || (hasRole(profile, ROLES.PRINCIPAL) && (profile.subjects || []).length > 0);
+}
+
 /** The highest-ranking role, used as the account's main label and default portal. */
 export function primaryRole(roles) {
   if (!roles || roles.length === 0) return '';
@@ -84,7 +99,7 @@ export function portalsFor(roles) {
   // Learners and parents share one portal, so list each portal path once.
   const seen = new Set();
   return PORTALS.filter((portal) => {
-    if (!roles.includes(portal.role) || seen.has(portal.path)) return false;
+    if (![portal.role, ...(portal.also || [])].some((role) => roles.includes(role)) || seen.has(portal.path)) return false;
     seen.add(portal.path);
     return true;
   });
@@ -133,13 +148,26 @@ export const DESIGNATION_GROUPS = [
 /** Designations that need a department, e.g. "Head of Department — Languages". */
 export const DESIGNATIONS_WITH_DEPARTMENT = ['Head of Department', 'Subject Head'];
 
-export const DEPARTMENTS = [
-  'Languages',
-  'Mathematics and Natural Sciences',
-  'Social Science and Commerce',
-  'Technical and Vocational',
-  'Life Skills and Physical Education'
+/** The departments of the school, as on okatanass.com. */
+export const DEPARTMENTS = ['Languages', 'Mathematics and Natural Sciences', 'Social Science and Commerce'];
+
+/** Subjects that clearly belong to a department. The same list is in the hub (editions/okatana/js/departments.js). */
+const DEPARTMENT_RULES = [
+  ['Mathematics and Natural Sciences', /math|physics|physical sci|chemi|biolog|life sci|natural sci|agric/i],
+  ['Social Science and Commerce', /geograph|histor|development|account|entrepren|business|commerc|^econom|social|religio/i],
+  ['Languages', /english|oshi|language|literature|reading|afrikaans|german|french|portuguese/i]
 ];
+
+/** '' for a subject such as Computer Science: the office then chooses the department of the teacher. */
+export function departmentOf(subject) {
+  const rule = DEPARTMENT_RULES.find((item) => item[1].test(subject || ''));
+  return rule ? rule[0] : '';
+}
+
+/** The departments a person is head of, from the positions given by the principal's office. */
+export function headOf(designations) {
+  return [...new Set((designations || []).filter((item) => item.title === 'Head of Department' && item.department).map((item) => item.department))];
+}
 
 export function designationLabel(designation) {
   if (!designation) return '';

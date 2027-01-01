@@ -14,8 +14,10 @@ import {
   designationLabel,
   genderLabel,
   portfolioLabel,
-  validateRoles
+  validateRoles,
+  mayTeach
 } from '../../../services/roles.js';
+import { usesInventedAddress } from '../../../services/usernames.js';
 import { timeAgo } from '../../../utils/exportHelper.js';
 import { generatePassword } from './accountTools.js';
 
@@ -87,6 +89,19 @@ export function DesignationPicker({ value, onChange }) {
         </button>
       </div>
     </fieldset>
+  );
+}
+
+function DepartmentPicker({ value, onChange }) {
+  return (
+    <Field label="Department">
+      <select value={value} onChange={(event) => onChange(event.target.value)}>
+        <option value="">None</option>
+        {[...new Set([...DEPARTMENTS, ...(value ? [value] : [])])].map((name) => (
+          <option key={name}>{name}</option>
+        ))}
+      </select>
+    </Field>
   );
 }
 
@@ -177,6 +192,7 @@ const BLANK_ACCOUNT = {
   password: '',
   designations: [],
   subjects: [],
+  department: '',
   position: '',
   classId: '',
   admissionNo: '',
@@ -284,7 +300,12 @@ export function CreateAccountForm({ classes, learners, actor }) {
           <Field label="Title shown on the website (optional)" hint="Leave empty to use the first position, e.g. “Hostel Matron”.">
             <input value={form.position} onChange={(event) => set('position', event.target.value)} />
           </Field>
-          {form.roles.includes(ROLES.TEACHER) && <SubjectPicker value={form.subjects} onChange={(value) => set('subjects', value)} />}
+          {mayTeach(form.roles) && (
+            <>
+              <DepartmentPicker value={form.department} onChange={(value) => set('department', value)} />
+              <SubjectPicker value={form.subjects} onChange={(value) => set('subjects', value)} />
+            </>
+          )}
         </>
       )}
 
@@ -720,6 +741,7 @@ export function AccountEditor({ user, users, learners, classes, portfolios, acto
     roles: roles.filter((role) => role !== ROLES.DISABLED),
     designations: user.designations || [],
     subjects: user.subjects || [],
+    department: user.department || '',
     position: '',
     phone: user.phone || ''
   });
@@ -749,7 +771,7 @@ export function AccountEditor({ user, users, learners, classes, portfolios, acto
       () =>
         authRepository.saveAccount(
           user,
-          { roles: draft.roles, designations: draft.designations, subjects: draft.subjects, phone: draft.phone, position: draft.position || undefined },
+          { roles: draft.roles, designations: draft.designations, subjects: draft.subjects, department: draft.department, phone: draft.phone, position: draft.position || undefined },
           actor
         ),
       'Account saved.'
@@ -764,7 +786,7 @@ export function AccountEditor({ user, users, learners, classes, portfolios, acto
           <Avatar name={user.displayName} photoURL={user.photoURL} size={56} />
           <div>
             <strong>{user.displayName}</strong>
-            <span className="muted small block">{user.email}</span>
+            <span className="muted small block">{[user.username, usesInventedAddress(user.email) ? 'no Google email for a forgotten password' : user.email].filter(Boolean).join(' · ')}</span>
             <span className="small">
               {roles.map((role) => (
                 <span key={role} className="tag">
@@ -811,7 +833,12 @@ export function AccountEditor({ user, users, learners, classes, portfolios, acto
             <Field label="Title shown on the website (optional)" hint="Leave empty to keep the current title.">
               <input value={draft.position} disabled={locked} onChange={(event) => setDraft({ ...draft, position: event.target.value })} />
             </Field>
-            {draft.roles.includes(ROLES.TEACHER) && <SubjectPicker value={draft.subjects} onChange={(value) => setDraft({ ...draft, subjects: value })} />}
+            {mayTeach(draft.roles) && (
+              <>
+                <DepartmentPicker value={draft.department} onChange={(value) => setDraft({ ...draft, department: value })} />
+                <SubjectPicker value={draft.subjects} onChange={(value) => setDraft({ ...draft, subjects: value })} />
+              </>
+            )}
             <div className="span-all">
               <button type="button" className="button" onClick={saveStaff} disabled={busy || locked}>
                 Save roles and positions

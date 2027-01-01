@@ -22,7 +22,7 @@ export default function HubFrame({ page, title = 'Teacher Hub' }) {
 
   useEffect(() => {
     const make = window.__okatanaHubTest || createHubBridge; // the preview of the developer has no database
-    const bridge = make({ uid: actor.uid, name: actor.displayName || actor.email, email: actor.email, roles, subjects: profile?.subjects || [] });
+    const bridge = make({ uid: actor.uid, name: actor.displayName || actor.email, email: actor.email, roles, subjects: profile?.subjects || [], department: profile?.department || '', headOf: profile?.headOf || [] });
     window.okatanaHub = bridge;
     setBridged(true);
     return () => {

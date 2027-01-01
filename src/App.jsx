@@ -18,6 +18,7 @@ const StaffDirectory = lazy(() => import('./pages/public/StaffDirectory.jsx'));
 const LRCPage = lazy(() => import('./pages/public/LRCPage.jsx'));
 const GalleryTour = lazy(() => import('./pages/public/GalleryTour.jsx'));
 const Login = lazy(() => import('./pages/portals/Login.jsx'));
+const StaffStart = lazy(() => import('./pages/portals/StaffStart.jsx'));
 const PrincipalDashboard = lazy(() => import('./pages/portals/PrincipalDashboard.jsx'));
 const TeacherPortal = lazy(() => import('./pages/portals/TeacherPortal.jsx'));
 const LearnerPortal = lazy(() => import('./pages/portals/LearnerPortal.jsx'));
@@ -141,6 +142,8 @@ export default function App() {
 
             <Route path="/portal" element={<PortalRedirect />} />
             <Route path="/portal/login" element={<Login />} />
+            {/* Teachers who sign in for the first time, or wait for the principal's office. */}
+            <Route path="/portal/start" element={<StaffStart />} />
             <Route
               path="/portal/principal/*"
               element={
@@ -168,7 +171,7 @@ export default function App() {
             <Route
               path="/portal/teacher/*"
               element={
-                <ProtectedRoute roles={[ROLES.TEACHER]}>
+                <ProtectedRoute roles={[ROLES.TEACHER, ROLES.PRINCIPAL]}>
                   <TeacherPortal />
                 </ProtectedRoute>
               }

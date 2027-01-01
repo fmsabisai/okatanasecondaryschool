@@ -7,7 +7,8 @@ rules_version = '2';
 //   Older accounts that only have the single `role` field are still understood.
 //   Roles: principal, admin, teacher, hostel, parent, learner, disabled.
 //
-//   principal  everything, including the audit log and appointing administrators
+//   principal  everything, including the audit log and appointing administrators, and
+//              everything a teacher does; the principal's own marks need no other approval
 //   admin      day-to-day management on behalf of the principal (accounts, classes,
 //              LRC, school board, announcements, website content) but cannot create,
 //              change or remove principal or administrator accounts and cannot read
@@ -19,8 +20,13 @@ rules_version = '2';
 //   learner    their own records
 //   (learners and parents use the same Student & Family portal in the app)
 //
-//   Designations (Head of Department, Hostel Matron, ...) are descriptive and do not
-//   grant permissions. These rules always read the users document, so a change of
+//   starter    the shared first sign-in of the teachers (default_teacher): may only take a
+//              name from the list of teachers
+//   pending    made an own username and password, waits for the principal's office; no rights
+//
+//   Designations (Hostel Matron, Senior Teacher, ...) are descriptive and do not grant
+//   permissions. A Head of Department also has `headOf`, the departments whose classes and
+//   record sheets the person can look at (not change). These rules always read the users document, so a change of
 //   role takes effect immediately.
 
 service cloud.firestore {
@@ -65,8 +71,23 @@ service cloud.firestore {
       return isPrincipal() || isAdmin();
     }
 
+    // The principal does everything a teacher does.
     function isTeacher() {
-      return hasRole('teacher');
+      return hasRole('teacher') || isPrincipal();
+    }
+
+    // Somebody of the school. Signing in alone is not enough: the shared first sign-in and
+    // accounts that are not confirmed yet are signed in too.
+    function isMember() {
+      return signedIn() && myRoles().hasAny(['principal', 'admin', 'teacher', 'hostel', 'parent', 'learner']);
+    }
+
+    function isStarter() {
+      return hasRole('starter');
+    }
+
+    function headsDepartment(department) {
+      return hasRole('teacher') && department != '' && department in get(userPath(uid())).data.get('headOf', []);
     }
 
     function isHostelStaff() {
@@ -165,6 +186,10 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fieldNames);
     }
 
+    function changes(fieldName) {
+      return resource.data.get(fieldName, null) != request.resource.data.get(fieldName, null);
+    }
+
     // ---------- First principal bootstrap ----------
     // The very first principal account is created from the "First-time setup"
     // tab on the login page. It is allowed exactly once: the bootstrap document
@@ -193,6 +218,17 @@ service cloud.firestore {
           && request.resource.data.role == 'principal'
           && !exists(/databases/$(database)/documents/config/bootstrap)
           && getAfter(/databases/$(database)/documents/config/bootstrap).data.principalUid == uid()
+        )
+        // A teacher who took a name with the shared first sign-in: an account without rights.
+        || (
+          signedIn()
+          && uid() == userId
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'username', 'displayName', 'role', 'roles', 'rosterId', 'schoolEmail', 'createdAt'])
+          && request.resource.data.uid == userId
+          && request.resource.data.role == 'pending'
+          && request.resource.data.roles == ['pending']
+          && request.resource.data.email == request.auth.token.email
+          && get(/databases/$(database)/documents/staffClaims/$(request.resource.data.rosterId)).data.uid == userId
         );
 
       allow update: if isPrincipal()
@@ -200,10 +236,57 @@ service cloud.firestore {
         || (
           signedIn()
           && uid() == userId
-          && changedOnly(['displayName', 'phone', 'photoURL', 'updatedAt', 'lastLoginAt'])
+          && !hasRole('starter')
+          && changedOnly(['displayName', 'phone', 'photoURL', 'updatedAt', 'lastLoginAt', 'username', 'email', 'schoolEmail'])
+          // Only the address this person really signs in with, and only a username that is theirs.
+          && (!changes('email') || request.resource.data.email == request.auth.token.email)
+          && (!changes('schoolEmail') || request.resource.data.schoolEmail == resource.data.get('email', ''))
+          && (!changes('username') || getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid())
         );
 
       allow delete: if isPrincipal();
+    }
+
+    // The sign-in page looks up the address of one username. Nobody can list the names.
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if isManager();
+      allow create, update: if (
+          isManager()
+          || (
+            signedIn()
+            && name.matches('^[a-z][a-z0-9._-]{2,29}$')
+            && !name.matches('^default.*')
+            && (resource == null || resource.data.uid == uid())
+            && request.resource.data.keys().hasOnly(['uid', 'email', 'pending'])
+            && request.resource.data.uid == uid()
+            && (request.resource.data.email == request.auth.token.email || (resource != null && !changes('email')))
+            && getAfter(userPath(uid())).data.get('username', '') == name
+          )
+        );
+      allow delete: if isManager() || (signedIn() && resource.data.uid == uid());
+    }
+
+    // The teachers of the school who may make an account with the shared first sign-in.
+    match /staffRoster/{personId} {
+      allow read: if isManager() || isStarter();
+      allow write: if isManager();
+    }
+
+    // Names that are taken and wait for the principal's office.
+    match /staffClaims/{personId} {
+      allow read: if isManager() || isStarter();
+      allow create: if isStarter()
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'name', 'at', 'recovery'])
+        && exists(/databases/$(database)/documents/staffRoster/$(personId))
+        && get(/databases/$(database)/documents/staffRoster/$(personId)).data.get('uid', '') == ''
+        && get(/databases/$(database)/documents/staffRoster/$(personId)).data.name == request.resource.data.name
+        && !exists(userPath(request.resource.data.uid));
+      allow delete: if isManager() || (isStarter() && !exists(userPath(resource.data.uid)));
+    }
+
+    match /config/startLogin {
+      allow read, write: if isManager();
     }
 
     // Public staff profile cards shown in the Staff Directory. Staff edit their own
@@ -238,7 +321,7 @@ service cloud.firestore {
     // Each teacher's own timetable, imported from the aSc teachers' timetables PDF.
     // Document id is the teacher's uid (or "name-..." for a teacher without an account).
     match /teacherTimetables/{teacherId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow write: if isManager();
     }
 
@@ -336,7 +419,7 @@ service cloud.firestore {
     // ---------- Activities, grades and submissions ----------
 
     match /activities/{activityId} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow create: if validActivityAudience(request.resource.data)
         && (isPrincipal() || (isTeacher() && request.resource.data.teacherId == uid()));
       allow update: if validActivityAudience(request.resource.data)
@@ -408,14 +491,7 @@ service cloud.firestore {
     }
 
     match /hubClasses/{id} {
-      allow read: if signedIn() && (isMine() || isPrincipal());
-      allow create: if staysMine();
-      allow update: if staysMine() && isMine();
-      allow delete: if signedIn() && isMine();
-    }
-
-    match /hubPlans/{id} {
-      allow read: if signedIn() && (isMine() || isPrincipal());
+      allow read: if signedIn() && (isMine() || isPrincipal() || headsDepartment(resource.data.department));
       allow create: if staysMine();
       allow update: if staysMine() && isMine();
       allow delete: if signedIn() && isMine();
@@ -465,9 +541,10 @@ service cloud.firestore {
     }
 
     // A term of a class as the teacher sent it to the principal. The teacher can send it again
-    // (which takes the approval back); only the principal approves or returns it.
+    // (which takes the approval back); only the principal approves or returns it. A sheet of the principal is sent and approved
+    // by the same person. The head of the department can look at it.
     match /recordSheets/{sheetId} {
-      allow read: if signedIn() && (isPrincipal() || isMine());
+      allow read: if signedIn() && (isPrincipal() || isMine() || headsDepartment(resource.data.department));
       allow create: if staysMine() && request.resource.data.state == 'submitted'
         && get(/databases/$(database)/documents/hubClasses/$(request.resource.data.classId)).data.owner == uid();
       allow update: if (staysMine() && isMine() && request.resource.data.state == 'submitted')
@@ -477,7 +554,7 @@ service cloud.firestore {
 
     // Dates of coming tests, for the learners and their parents. No marks.
     match /testDates/{id} {
-      allow read: if signedIn();
+      allow read: if isMember();
       allow create: if staysMine();
       allow update: if staysMine() && isMine();
       allow delete: if signedIn() && isMine();
@@ -573,7 +650,7 @@ service cloud.firestore {
 
     // The name and role that others see in the chat. It must agree with the account.
     match /chatCards/{userId} {
-      allow get: if signedIn();
+      allow get: if isMember();
       allow create, update: if signedIn() && uid() == userId
         && request.resource.data.keys().hasOnly(['name', 'role', 'detail'])
         && request.resource.data.role in myRoles()
@@ -598,7 +675,7 @@ service cloud.firestore {
     // ---------- Notices ----------
 
     match /notices/{noticeId} {
-      allow read: if resource.data.audience == 'public' || signedIn();
+      allow read: if resource.data.audience == 'public' || isMember();
       allow create: if isManager()
         || (
           isTeacher()
