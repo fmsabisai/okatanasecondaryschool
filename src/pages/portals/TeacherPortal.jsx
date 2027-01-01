@@ -1087,6 +1087,7 @@ function TeacherNotices({ classes, actor }) {
           <ul className="notice-list notice-list--compact">
             {notices.map((notice) => (
               <li key={notice.id} className="notice-card">
+<div>
                 <div className="notice-card__meta">
                   <span className="tag">{notice.className}</span>
                   <time>{timeAgo(notice.createdAt)}</time>
@@ -1096,7 +1097,8 @@ function TeacherNotices({ classes, actor }) {
                 <ConfirmButton className="button button--ghost button--small" onConfirm={() => lms.deleteNotice(notice, actor)}>
                   Remove
                 </ConfirmButton>
-              </li>
+</div>
+</li>
             ))}
           </ul>
         )}

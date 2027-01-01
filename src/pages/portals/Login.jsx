@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { portalsFor } from '../../services/roles.js';
+import { START_NAME, START_PASSWORD } from '../../services/usernames.js';
 import { useSession } from '../../context/SessionContext.jsx';
 import { authRepository, friendlyAuthError, ROLE_HOME, validatePassword } from '../../services/authService.js';
 import { Alert, Field, Spinner } from '../../components/ui.jsx';
@@ -161,7 +162,7 @@ export default function Login() {
             <button type="submit" className="button button--block" disabled={busy}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
-            {!isDemo && <p className="muted small">Teachers, the first time: sign in with the username and default password from the principal's office, and have the personal code from your email ready.{' '}
+            {!isDemo && <p className="muted small">Teachers, the first time: sign in with the username <b>{START_NAME}</b> and the password <b>{START_PASSWORD}</b>, and have the personal code from your email ready.{' '}
               <Link to="/guide/first-sign-in">Guide with a video and pictures</Link>
               . Other accounts are created by the office.</p>}
           </form>

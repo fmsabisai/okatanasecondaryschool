@@ -165,6 +165,7 @@ function HostelNotices({ actor }) {
           <ul className="notice-list notice-list--compact">
             {notices.map((notice) => (
               <li key={notice.id} className="notice-card">
+<div>
                 <div className="notice-card__meta">
                   <span className="tag">Hostel</span>
                   <time>{timeAgo(notice.createdAt)}</time>
@@ -179,7 +180,8 @@ function HostelNotices({ actor }) {
                     </ConfirmButton>
                   )}
                 </p>
-              </li>
+</div>
+</li>
             ))}
           </ul>
         )}

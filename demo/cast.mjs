@@ -7,8 +7,11 @@ const hod = (department) => [{ title: 'Head of Department', department }];
 export const TEACHERS = [
   ['Maria Ndeulita', ['Mathematics'], SCI, '8A'], ['Jonas Amadhila', ['Agriculture', 'Life Science'], SCI, '9B'], ['Hilma Kashuupulwa', ['English'], LANG, '10B', hod(LANG)], ['Petrus Endjala', ['Oshindonga'], LANG, ''],
   ['Saima Ngolo', ['Physics', 'Chemistry'], SCI, '11A', hod(SCI)], ['Tuli Hamata', ['Biology', 'Life Science'], SCI, ''], ['Simon Uushona', ['Geography', 'History'], SOC, '', hod(SOC)], ['Anna Kapolo', ['Accounting', 'Entrepreneurship'], SOC, ''],
-  ['David Nghipandulwa', ['Computer Science'], SCI, ''], ['Ester Shivute', ['Life Skills', 'Home Economics'], LANG, '']
+  ['David Nghipandulwa', ['Computer Science'], SCI, ''], ['Ester Shivute', ['Life Skills'], LANG, '']
 ].map(([name, subjects, department, classTeacher, designations = []], i) => ({ u: `demo.teacher${i + 1}`, name, subjects, department, classTeacher, designations, roles: ['teacher'] }));
+/* Worked at the demo school until a few days ago: her position is open and advertised. Somebody else left long ago, and the position was removed. */
+export const FORMER = { u: 'demo.former1', id: 'kauna-hamukwaya', name: 'Kauna Hamukwaya', subjects: ['Home Economics'], department: SCI, classTeacher: '' };
+export const REMOVED = { id: 'paulus-nangolo', name: 'Paulus Nangolo', role: 'office', subjects: [], department: '', classTeacher: '', designations: [{ title: 'Librarian' }] };
 /* A teacher without an account yet, to try the first sign-in with a personal code. */
 export const NEW_TEACHER = { id: 'lahja-mutumbulwa', name: 'Lahja Mutumbulwa', subjects: ['English', 'Oshindonga'], department: LANG, classTeacher: '', schoolEmail: 'demo@okatanass.com' };
 const L = (name, className, gender, boarder = false, lrc = '') => ({ name, className, gender, boarder, lrc, roles: ['learner'] });

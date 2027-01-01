@@ -417,10 +417,12 @@ export function LrcUpdates() {
         <ul className="notice-list notice-list--compact">
           {notices.map((notice) => (
             <li key={notice.id} className="notice-card">
+<div>
               <h3>{notice.title}</h3>
               <p className="notice-card__body">{notice.body}</p>
               <small className="muted">{timeAgo(notice.createdAt)}</small>
-            </li>
+</div>
+</li>
           ))}
         </ul>
       )}

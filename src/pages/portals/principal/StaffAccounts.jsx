@@ -5,7 +5,7 @@ import { ROLES } from '../../../services/roles.js';
 import { accountOf, showCode, staffAccounts } from '../../../services/staffAccounts.js';
 import { staffMail } from '../../../services/staffMail.js';
 import { printSlips, slipMessage } from '../../../utils/staffSlips.js';
-import { START_NAME, usesInventedAddress } from '../../../services/usernames.js';
+import { START_NAME, START_PASSWORD, usesInventedAddress } from '../../../services/usernames.js';
 import { asset } from '../../../utils/asset.js';
 import { timeAgo } from '../../../utils/exportHelper.js';
 
@@ -29,7 +29,7 @@ function StartLogin({ start, actor, run, busy }) {
         {start && <span className={`tag ${start.on ? 'tag--ok' : 'tag--warn'}`}>{start.on ? 'On' : 'Off'}</span>}
       </div>
       <p>
-        Every teacher signs in once with the username <strong>{START_NAME}</strong> and the default password, and then types the personal code from their email. The code opens only that teacher’s own card, so nobody can choose or change somebody else. Nothing of the school can be seen with the shared sign-in itself.
+        Every teacher signs in once with the username <strong>{START_NAME}</strong> and the default password <strong>{START_PASSWORD}</strong>, and then types the personal code from their email. The code opens only that teacher’s own card, so nobody can choose or change somebody else. Nothing of the school can be seen with the shared sign-in itself.
       </p>
       {(!start || change) && (
         <form className="toolbar" onSubmit={save}>
@@ -54,6 +54,7 @@ function StartLogin({ start, actor, run, busy }) {
           )}
         </div>
       )}
+      {change && <p className="muted small">The guide, the slips and the email say {START_PASSWORD}. If you choose another password here, tell the teachers yourself.</p>}
     </section>
   );
 }
@@ -107,6 +108,8 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage,
     return people.map((item) => ({ person: item, code: codeOf(item) || made[item.id] }));
   };
   const notMailed = without.filter((item) => item.schoolEmail && !mailedAt(item));
+  // With a code that was emailed before, and still without an account: they can get the same email once more.
+  const again = without.filter((item) => item.schoolEmail && mailedAt(item));
   /** Emails these codes, and says exactly who did not get one. list: [{ person, code }] */
   const mail = async (list) => {
     setProgress(0);
@@ -190,13 +193,18 @@ export default function StaffAccounts({ users, classes, claims, actor, onManage,
           <div className="section-head">
             <h2>Personal codes</h2>
             {notMailed.length > 0 && (
-              <ConfirmButton className="button button--small" confirmText={`Email ${notMailed.length} teachers their own code now?`} disabled={busy} onConfirm={() => run(async () => mail(await withCodes(notMailed)))}>
-                Email the codes to {notMailed.length} teachers
+              <ConfirmButton className="button button--small" confirmText={`Email ${notMailed.length === 1 ? 'one teacher' : `${notMailed.length} teachers`} their own code now?`} disabled={busy} onConfirm={() => run(async () => mail(await withCodes(notMailed)))}>
+                Email the {notMailed.length === 1 ? 'code to one teacher' : `codes to ${notMailed.length} teachers`}
+              </ConfirmButton>
+            )}
+            {again.length > 1 && (
+              <ConfirmButton className="button button--ghost button--small" confirmText={`Send the email again to ${again.length} teachers? Their codes stay the same.`} disabled={busy} onConfirm={() => run(async () => mail(await withCodes(again)))}>
+                Send the email again to {again.length} teachers
               </ConfirmButton>
             )}
           </div>
           <p>
-            Every teacher gets an email at their own okatanass.com address, with only their own code and the guide with pictures. The default password is not in the email: tell it to the teachers yourself, for example in a meeting.
+            Every teacher gets an email at their own okatanass.com address, with only their own code, the username and default password for the first sign-in, and the guide with pictures.
           </p>
           <ProgressBar value={progress} />
           <p className="muted small">

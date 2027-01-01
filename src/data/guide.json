@@ -1,1487 +1,2056 @@
 [
-  {
-    "id": "tour",
-    "role": "everybody",
-    "title": "The portal in one minute",
-    "about": "What it is, and who finds what.",
-    "chapters": [
-      {
-        "title": "One website for the whole school",
-        "phone": false,
-        "steps": [
-          {
-            "t": "This is the website of Okatana Secondary School. Everybody can read the notices, the timetables and the staff page.",
-            "img": "tour-1-1.webp",
-            "size": [
-              1040,
-              618
-            ]
-          },
-          {
-            "t": "Press Portal login to open your own pages.",
-            "img": "tour-1-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Each person has their own username and password. The portal knows who you are, and opens the right hub.",
-            "img": "tour-1-3.webp",
-            "size": [
-              1040,
-              618
-            ]
-          }
-        ],
-        "gif": "tour-1.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 203,
-        "start": 7.0
-      },
-      {
-        "title": "Teachers",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Teachers plan, give tasks, enter marks and take the attendance in one place: the Teacher Hub.",
-            "img": "tour-2-1.webp",
-            "size": [
-              1040,
-              618
-            ]
-          }
-        ],
-        "gif": "tour-2.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 32,
-        "start": 27.7
-      },
-      {
-        "title": "Parents and learners",
-        "phone": true,
-        "steps": [
-          {
-            "t": "Parents and learners open the Family Hub on their phone. They see marks, tasks, attendance and messages.",
-            "img": "tour-3-1.webp",
-            "size": [
-              620,
-              827
-            ]
-          }
-        ],
-        "gif": "tour-3.gif",
-        "gifSize": [
-          480,
-          724
-        ],
-        "gifKB": 31,
-        "start": 36.4
-      },
-      {
-        "title": "The principal",
-        "phone": false,
-        "steps": [
-          {
-            "t": "The principal sees the whole school, and approves the marks before the families get them.",
-            "img": "tour-4-1.webp",
-            "size": [
-              1040,
-              618
-            ]
-          }
-        ],
-        "gif": "tour-4.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 41,
-        "start": 45.7
-      }
+ {
+  "id": "tour",
+  "role": "everybody",
+  "title": "The portal in one minute",
+  "about": "What it is, and who finds what.",
+  "chapters": [
+   {
+    "title": "One website for the whole school",
+    "phone": false,
+    "steps": [
+     {
+      "t": "This is the website of Okatana Secondary School. Everybody can read the notices, the timetables and the staff page.",
+      "img": "tour-1-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     },
+     {
+      "t": "Press Portal login to open your own pages.",
+      "img": "tour-1-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Each person has their own username and password. The portal knows who you are, and opens the right hub.",
+      "img": "tour-1-3.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
     ],
-    "seconds": 60.4,
-    "videoKB": 5242
-  },
-  {
-    "id": "first-sign-in",
-    "role": "teacher",
-    "title": "The first sign-in of a teacher",
-    "about": "From the email with your code to your own account.",
-    "chapters": [
-      {
-        "title": "Find your code",
-        "phone": false,
-        "steps": [
-          {
-            "t": "The principal sends your personal code to your school email. Open the newest email from the school.",
-            "img": "first-sign-in-1-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Here is your code. It has eight letters and numbers, and it is only for you.",
-            "img": "first-sign-in-1-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "first-sign-in-1.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 200,
-        "start": 7.0
-      },
-      {
-        "title": "Make your own account",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Open the portal. For the first time, use the username default_teacher, and the default password that the principal told you.",
-            "img": "first-sign-in-2-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Press Sign in.",
-            "img": "first-sign-in-2-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Now type the personal code from your email.",
-            "img": "first-sign-in-2-3.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Press Continue.",
-            "img": "first-sign-in-2-4.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "The portal shows who you are. If the name is right, press yes. If it is somebody else, press no, and nothing is saved.",
-            "img": "first-sign-in-2-5.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Choose your own username, and a password that only you know. The three lines turn green when the password is good.",
-            "img": "first-sign-in-2-6.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Press Continue again.",
-            "img": "first-sign-in-2-7.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Add your Google email. If you ever forget your password, the link goes there.",
-            "img": "first-sign-in-2-8.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Make my account. That is all. Your Teacher Hub opens.",
-            "img": "first-sign-in-2-9.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "first-sign-in-2.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 510,
-        "start": 20.6
-      }
+    "gif": "tour-1.gif",
+    "gifSize": [
+     800,
+     542
     ],
-    "seconds": 70.9,
-    "videoKB": 6688
-  },
-  {
-    "id": "marks",
-    "role": "teacher",
-    "title": "From the mark book to the parent",
-    "about": "A teacher enters a topic task, a topic test, an investigation and a project in two subjects. Then we look at the phone of the parent.",
-    "chapters": [
-      {
-        "title": "Mathematics: give a topic task",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Maria teaches Mathematics in Grade 8A. She opens Tasks and online grading, and types the title of her topic task.",
-            "img": "marks-1-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "The type is topic task, and it is out of ten marks.",
-            "img": "marks-1-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Then she chooses the class, and presses Create activity.",
-            "img": "marks-1-3.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "marks-1.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 161,
-        "start": 7.0
-      },
-      {
-        "title": "Mathematics: four kinds of marks",
-        "phone": false,
-        "steps": [
-          {
-            "t": "The list of her class opens by itself.",
-            "img": "marks-2-1.webp",
-            "size": [
-              1040,
-              618
-            ]
-          },
-          {
-            "t": "Tangeni has nine out of ten. She types the mark, and a short comment for him and his parents.",
-            "img": "marks-2-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Save all. The marks are safe now.",
-            "img": "marks-2-3.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Back in the list of all her tasks, she presses Enter marks, next to the topic test.",
-            "img": "marks-2-4.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Fifteen out of twenty. If a learner was absent, she ticks Absent and does not type a zero.",
-            "img": "marks-2-5.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "The investigation works in the same way.",
-            "img": "marks-2-6.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Thirteen out of fifteen.",
-            "img": "marks-2-7.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "And the project, out of forty.",
-            "img": "marks-2-8.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Thirty three. The portal works out the percentages and the symbols by itself.",
-            "img": "marks-2-9.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "marks-2.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 785,
-        "start": 25.4
-      },
-      {
-        "title": "Agriculture: the second subject",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Jonas teaches Agriculture in the same class. He only sees his own subjects.",
-            "img": "marks-3-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Tangeni has eight out of ten in the topic task.",
-            "img": "marks-3-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "The topic test.",
-            "img": "marks-3-3.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Sixteen out of twenty.",
-            "img": "marks-3-4.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "The investigation.",
-            "img": "marks-3-5.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Twelve out of fifteen.",
-            "img": "marks-3-6.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "And the project.",
-            "img": "marks-3-7.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Twenty seven out of thirty, and a friendly comment.",
-            "img": "marks-3-8.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "marks-3.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 690,
-        "start": 76.9
-      },
-      {
-        "title": "The principal approves",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Families do not see these marks yet. First, the principal looks at them, under Approve marks.",
-            "img": "marks-4-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "He opens a list, and checks it.",
-            "img": "marks-4-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Everything is right. One press, and the learner and the parents can see the marks.",
-            "img": "marks-4-3.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "marks-4.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 195,
-        "start": 119.5
-      },
-      {
-        "title": "What the parent sees",
-        "phone": true,
-        "steps": [
-          {
-            "t": "Now we look at the phone of Frieda, the mother of Tangeni. The newest marks are on her first page.",
-            "img": "marks-5-1.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "She opens Test results and feedback.",
-            "img": "marks-5-2.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "She presses Tests and tasks, to see every single mark.",
-            "img": "marks-5-3.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "Here is Agriculture: the topic task, the topic test, the investigation and the project, each with the comment of the teacher.",
-            "img": "marks-5-4.webp",
-            "size": [
-              620,
-              1226
-            ]
-          },
-          {
-            "t": "And here is Mathematics. She sees what went well, and what to practise at home.",
-            "img": "marks-5-5.webp",
-            "size": [
-              620,
-              1264
-            ]
-          },
-          {
-            "t": "Under Term reports she finds the official result of the term, ready to print.",
-            "img": "marks-5-6.webp",
-            "size": [
-              620,
-              827
-            ]
-          }
-        ],
-        "gif": "marks-5.gif",
-        "gifSize": [
-          480,
-          724
-        ],
-        "gifKB": 270,
-        "start": 136.0
-      }
+    "gifKB": 243,
+    "start": 7.0
+   },
+   {
+    "title": "Teachers",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Teachers plan, give tasks, enter marks and take the attendance in one place: the Teacher Hub.",
+      "img": "tour-2-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
     ],
-    "seconds": 176.7,
-    "videoKB": 20613
-  },
-  {
-    "id": "teacher",
-    "role": "teacher",
-    "title": "A school day of a teacher",
-    "about": "Attendance, an online task, a message and the official record sheet.",
-    "chapters": [
-      {
-        "title": "Take the attendance",
-        "phone": false,
-        "steps": [
-          {
-            "t": "In the morning, open Attendance. Press Mark all present, and change only the learners who are not there.",
-            "img": "teacher-1-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Hilya comes late today.",
-            "img": "teacher-1-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Save the register. The parents can see it.",
-            "img": "teacher-1-3.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "teacher-1.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 95,
-        "start": 7.0
-      },
-      {
-        "title": "Mark work that came online",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Work that learners hand in online waits on your first page. Open it.",
-            "img": "teacher-2-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Read the answer, give a mark and a comment, and save.",
-            "img": "teacher-2-2.webp",
-            "size": [
-              1040,
-              618
-            ]
-          }
-        ],
-        "gif": "teacher-2.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 107,
-        "start": 21.7
-      },
-      {
-        "title": "Write to a parent",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Under Messages you write to parents and learners. Choose the conversation.",
-            "img": "teacher-3-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Type your answer, and send it. Nobody else can read it.",
-            "img": "teacher-3-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "teacher-3.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 124,
-        "start": 32.7
-      },
-      {
-        "title": "The official record sheet",
-        "phone": false,
-        "steps": [
-          {
-            "t": "At the end of the term you need the official record sheet of NIED. It is ready for every subject and every grade.",
-            "img": "teacher-4-1.webp",
-            "size": [
-              1040,
-              618
-            ]
-          },
-          {
-            "t": "In your own class, the names are already there. Your marks are saved while you type, and the totals are worked out for you.",
-            "img": "teacher-4-2.webp",
-            "size": [
-              1040,
-              618
-            ]
-          },
-          {
-            "t": "When the term is complete, send it to the principal. After the approval, it becomes the term report of every learner.",
-            "img": "teacher-4-3.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "teacher-4.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 128,
-        "start": 45.7
-      }
+    "gif": "tour-2.gif",
+    "gifSize": [
+     800,
+     542
     ],
-    "seconds": 77.1,
-    "videoKB": 7650
-  },
-  {
-    "id": "parent",
-    "role": "parent",
-    "title": "The Family Hub for parents",
-    "about": "Marks, attendance, messages and leave, on your phone.",
-    "chapters": [
-      {
-        "title": "Your first page",
-        "phone": true,
-        "steps": [
-          {
-            "t": "Good day, dear parents. This is the Family Hub. At the top, choose the child you want to see.",
-            "img": "parent-1-1.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "You see the average, the tasks that are due, and new messages.",
-            "img": "parent-1-2.webp",
-            "size": [
-              620,
-              827
-            ]
-          }
-        ],
-        "gif": "parent-1.gif",
-        "gifSize": [
-          480,
-          724
-        ],
-        "gifKB": 70,
-        "start": 7.0
-      },
-      {
-        "title": "Marks and comments",
-        "phone": true,
-        "steps": [
-          {
-            "t": "Open Test results and feedback.",
-            "img": "parent-2-1.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "The term report shows each subject with its symbol. You can print it, or save it as a PDF.",
-            "img": "parent-2-2.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "Tests and tasks shows every mark, with the comment of the teacher.",
-            "img": "parent-2-3.webp",
-            "size": [
-              620,
-              827
-            ]
-          }
-        ],
-        "gif": "parent-2.gif",
-        "gifSize": [
-          480,
-          724
-        ],
-        "gifKB": 140,
-        "start": 19.5
-      },
-      {
-        "title": "Was my child at school?",
-        "phone": true,
-        "steps": [
-          {
-            "t": "Under Attendance you see each day: present, late, excused or absent.",
-            "img": "parent-3-1.webp",
-            "size": [
-              620,
-              1188
-            ]
-          }
-        ],
-        "gif": "parent-3.gif",
-        "gifSize": [
-          480,
-          724
-        ],
-        "gifKB": 26,
-        "start": 35.5
-      },
-      {
-        "title": "Write to a teacher",
-        "phone": true,
-        "steps": [
-          {
-            "t": "Press Message teachers, and choose the teacher.",
-            "img": "parent-4-1.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "Write as you speak. The teacher answers here, in the same place.",
-            "img": "parent-4-2.webp",
-            "size": [
-              620,
-              827
-            ]
-          }
-        ],
-        "gif": "parent-4.gif",
-        "gifSize": [
-          480,
-          724
-        ],
-        "gifKB": 112,
-        "start": 42.9
-      },
-      {
-        "title": "Ask for hostel leave",
-        "phone": true,
-        "steps": [
-          {
-            "t": "Is your child in the hostel? Here you ask for leave: the days, the reason, and who comes to collect the child.",
-            "img": "parent-5-1.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "The hostel staff decide, and you see the answer here.",
-            "img": "parent-5-2.webp",
-            "size": [
-              620,
-              827
-            ]
-          }
-        ],
-        "gif": "parent-5.gif",
-        "gifSize": [
-          480,
-          724
-        ],
-        "gifKB": 61,
-        "start": 54.8
-      }
+    "gifKB": 38,
+    "start": 27.7
+   },
+   {
+    "title": "Parents and learners",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Parents and learners open the Family Hub on their phone. They see marks, tasks, attendance and messages.",
+      "img": "tour-3-1.webp",
+      "size": [
+       620,
+       827
+      ]
+     }
     ],
-    "seconds": 74.8,
-    "videoKB": 6136
-  },
-  {
-    "id": "learner",
-    "role": "learner",
-    "title": "The Family Hub for learners",
-    "about": "Your timetable, your tasks and your marks.",
-    "chapters": [
-      {
-        "title": "Your day",
-        "phone": true,
-        "steps": [
-          {
-            "t": "Hello! This is your own page. It shows your average, your tasks, and your newest marks.",
-            "img": "learner-1-1.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "Press Timetable, to see the lessons of today with the teacher and the room.",
-            "img": "learner-1-2.webp",
-            "size": [
-              620,
-              827
-            ]
-          }
-        ],
-        "gif": "learner-1.gif",
-        "gifSize": [
-          480,
-          724
-        ],
-        "gifKB": 83,
-        "start": 7.0
-      },
-      {
-        "title": "Hand in your work",
-        "phone": true,
-        "steps": [
-          {
-            "t": "Under Tasks you find what to do, and until when. Type your answer here, or add a photo of your book.",
-            "img": "learner-2-1.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "Then hand it in. Your teacher gets it at once.",
-            "img": "learner-2-2.webp",
-            "size": [
-              620,
-              827
-            ]
-          }
-        ],
-        "gif": "learner-2.gif",
-        "gifSize": [
-          480,
-          724
-        ],
-        "gifKB": 104,
-        "start": 19.7
-      },
-      {
-        "title": "Your marks",
-        "phone": true,
-        "steps": [
-          {
-            "t": "Your gradebook has all marks that the principal approved. Press Tests and tasks.",
-            "img": "learner-3-1.webp",
-            "size": [
-              620,
-              827
-            ]
-          },
-          {
-            "t": "Read the comments. They tell you what to do next.",
-            "img": "learner-3-2.webp",
-            "size": [
-              620,
-              827
-            ]
-          }
-        ],
-        "gif": "learner-3.gif",
-        "gifSize": [
-          480,
-          724
-        ],
-        "gifKB": 89,
-        "start": 32.0
-      },
-      {
-        "title": "Members of the LRC",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Are you a member of the Learner Representative Council? Then the school sees your card, your task and your message on this page.",
-            "img": "learner-4-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "learner-4.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 32,
-        "start": 42.9
-      }
+    "gif": "tour-3.gif",
+    "gifSize": [
+     480,
+     724
     ],
-    "seconds": 60.0,
-    "videoKB": 5154
-  },
-  {
-    "id": "principal",
-    "role": "principal",
-    "title": "The Principal's Hub",
-    "about": "Approve marks, send codes, write notices, and change the staff when somebody leaves or joins.",
-    "chapters": [
-      {
-        "title": "The whole school on one page",
-        "phone": false,
-        "steps": [
-          {
-            "t": "The Overview shows the numbers of the school, and what the teachers are doing at this moment.",
-            "img": "principal-1-1.webp",
-            "size": [
-              1040,
-              618
-            ]
-          }
-        ],
-        "gif": "principal-1.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 42,
-        "start": 7.0
-      },
-      {
-        "title": "Approve or send back",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Blue numbers show that something is waiting. Under Approve marks, open Tests and tasks.",
-            "img": "principal-2-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Look at the list of the teacher.",
-            "img": "principal-2-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Is something wrong? Write a note, and press Send back. The teacher corrects it.",
-            "img": "principal-2-3.webp",
-            "size": [
-              1040,
-              618
-            ]
-          },
-          {
-            "t": "Is everything right? Then approve. Now the families see the marks.",
-            "img": "principal-2-4.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "principal-2.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 197,
-        "start": 14.8
-      },
-      {
-        "title": "Codes for new teachers",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Under Teacher accounts, each teacher without an account gets a personal code. One press emails it to the school address.",
-            "img": "principal-3-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "If something goes wrong, press Email new code. The old code stops working.",
-            "img": "principal-3-2.webp",
-            "size": [
-              1040,
-              618
-            ]
-          }
-        ],
-        "gif": "principal-3.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 109,
-        "start": 34.8
-      },
-      {
-        "title": "Tell everybody",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Under Announcements, write a notice once. It is on the website, and in every portal.",
-            "img": "principal-4-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "principal-4.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 35,
-        "start": 50.1
-      },
-      {
-        "title": "Somebody leaves, or somebody new joins",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Under Staff members you see everybody who works at the school. Press the name of the person who left.",
-            "img": "principal-5-1.webp",
-            "size": [
-              1040,
-              650
-            ]
-          },
-          {
-            "t": "Is the new person known already? Then choose Add a replacement.",
-            "img": "principal-5-2.webp",
-            "size": [
-              1040,
-              650
-            ]
-          },
-          {
-            "t": "Type the name of the new person and add the photo. The subjects, the class and the timetable are filled in already. On the right you see the card, and what will change.",
-            "img": "principal-5-3.webp",
-            "size": [
-              1040,
-              650
-            ]
-          },
-          {
-            "t": "Press Publish. Then email the personal code, so that the new person can make an account.",
-            "img": "principal-5-4.webp",
-            "size": [
-              1040,
-              650
-            ]
-          },
-          {
-            "t": "Is nobody recruited yet? Then choose Left the school, and Awaiting a replacement. The website shows the position as open, and you find it under Positions when the new person comes. Did the government take the position away? Then choose Position removed.",
-            "img": "principal-5-5.webp",
-            "size": [
-              1040,
-              650
-            ]
-          }
-        ]
-      }
+    "gifKB": 34,
+    "start": 36.4
+   },
+   {
+    "title": "The principal",
+    "phone": false,
+    "steps": [
+     {
+      "t": "The principal sees the whole school, and approves the marks before the families get them.",
+      "img": "tour-4-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
     ],
-    "seconds": 65.1,
-    "videoKB": 6869
-  },
-  {
-    "id": "demo",
-    "role": "principal",
-    "title": "Demo mode: try everything first",
-    "about": "Practice users, dummy marks, and a switch.",
-    "chapters": [
-      {
-        "title": "Switch it on",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Before the teachers start, you can test the whole portal with invented people. Open Demo mode, and press the switch.",
-            "img": "demo-1-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Here are the practice users: a principal, ten teachers, ten learners, three members of the LRC, two parents, and the hostel. Print the cards, and give each tester one.",
-            "img": "demo-1-2.webp",
-            "size": [
-              1040,
-              618
-            ]
-          }
-        ],
-        "gif": "demo-1.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 84,
-        "start": 7.3
-      },
-      {
-        "title": "Try it",
-        "phone": false,
-        "steps": [
-          {
-            "t": "The sign-in page now offers the demo. Press Open the demo.",
-            "img": "demo-2-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "demo-2.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 49,
-        "start": 27.2
-      },
-      {
-        "title": "Sign in with your card",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Choose who you want to be, and type the password from your card.",
-            "img": "demo-3-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "The striped bar says that you are in the demo. Try everything: nothing here is real.",
-            "img": "demo-3-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "demo-3.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 114,
-        "start": 34.1
-      },
-      {
-        "title": "Switch it off",
-        "phone": false,
-        "steps": [
-          {
-            "t": "When the test is over, press the switch again. The practice users are gone, and everybody in the demo is sent out.",
-            "img": "demo-4-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "demo-4.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 40,
-        "start": 47.3
-      }
+    "gif": "tour-4.gif",
+    "gifSize": [
+     800,
+     542
     ],
-    "seconds": 63.8,
-    "videoKB": 6394
-  },
-  {
-    "id": "hostel",
-    "role": "hostel",
-    "title": "The Hostel Hub",
-    "about": "Roll call, leave and rooms.",
-    "chapters": [
-      {
-        "title": "The roll call",
-        "phone": false,
-        "steps": [
-          {
-            "t": "For the roll call, press Everybody else is here. Then change only who is missing.",
-            "img": "hostel-1-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Save the roll call. Who is absent without leave stands out at once.",
-            "img": "hostel-1-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "hostel-1.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 72,
-        "start": 7.0
-      },
-      {
-        "title": "Leave",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Parents ask for leave on their phone. Here you see the days, the reason, and who collects the learner.",
-            "img": "hostel-2-1.webp",
-            "size": [
-              1040,
-              618
-            ]
-          },
-          {
-            "t": "Press Approve. The parents see the answer at once.",
-            "img": "hostel-2-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "hostel-2.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 89,
-        "start": 19.4
-      },
-      {
-        "title": "Rooms and beds",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Rooms and beds shows who sleeps where, and which beds are free.",
-            "img": "hostel-3-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "hostel-3.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 31,
-        "start": 31.3
-      }
+    "gifKB": 45,
+    "start": 45.7
+   }
+  ],
+  "seconds": 60.4,
+  "videoKB": 4054
+ },
+ {
+  "id": "website",
+  "role": "everybody",
+  "title": "The website of the school",
+  "about": "Staff, timetables and notices. Everybody can look, without signing in.",
+  "chapters": [
+   {
+    "title": "The front page",
+    "phone": false,
+    "steps": [
+     {
+      "t": "The menu at the top brings you to every part of the school.",
+      "img": "website-1-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     },
+     {
+      "t": "Further down you find what the school stands for, how to join it, and the newest notices.",
+      "img": "website-1-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
     ],
-    "seconds": 45.0,
-    "videoKB": 4722
-  },
-  {
-    "id": "email",
-    "role": "staff",
-    "title": "Your school email",
-    "about": "Read, write and find emails with Okatana Mail.",
-    "chapters": [
-      {
-        "title": "Sign in",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Open okatanass.com/mail. Type only the first part of your school address, and your email password.",
-            "img": "email-1-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Press Sign in. There is nothing to set up.",
-            "img": "email-1-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "email-1.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 109,
-        "start": 7.0
-      },
-      {
-        "title": "Read",
-        "phone": false,
-        "steps": [
-          {
-            "t": "New emails are bold. Press one to read it.",
-            "img": "email-2-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "With these buttons you answer, or send the email on to somebody else.",
-            "img": "email-2-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Star an email to find it again, move it to a folder, print it, or delete it.",
-            "img": "email-2-3.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "email-2.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 240,
-        "start": 20.4
-      },
-      {
-        "title": "Write",
-        "phone": false,
-        "steps": [
-          {
-            "t": "Press New email.",
-            "img": "email-3-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Type the name of a colleague. The address comes by itself.",
-            "img": "email-3-2.webp",
-            "size": [
-              1040,
-              623
-            ]
-          },
-          {
-            "t": "Write a subject and your message. The paper clip adds a file.",
-            "img": "email-3-3.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "Press Send. At the top you see that it was sent.",
-            "img": "email-3-4.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "email-3.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 308,
-        "start": 36.2
-      },
-      {
-        "title": "Find",
-        "phone": false,
-        "steps": [
-          {
-            "t": "To find an email, type a word in the search box, and press Enter.",
-            "img": "email-4-1.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "School contacts has the addresses of all colleagues. Press Write next to a name.",
-            "img": "email-4-2.webp",
-            "size": [
-              1040,
-              624
-            ]
-          },
-          {
-            "t": "One more thing. Is your email still on the password that everybody got? Then ask the school office to change it.",
-            "img": "email-4-3.webp",
-            "size": [
-              1040,
-              624
-            ]
-          }
-        ],
-        "gif": "email-4.gif",
-        "gifSize": [
-          800,
-          542
-        ],
-        "gifKB": 143,
-        "start": 52.2
-      }
+    "gif": "website-1.gif",
+    "gifSize": [
+     800,
+     542
     ],
-    "seconds": 78.5,
-    "videoKB": 6557
-  }
+    "gifKB": 176,
+    "start": 7.0
+   },
+   {
+    "title": "Our staff",
+    "phone": false,
+    "steps": [
+     {
+      "t": "On the staff page every teacher has a card. Press one.",
+      "img": "website-2-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     },
+     {
+      "t": "You see the subjects, the class and the colleagues. With one more press, the timetable opens.",
+      "img": "website-2-2.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "website-2.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 128,
+    "start": 18.7
+   },
+   {
+    "title": "Timetables",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Under Timetables, choose a class. The blue pennant marks today, and each colour is one department.",
+      "img": "website-3-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "website-3.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 84,
+    "start": 31.1
+   },
+   {
+    "title": "On your phone",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Everything works on a phone too. Notices for parents and learners are always here first.",
+      "img": "website-4-1.webp",
+      "size": [
+       620,
+       1342
+      ]
+     }
+    ],
+    "gif": "website-4.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 61,
+    "start": 40.2
+   }
+  ],
+  "seconds": 55.5,
+  "videoKB": 4088
+ },
+ {
+  "id": "first-sign-in",
+  "role": "teacher",
+  "title": "The first sign-in of a teacher",
+  "about": "From the email with your code to your own account.",
+  "chapters": [
+   {
+    "title": "Find your code",
+    "phone": false,
+    "steps": [
+     {
+      "t": "The principal sends your personal code to your school email. Open the newest email from the school.",
+      "img": "first-sign-in-1-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Here is your code. It has eight letters and numbers, and it is only for you.",
+      "img": "first-sign-in-1-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "first-sign-in-1.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 169,
+    "start": 7.0
+   },
+   {
+    "title": "Make your own account",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Open the portal. For the first time, use the username default_teacher, and the password Default123!!.",
+      "img": "first-sign-in-2-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Press Sign in.",
+      "img": "first-sign-in-2-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Now type the personal code from your email.",
+      "img": "first-sign-in-2-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Press Continue.",
+      "img": "first-sign-in-2-4.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "The portal shows who you are. If the name is right, press yes. If it is somebody else, press no, and nothing is saved.",
+      "img": "first-sign-in-2-5.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Choose your own username, and a password that only you know. The three lines turn green when the password is good.",
+      "img": "first-sign-in-2-6.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Press Continue again.",
+      "img": "first-sign-in-2-7.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Add your Google email. If you ever forget your password, the link goes there.",
+      "img": "first-sign-in-2-8.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Make my account. That is all. Your Teacher Hub opens.",
+      "img": "first-sign-in-2-9.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "first-sign-in-2.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 514,
+    "start": 20.6
+   }
+  ],
+  "seconds": 71.7,
+  "videoKB": 5098
+ },
+ {
+  "id": "marks",
+  "role": "teacher",
+  "title": "From the mark book to the parent",
+  "about": "A teacher enters a topic task, a topic test, an investigation and a project in two subjects. Then we look at the phone of the parent.",
+  "chapters": [
+   {
+    "title": "Mathematics: give a topic task",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Maria teaches Mathematics in Grade 8A. She opens Tasks and online grading, and types the title of her topic task.",
+      "img": "marks-1-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "The type is topic task, and it is out of ten marks.",
+      "img": "marks-1-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Then she chooses the class, and presses Create activity.",
+      "img": "marks-1-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "marks-1.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 175,
+    "start": 7.0
+   },
+   {
+    "title": "Mathematics: four kinds of marks",
+    "phone": false,
+    "steps": [
+     {
+      "t": "The list of her class opens by itself.",
+      "img": "marks-2-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     },
+     {
+      "t": "Tangeni has nine out of ten. She types the mark, and a short comment for him and his parents.",
+      "img": "marks-2-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Save all. The marks are safe now.",
+      "img": "marks-2-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Back in the list of all her tasks, she presses Enter marks, next to the topic test.",
+      "img": "marks-2-4.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Fifteen out of twenty. If a learner was absent, she ticks Absent and does not type a zero.",
+      "img": "marks-2-5.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "The investigation works in the same way.",
+      "img": "marks-2-6.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Thirteen out of fifteen.",
+      "img": "marks-2-7.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "And the project, out of forty.",
+      "img": "marks-2-8.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Thirty three. The portal works out the percentages and the symbols by itself.",
+      "img": "marks-2-9.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "marks-2.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 788,
+    "start": 25.4
+   },
+   {
+    "title": "Agriculture: the second subject",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Jonas teaches Agriculture in the same class. He only sees his own subjects.",
+      "img": "marks-3-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Tangeni has eight out of ten in the topic task.",
+      "img": "marks-3-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "The topic test.",
+      "img": "marks-3-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Sixteen out of twenty.",
+      "img": "marks-3-4.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "The investigation.",
+      "img": "marks-3-5.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Twelve out of fifteen.",
+      "img": "marks-3-6.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "And the project.",
+      "img": "marks-3-7.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Twenty seven out of thirty, and a friendly comment.",
+      "img": "marks-3-8.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "marks-3.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 779,
+    "start": 76.9
+   },
+   {
+    "title": "The principal approves",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Families do not see these marks yet. First, the principal looks at them, under Approve marks.",
+      "img": "marks-4-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "He opens a list, and checks it.",
+      "img": "marks-4-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Everything is right. One press, and the learner and the parents can see the marks.",
+      "img": "marks-4-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "marks-4.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 198,
+    "start": 119.5
+   },
+   {
+    "title": "What the parent sees",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Now we look at the phone of Frieda, the mother of Tangeni. The newest marks are on her first page.",
+      "img": "marks-5-1.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "She opens Test results and feedback.",
+      "img": "marks-5-2.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "She presses Tests and tasks, to see every single mark.",
+      "img": "marks-5-3.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "Here is Agriculture: the topic task, the topic test, the investigation and the project, each with the comment of the teacher.",
+      "img": "marks-5-4.webp",
+      "size": [
+       620,
+       1226
+      ]
+     },
+     {
+      "t": "And here is Mathematics. She sees what went well, and what to practise at home.",
+      "img": "marks-5-5.webp",
+      "size": [
+       620,
+       1264
+      ]
+     },
+     {
+      "t": "Under Term reports she finds the official result of the term, ready to print.",
+      "img": "marks-5-6.webp",
+      "size": [
+       620,
+       827
+      ]
+     }
+    ],
+    "gif": "marks-5.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 286,
+    "start": 136.0
+   }
+  ],
+  "seconds": 176.7,
+  "videoKB": 15511
+ },
+ {
+  "id": "teacher",
+  "role": "teacher",
+  "title": "A school day of a teacher",
+  "about": "Attendance, an online task, a message and the official record sheet.",
+  "chapters": [
+   {
+    "title": "Take the attendance",
+    "phone": false,
+    "steps": [
+     {
+      "t": "In the morning, open Attendance. Press Mark all present, and change only the learners who are not there.",
+      "img": "teacher-1-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Hilya comes late today.",
+      "img": "teacher-1-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Save the register. The parents can see it.",
+      "img": "teacher-1-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "teacher-1.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 92,
+    "start": 7.0
+   },
+   {
+    "title": "Mark work that came online",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Work that learners hand in online waits on your first page. Open it.",
+      "img": "teacher-2-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Read the answer, give a mark and a comment, and save.",
+      "img": "teacher-2-2.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "teacher-2.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 116,
+    "start": 21.7
+   },
+   {
+    "title": "Write to a parent",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Under Messages you write to parents and learners. Choose the conversation.",
+      "img": "teacher-3-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Type your answer, and send it. Nobody else can read it.",
+      "img": "teacher-3-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "teacher-3.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 144,
+    "start": 32.7
+   },
+   {
+    "title": "The official record sheet",
+    "phone": false,
+    "steps": [
+     {
+      "t": "At the end of the term you need the official record sheet of NIED. It is ready for every subject and every grade.",
+      "img": "teacher-4-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     },
+     {
+      "t": "In your own class, the names are already there. Your marks are saved while you type, and the totals are worked out for you.",
+      "img": "teacher-4-2.webp",
+      "size": [
+       1040,
+       618
+      ]
+     },
+     {
+      "t": "When the term is complete, send it to the principal. After the approval, it becomes the term report of every learner.",
+      "img": "teacher-4-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "teacher-4.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 133,
+    "start": 45.7
+   },
+   {
+    "title": "Your photo and your card",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Under My profile you add a photo of yourself. The list shows what a good photo needs: a light wall, good light, and your face and shoulders.",
+      "img": "teacher-5-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     },
+     {
+      "t": "This is how the school sees you on the staff page: your photo, your subjects, your class and your timetable.",
+      "img": "teacher-5-2.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "teacher-5.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 159,
+    "start": 70.1
+   }
+  ],
+  "seconds": 95.4,
+  "videoKB": 6878
+ },
+ {
+  "id": "parent",
+  "role": "parent",
+  "title": "The Family Hub for parents",
+  "about": "Marks, attendance, messages and leave, on your phone.",
+  "chapters": [
+   {
+    "title": "Your first page",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Good day, dear parents. This is the Family Hub. At the top, choose the child you want to see.",
+      "img": "parent-1-1.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "You see the average, the tasks that are due, and new messages.",
+      "img": "parent-1-2.webp",
+      "size": [
+       620,
+       827
+      ]
+     }
+    ],
+    "gif": "parent-1.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 74,
+    "start": 7.0
+   },
+   {
+    "title": "Marks and comments",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Open Test results and feedback.",
+      "img": "parent-2-1.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "The term report shows each subject with its symbol. You can print it, or save it as a PDF.",
+      "img": "parent-2-2.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "Tests and tasks shows every mark, with the comment of the teacher.",
+      "img": "parent-2-3.webp",
+      "size": [
+       620,
+       827
+      ]
+     }
+    ],
+    "gif": "parent-2.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 153,
+    "start": 19.5
+   },
+   {
+    "title": "Was my child at school?",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Under Attendance you see each day: present, late, excused or absent.",
+      "img": "parent-3-1.webp",
+      "size": [
+       620,
+       1130
+      ]
+     }
+    ],
+    "gif": "parent-3.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 34,
+    "start": 35.5
+   },
+   {
+    "title": "Write to a teacher",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Press Message teachers, and choose the teacher.",
+      "img": "parent-4-1.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "Write as you speak. The teacher answers here, in the same place.",
+      "img": "parent-4-2.webp",
+      "size": [
+       620,
+       827
+      ]
+     }
+    ],
+    "gif": "parent-4.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 114,
+    "start": 42.9
+   },
+   {
+    "title": "Ask for hostel leave",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Is your child in the hostel? Here you ask for leave: the days, the reason, and who comes to collect the child.",
+      "img": "parent-5-1.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "The hostel staff decide, and you see the answer here.",
+      "img": "parent-5-2.webp",
+      "size": [
+       620,
+       827
+      ]
+     }
+    ],
+    "gif": "parent-5.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 60,
+    "start": 54.8
+   }
+  ],
+  "seconds": 74.8,
+  "videoKB": 4794
+ },
+ {
+  "id": "learner",
+  "role": "learner",
+  "title": "The Family Hub for learners",
+  "about": "Your timetable, your tasks and your marks.",
+  "chapters": [
+   {
+    "title": "Your day",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Hello! This is your own page. It shows your average, your tasks, and your newest marks.",
+      "img": "learner-1-1.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "Press Timetable, to see the lessons of today with the teacher and the room.",
+      "img": "learner-1-2.webp",
+      "size": [
+       620,
+       827
+      ]
+     }
+    ],
+    "gif": "learner-1.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 95,
+    "start": 7.0
+   },
+   {
+    "title": "Hand in your work",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Under Tasks you find what to do, and until when. Type your answer here, or add a photo of your book.",
+      "img": "learner-2-1.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "Then hand it in. Your teacher gets it at once.",
+      "img": "learner-2-2.webp",
+      "size": [
+       620,
+       827
+      ]
+     }
+    ],
+    "gif": "learner-2.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 103,
+    "start": 19.7
+   },
+   {
+    "title": "Your marks",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Your gradebook has all marks that the principal approved. Press Tests and tasks.",
+      "img": "learner-3-1.webp",
+      "size": [
+       620,
+       827
+      ]
+     },
+     {
+      "t": "Read the comments. They tell you what to do next.",
+      "img": "learner-3-2.webp",
+      "size": [
+       620,
+       827
+      ]
+     }
+    ],
+    "gif": "learner-3.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 96,
+    "start": 32.0
+   },
+   {
+    "title": "Members of the LRC",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Are you a member of the Learner Representative Council? Then the school sees your card, your task and your message on this page.",
+      "img": "learner-4-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "learner-4.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 47,
+    "start": 42.9
+   }
+  ],
+  "seconds": 60.0,
+  "videoKB": 3972
+ },
+ {
+  "id": "principal",
+  "role": "principal",
+  "title": "The Principal's Hub",
+  "about": "Approve marks, send codes, write notices, and see what happens in the school.",
+  "chapters": [
+   {
+    "title": "The whole school on one page",
+    "phone": false,
+    "steps": [
+     {
+      "t": "The Overview shows the numbers of the school, and what the teachers are doing at this moment.",
+      "img": "principal-1-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "principal-1.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 45,
+    "start": 7.0
+   },
+   {
+    "title": "Approve or send back",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Blue numbers show that something is waiting. Under Approve marks, open Tests and tasks.",
+      "img": "principal-2-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Look at the list of the teacher.",
+      "img": "principal-2-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Is something wrong? Write a note, and press Send back. The teacher corrects it.",
+      "img": "principal-2-3.webp",
+      "size": [
+       1040,
+       618
+      ]
+     },
+     {
+      "t": "Is everything right? Then approve. Now the families see the marks.",
+      "img": "principal-2-4.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "principal-2.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 207,
+    "start": 14.8
+   },
+   {
+    "title": "Codes for new teachers",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Under Teacher accounts, each teacher without an account gets a personal code. One press emails it to the school address.",
+      "img": "principal-3-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "If something goes wrong, press Email new code. The old code stops working.",
+      "img": "principal-3-2.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "principal-3.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 106,
+    "start": 34.8
+   },
+   {
+    "title": "Tell everybody",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Under Announcements, write a notice once. It is on the website, and in every portal.",
+      "img": "principal-4-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "principal-4.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 35,
+    "start": 50.1
+   },
+   {
+    "title": "Who did what",
+    "phone": false,
+    "steps": [
+     {
+      "t": "The Audit log remembers every important change: who did it, and when. Nobody can change this list.",
+      "img": "principal-5-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "principal-5.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 50,
+    "start": 58.1
+   },
+   {
+    "title": "The website is yours",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Under Website content you change the large pictures of the front page, the gallery and the live updates. No technician is needed.",
+      "img": "principal-6-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "principal-6.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 35,
+    "start": 67.5
+   }
+  ],
+  "seconds": 85.3,
+  "videoKB": 6338
+ },
+ {
+  "id": "staff",
+  "role": "principal",
+  "title": "When staff leave or join",
+  "about": "Somebody leaves, a position waits or is removed, and a new person starts. One change, and the whole system knows it.",
+  "chapters": [
+   {
+    "title": "Somebody leaves",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Under Staff members you see everybody who works at the school. Press the name of the person who left.",
+      "img": "staff-1-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Is the new person known already? Then choose Add a replacement. If not, choose Left the school.",
+      "img": "staff-1-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Say why she left. Only the office can see this.",
+      "img": "staff-1-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "staff-1.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 241,
+    "start": 7.0
+   },
+   {
+    "title": "The position waits",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Now the position. Nobody is recruited yet, so choose Awaiting a replacement. The position is not lost.",
+      "img": "staff-2-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Is it advertised? Tick the box. You can add the last day to apply.",
+      "img": "staff-2-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Read what will change, and press the button.",
+      "img": "staff-2-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "All open positions are here, under Positions, until somebody comes.",
+      "img": "staff-2-4.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "staff-2.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 321,
+    "start": 25.4
+   },
+   {
+    "title": "What the public sees",
+    "phone": false,
+    "steps": [
+     {
+      "t": "The staff page shows that this position awaits a replacement. The lessons in the timetables wait too.",
+      "img": "staff-3-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "staff-3.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 49,
+    "start": 47.4
+   },
+   {
+    "title": "The new person is here",
+    "phone": false,
+    "steps": [
+     {
+      "t": "The new teacher is recruited. Open Positions.",
+      "img": "staff-4-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Press Add the replacement.",
+      "img": "staff-4-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Type the name. The subjects and the department are filled in already.",
+      "img": "staff-4-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Add the photo. The list shows what a good picture needs.",
+      "img": "staff-4-4.webp",
+      "size": [
+       1040,
+       618
+      ]
+     },
+     {
+      "t": "The school email is important. The personal code goes there.",
+      "img": "staff-4-5.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "On the right you see the card, and everything that will change. Then press Publish.",
+      "img": "staff-4-6.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "The website, the class and the timetables show the new teacher. One press emails the personal code.",
+      "img": "staff-4-7.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "staff-4.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 444,
+    "start": 56.5
+   },
+   {
+    "title": "The government removed a position",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Sometimes a position is taken away from the school. Under Positions, press Change, and choose Position removed.",
+      "img": "staff-5-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "The list keeps it as no longer there, with the date and the letter. The website does not show it.",
+      "img": "staff-5-2.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "staff-5.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 128,
+    "start": 90.9
+   },
+   {
+    "title": "A new position",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Does somebody join who replaces nobody? Press Add a new staff member. The rest is the same.",
+      "img": "staff-6-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "staff-6.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 57,
+    "start": 106.3
+   }
+  ],
+  "seconds": 122.0,
+  "videoKB": 10365
+ },
+ {
+  "id": "demo",
+  "role": "principal",
+  "title": "Demo mode: try everything first",
+  "about": "Practice users, dummy marks, and a switch.",
+  "chapters": [
+   {
+    "title": "Switch it on",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Before the teachers start, you can test the whole portal with invented people. Open Demo mode, and press the switch.",
+      "img": "demo-1-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Here are the practice users: a principal, ten teachers, ten learners, three members of the LRC, two parents, and the hostel. Print the cards, and give each tester one.",
+      "img": "demo-1-2.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "demo-1.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 87,
+    "start": 7.3
+   },
+   {
+    "title": "Try it",
+    "phone": false,
+    "steps": [
+     {
+      "t": "The sign-in page now offers the demo. Press Open the demo.",
+      "img": "demo-2-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "demo-2.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 47,
+    "start": 27.2
+   },
+   {
+    "title": "Sign in with your card",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Choose who you want to be, and type the password from your card.",
+      "img": "demo-3-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "The striped bar says that you are in the demo. Try everything: nothing here is real.",
+      "img": "demo-3-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "demo-3.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 116,
+    "start": 34.1
+   },
+   {
+    "title": "Switch it off",
+    "phone": false,
+    "steps": [
+     {
+      "t": "When the test is over, press the switch again. The practice users are gone, and everybody in the demo is sent out.",
+      "img": "demo-4-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "demo-4.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 40,
+    "start": 47.3
+   }
+  ],
+  "seconds": 63.8,
+  "videoKB": 4835
+ },
+ {
+  "id": "hostel",
+  "role": "hostel",
+  "title": "The Hostel Hub",
+  "about": "Roll call, leave and rooms.",
+  "chapters": [
+   {
+    "title": "The roll call",
+    "phone": false,
+    "steps": [
+     {
+      "t": "For the roll call, press Everybody else is here. Then change only who is missing.",
+      "img": "hostel-1-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Save the roll call. Who is absent without leave stands out at once.",
+      "img": "hostel-1-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "hostel-1.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 75,
+    "start": 7.0
+   },
+   {
+    "title": "Leave",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Parents ask for leave on their phone. Here you see the days, the reason, and who collects the learner.",
+      "img": "hostel-2-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     },
+     {
+      "t": "Press Approve. The parents see the answer at once.",
+      "img": "hostel-2-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "hostel-2.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 93,
+    "start": 19.4
+   },
+   {
+    "title": "Rooms and beds",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Rooms and beds shows who sleeps where, and which beds are free.",
+      "img": "hostel-3-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "hostel-3.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 33,
+    "start": 31.3
+   }
+  ],
+  "seconds": 45.0,
+  "videoKB": 3507
+ },
+ {
+  "id": "chat",
+  "role": "everybody",
+  "title": "Live chat with the school",
+  "about": "The whole school, the staff room, and one person.",
+  "chapters": [
+   {
+    "title": "The whole school",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Live chat is for quick questions. In the room Whole school everybody can read: teachers, learners, parents and the principal.",
+      "img": "chat-1-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Type a message, and press Send. It arrives at once.",
+      "img": "chat-1-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "chat-1.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 119,
+    "start": 7.0
+   },
+   {
+    "title": "On the phone of a parent",
+    "phone": true,
+    "steps": [
+     {
+      "t": "Parents and learners use the same chat on their phone. Blue numbers show new messages.",
+      "img": "chat-2-1.webp",
+      "size": [
+       620,
+       1342
+      ]
+     }
+    ],
+    "gif": "chat-2.gif",
+    "gifSize": [
+     480,
+     724
+    ],
+    "gifKB": 37,
+    "start": 23.3
+   },
+   {
+    "title": "Chat or message?",
+    "phone": false,
+    "steps": [
+     {
+      "t": "For something private, like the marks of one child, use Messages. Only the two of you can read that.",
+      "img": "chat-3-1.webp",
+      "size": [
+       1040,
+       618
+      ]
+     }
+    ],
+    "gif": "chat-3.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 38,
+    "start": 31.6
+   }
+  ],
+  "seconds": 47.7,
+  "videoKB": 3444
+ },
+ {
+  "id": "tate-pasi",
+  "role": "everybody",
+  "title": "Tate Pasi, your helper",
+  "about": "Ask him, move him, let him read to you, or play a game.",
+  "chapters": [
+   {
+    "title": "Ask him",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Hello, I am Tate Pasi. I live in the corner of every page. Press me, if you have a question.",
+      "img": "tate-pasi-1-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Type your question, and press Enter.",
+      "img": "tate-pasi-1-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "I answer, and I show you the right guide.",
+      "img": "tate-pasi-1-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "tate-pasi-1.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 230,
+    "start": 7.0
+   },
+   {
+    "title": "Put him where you like",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Am I in your way? Take me with the mouse or your finger, and put me somewhere else.",
+      "img": "tate-pasi-2-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "When you ask me something, I run home again. Do you want me to stay? Press the right mouse button, or hold me on a phone.",
+      "img": "tate-pasi-2-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "This is my menu. Press Pin me here, and I stay.",
+      "img": "tate-pasi-2-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "tate-pasi-2.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 158,
+    "start": 21.9
+   },
+   {
+    "title": "A short break",
+    "phone": false,
+    "steps": [
+     {
+      "t": "I can read a page to you, and I can hide until your next visit. And after a busy day, we can play.",
+      "img": "tate-pasi-3-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Press Play tic-tac-toe.",
+      "img": "tate-pasi-3-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "You begin. Three in a row win. On Hard, you will not beat me.",
+      "img": "tate-pasi-3-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "tate-pasi-3.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 276,
+    "start": 40.1
+   }
+  ],
+  "seconds": 64.1,
+  "videoKB": 5945
+ },
+ {
+  "id": "email",
+  "role": "staff",
+  "title": "Your school email",
+  "about": "Read, write and find emails with Okatana Mail.",
+  "chapters": [
+   {
+    "title": "Sign in",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Open okatanass.com/mail. Type only the first part of your school address, and your email password.",
+      "img": "email-1-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Press Sign in. There is nothing to set up.",
+      "img": "email-1-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "email-1.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 109,
+    "start": 7.0
+   },
+   {
+    "title": "Read",
+    "phone": false,
+    "steps": [
+     {
+      "t": "New emails are bold. Press one to read it.",
+      "img": "email-2-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "With these buttons you answer, or send the email on to somebody else.",
+      "img": "email-2-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Star an email to find it again, move it to a folder, print it, or delete it.",
+      "img": "email-2-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "email-2.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 240,
+    "start": 20.4
+   },
+   {
+    "title": "Write",
+    "phone": false,
+    "steps": [
+     {
+      "t": "Press New email.",
+      "img": "email-3-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Type the name of a colleague. The address comes by itself.",
+      "img": "email-3-2.webp",
+      "size": [
+       1040,
+       623
+      ]
+     },
+     {
+      "t": "Write a subject and your message. The paper clip adds a file.",
+      "img": "email-3-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "Press Send. At the top you see that it was sent.",
+      "img": "email-3-4.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "email-3.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 308,
+    "start": 36.2
+   },
+   {
+    "title": "Find",
+    "phone": false,
+    "steps": [
+     {
+      "t": "To find an email, type a word in the search box, and press Enter.",
+      "img": "email-4-1.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "School contacts has the addresses of all colleagues. Press Write next to a name.",
+      "img": "email-4-2.webp",
+      "size": [
+       1040,
+       624
+      ]
+     },
+     {
+      "t": "One more thing. Is your email still on the password that everybody got? Then ask the school office to change it.",
+      "img": "email-4-3.webp",
+      "size": [
+       1040,
+       624
+      ]
+     }
+    ],
+    "gif": "email-4.gif",
+    "gifSize": [
+     800,
+     542
+    ],
+    "gifKB": 143,
+    "start": 52.2
+   }
+  ],
+  "seconds": 78.5,
+  "videoKB": 4980
+ }
 ]

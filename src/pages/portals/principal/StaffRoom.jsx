@@ -577,7 +577,7 @@ export default function StaffRoom({ users, classes, board, actor, task, onTaskDo
             {welcome.office ? (
               <p>Nothing else to do. This person needs no account.</p>
             ) : welcome.mailed ? (
-              <p>The personal code was emailed to {welcome.email}. Tell {firstName(welcome.name)} the default password yourself.</p>
+              <p>The personal code was emailed to {welcome.email}. The email says how to start.</p>
             ) : welcome.code ? (
               <p>The personal code is <strong className="staff-code">{showCode(welcome.code)}</strong>. Give it only to {firstName(welcome.name)}.</p>
             ) : (

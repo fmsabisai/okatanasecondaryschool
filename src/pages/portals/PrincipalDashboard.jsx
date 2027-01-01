@@ -832,6 +832,7 @@ function NoticesManager({ classes, actor }) {
           <ul className="notice-list notice-list--compact">
             {notices.map((notice) => (
               <li key={notice.id} className="notice-card">
+<div>
                 <div className="notice-card__meta">
                   <span className="tag">{notice.audience === 'class' ? notice.className : 'Public'}</span>
                   <span className="tag">{notice.category}</span>
@@ -846,7 +847,8 @@ function NoticesManager({ classes, actor }) {
                     Remove
                   </ConfirmButton>
                 </p>
-              </li>
+</div>
+</li>
             ))}
           </ul>
         )}

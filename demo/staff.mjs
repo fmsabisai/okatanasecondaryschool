@@ -9,7 +9,8 @@ const press = async (text, sel = 'button') => { const ok = await p.evaluate((t, 
 const type = async (label, value) => { const h = await p.evaluateHandle((l) => { const f = [...document.querySelectorAll('.field')].find((x) => x.querySelector('label')?.innerText.startsWith(l)); return f.querySelector('input,select'); }, label); if (await h.evaluate((e) => e.tagName === 'SELECT')) await h.select(value); else { await h.evaluate((e) => { e.focus(); e.select?.(); }); await h.type(value); } await wait(120); };
 const check = (n, ok) => { console.log(ok ? 'ok  ' : 'NOT ', n); if (!ok) process.exitCode = 1; };
 
-const st = school(), D = st.docs, old = uid('demo.teacher1');
+const st = school(); st.docs = JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(st.docs).filter(([k]) => !/^staff(Posts|Changes)\//.test(k)))).replaceAll('Awaiting replacement (Home Economics)', 'Ester Shivute')); // without the positions of the demo
+const D = st.docs, old = uid('demo.teacher1');
 D['teacherTimetables/' + old] ||= { kind: 'teacher', teacherUid: old, teacherName: 'NDEULITA MARIA', dayOrder: ['Day 1'], periods: [{ id: 'p1', label: '1', start: '', end: '' }], days: { 'Day 1': { p1: { subject: 'Mathematics', code: 'MATH', classes: ['8A'] } } } };
 const klass = Object.keys(D).find((k) => k.startsWith('classes/') && D[k].name === '8A').split('/')[1];
 D['timetables/x-' + klass] = { classId: 'x', className: '8A', dayOrder: ['Day 1'], periods: [{ id: 'p1', label: '1' }, { id: 'p2', label: '2' }], days: { 'Day 1': { p1: { subject: 'Mathematics', teacherName: 'NDEULITA MARIA' }, p2: { subject: 'English / Mathematics', teacherName: 'Hilma Kashuupulwa & Ndeulita Maria', options: [{ teacherName: 'Hilma Kashuupulwa', subject: 'English' }, { teacherName: 'Ndeulita Maria', subject: 'Mathematics' }] } } } };

@@ -694,6 +694,7 @@ export function HostelIncidents({ hostel, actor }) {
           <ul className="notice-list notice-list--compact">
             {shown.map((item) => (
               <li key={item.id} className="notice-card">
+<div>
                 <div className="notice-card__meta">
                   <span className={`tag ${item.serious ? 'tag--warn' : ''}`}>{item.serious ? `Serious: ${item.kind}` : item.kind}</span>
                   <time>{formatDate(item.date)}</time>
@@ -714,7 +715,8 @@ export function HostelIncidents({ hostel, actor }) {
                     {item.state === 'closed' ? 'Open again' : 'Close'}
                   </button>
                 </div>
-              </li>
+</div>
+</li>
             ))}
           </ul>
         )}

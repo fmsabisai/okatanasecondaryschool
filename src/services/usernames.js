@@ -15,6 +15,8 @@ import { auth, db, isDemo } from './firebase.js';
 
 const INVENTED = '@okatanasecondaryschool.web.app';
 export const START_NAME = 'default_teacher';
+/** The first password of the shared sign-in, as the guide, the slips and the email say it. Everybody may know it: only the personal code opens an account. */
+export const START_PASSWORD = 'Default123!!';
 
 export const cleanUsername = (value) => String(value || '').trim().toLowerCase();
 export const inventedAddress = (username) => `${username}${INVENTED}`;

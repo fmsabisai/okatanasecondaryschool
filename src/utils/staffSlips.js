@@ -1,7 +1,7 @@
 /** The slips with the personal codes of the teachers: on paper to cut out, or as a message. */
 import { escapeHtml, openPrintWindow } from './exportHelper.js';
 import { letterfootHtml, letterheadCss, letterheadHtml } from './letterhead.js';
-import { START_NAME } from '../services/usernames.js';
+import { START_NAME, START_PASSWORD } from '../services/usernames.js';
 import { showCode } from '../services/staffAccounts.js';
 
 const SITE = 'okatanasecondaryschool.web.app/portal';
@@ -10,7 +10,7 @@ export const slipMessage = (person, code) =>
   [
     `${person.name}, this is how you make your own account for the Okatana teachers' portal:`,
     `1. Open https://${SITE}`,
-    `2. Sign in with the username ${START_NAME} and the default password from the principal's office.`,
+    `2. Sign in with the username ${START_NAME} and the password ${START_PASSWORD}`,
     `3. Type your personal code: ${showCode(code)}`,
     'The code works once and is only for you. Please do not pass it on.'
   ].join('\n');
@@ -20,7 +20,7 @@ export function printSlips(list) {
   const slips = list
     .map(
       ({ person, code }) => `<article><h2>${escapeHtml(person.name)}</h2><p class="what">Your personal code</p><p class="code">${showCode(code)}</p>
-      <ol><li>Open <b>${SITE}</b></li><li>Sign in with the username <b>${START_NAME}</b> and the default password that you were told.</li><li>Type this code. Check that you see your own name and photo, then choose your own username and password.</li></ol>
+      <ol><li>Open <b>${SITE}</b></li><li>Sign in with the username <b>${START_NAME}</b> and the password <b>${START_PASSWORD}</b>.</li><li>Type this code. Check that you see your own name and photo, then choose your own username and password.</li></ol>
       <p class="keep">Works once. Only for you: do not pass it on.</p></article>`
     )
     .join('');

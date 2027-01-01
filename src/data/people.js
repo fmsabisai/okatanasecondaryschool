@@ -2,23 +2,23 @@
 export const PEOPLE = [
   {
     id: 'principal', name: 'Principal', place: "Principal's Hub", color: '#10294d',
-    does: 'Approves marks before families see them, manages accounts, notices and timetables, and teaches too.',
-    tries: ['Open "Approve marks" and approve the waiting project.', 'Send one set of marks back with a note.', 'Write a notice for the notice board.', 'Look at the results of a class under "Teaching & results".']
+    does: 'Approves marks before families see them, manages the staff, accounts, notices and timetables, and teaches too.',
+    tries: ['Open "Approve marks" and approve the waiting project.', 'Send one set of marks back with a note.', 'Open "Staff members", then "Positions", and add the replacement for the open position.', 'Finish the draft of the new secretary and publish it.', 'Write a notice for the notice board.']
   },
   {
     id: 'admin', name: 'School office', place: 'School administration', color: '#4a5b78',
     does: 'Makes accounts, links parents to learners and keeps classes and timetables up to date.',
-    tries: ['Open "Accounts" and look for a learner.', 'Check which parent is linked to which learner.', 'Change the room of a class.']
+    tries: ['Open "Accounts" and look for a learner.', 'Check which parent is linked to which learner.', 'Change the room of a class.', 'Open "Staff members" and correct the details of a teacher.']
   },
   {
     id: 'teacher', name: 'Teacher', place: 'Teacher Hub', color: '#1b4a8a',
     does: 'Gives tasks and tests, enters marks, takes attendance and writes to parents and learners.',
-    tries: ['Make a topic task and enter a mark for each learner.', 'Mark the essay that a learner handed in online.', 'Take the attendance of your class.', 'Answer the message of a parent.']
+    tries: ['Make a topic task and enter a mark for each learner.', 'Mark the essay that a learner handed in online.', 'Take the attendance of your class.', 'Answer the message of a parent.', 'Add a photo under "My profile" and look at your card on the staff page.']
   },
   {
     id: 'learner', name: 'Learner', place: 'Family Hub', color: '#c98a12',
     does: 'Sees the timetable, tasks, notices and approved marks, and hands in work online.',
-    tries: ['Look at your timetable of today.', 'Hand in the essay online.', 'Open your results and read the comment of the teacher.']
+    tries: ['Look at your timetable of today.', 'Hand in the essay online.', 'Open your results and read the comment of the teacher.', 'Press the right mouse button on Tate Pasi, or hold him with your finger, and play tic-tac-toe.']
   },
   {
     id: 'lrc', name: 'LRC member', place: 'Family Hub and LRC page', color: '#8a3ffc',

@@ -44,7 +44,7 @@ def banner():
         b = im.copy(); c = Image.open(f'{ST}/spin/{i * 120 // N:03d}.png').convert('RGBA'); c = c.resize((256, int(c.height * 256 / c.width)), Image.LANCZOS); b.alpha_composite(c, (40, 36)); p = Image.open(f'{ST}/sprites/wave-0-{(i * 84 * 3 // N) % 84:03d}.png').convert('RGBA').resize((330, 424), Image.LANCZOS); b.alpha_composite(p, (1290, 250), (0, 0, 310, 390)); F.append(rounded(b, 26))
     os.makedirs(OUT, exist_ok=True); F[0].save(f'{OUT}/banner.webp', save_all=True, append_images=F[1:], duration=70, loop=0, quality=72, method=4, minimize_size=False); save(F[0], 'banner-still.webp', 90); print('banner', os.path.getsize(f'{OUT}/banner.webp') // 1024, 'KB')
 
-CUT = [('tour', 1.4, 3.2), ('marks', 32, 2.6), ('teacher', 14, 2.2), ('principal', 21, 2.4), ('parent', 37, 2.6), ('learner', 22, 2.2), ('hostel', 21, 2), ('demo', 10, 2.4), ('email', 38, 2.2), ('tour', 55.5, 3)]
+CUT = [('tour', 1.4, 3.2), ('marks', 32, 2.6), ('teacher', 14, 2.2), ('principal', 21, 2.4), ('staff', 29, 2.6), ('parent', 37, 2.6), ('learner', 22, 2.2), ('hostel', 21, 2), ('demo', 10, 2.4), ('tate-pasi', 27.5, 2.6), ('tour', 55.5, 3)]
 def trailer():
     FPS, S = 12, (960, 540); F = []
     for film, a, n in CUT:
@@ -53,8 +53,8 @@ def trailer():
         F += A
     I = [Image.fromarray(f) for f in F]; I[0].save(f'{OUT}/trailer.webp', save_all=True, append_images=I[1:], duration=round(1000 / FPS), loop=0, quality=52, method=4); print('trailer', len(I), os.path.getsize(f'{OUT}/trailer.webp') // 1024, 'KB')
 
-AT = {'tour': 39.5, 'first-sign-in': 41, 'marks': 157, 'teacher': 15.5, 'parent': 29, 'learner': 26, 'principal': 27.5, 'demo': 16, 'hostel': 24.5, 'email': 42.5}
-BOOK = [('teacher', 'Booklet for teachers', 'First sign-in, tasks and marks, attendance, messages, record sheet'), ('parent', 'Booklet for parents', 'Marks, attendance, messages and hostel leave on your phone'), ('learner', 'Booklet for learners and the LRC', 'Timetable, handing in work, marks, the LRC page'), ('principal', 'Booklet for the principal', 'Approving marks, codes for teachers, notices, demo mode'), ('hostel', 'Booklet for the hostel', 'Roll call, leave, rooms and beds'), ('email', 'Booklet for school email', 'Okatana Mail on the web and on a Windows computer'), ('demo', 'Demo mode: who does what', 'The role of every practice user, and what to try')]
+AT = {'tour': 39.5, 'first-sign-in': 41, 'marks': 157, 'teacher': 15.5, 'parent': 29, 'learner': 26, 'principal': 27.5, 'demo': 16, 'hostel': 24.5, 'email': 42.5, 'staff': 44, 'website': 26, 'chat': 14, 'tate-pasi': 36}
+BOOK = [('teacher', 'Booklet for teachers', 'First sign-in, tasks and marks, attendance, messages, record sheet'), ('parent', 'Booklet for parents', 'Marks, attendance, messages and hostel leave on your phone'), ('learner', 'Booklet for learners and the LRC', 'Timetable, handing in work, marks, the LRC page'), ('principal', 'Booklet for the principal', 'Approving marks, staff who leave or join, codes, notices, demo mode'), ('hostel', 'Booklet for the hostel', 'Roll call, leave, rooms and beds'), ('email', 'Booklet for school email', 'Okatana Mail on the web and on a Windows computer'), ('demo', 'Demo mode: who does what', 'The role of every practice user, and what to try')]
 def cards():
     for g in G:
         W, H = 1000, 800; im = ground(W, H, (.2, 1.0)); f = frame(g['id'], AT[g['id']], (1000, 562)); im.paste(f, (0, 0)); ImageDraw.Draw(im).rectangle([0, 562, W, 567], fill=GOLD); m, s = divmod(round(g['seconds']), 60)
@@ -62,7 +62,7 @@ def cards():
         q = qr(f"{SITE}/guide/{g['id']}", 196, False); im.alpha_composite(q, (W - 218, H - 215)); c = chip(WHO[g['role']]); im.alpha_composite(c, (36, 592)); text(im, (36 + c.width + 18, 594), f'{m}:{s:02d} with sound', 28, 550, (205, 220, 242)); text(im, (36, 646), g['title'], 50, 800, width=720, gap=1.06); save(rounded(im, 28), f"films/{g['id']}.webp", 84)
     for i, t, a in BOOK + [('training', 'PowerPoint for a training', 'Slides with speaker notes and moving pictures')]:
         W, H = 1000, 420; im = ground(W, H, (.1, .1)); p = Image.open(f'{ROOT}/public/guide/booklets/{i}.webp').convert('RGB'); h = 340 if i != 'training' else 155; w = p.width * h // p.height; x, y = 40, (H - h) // 2; shadow(im, (x, y), (w, h), 8, 12); im.alpha_composite(rounded(p.resize((w, h), Image.LANCZOS), 6), (x, y)); x += w + 40; w = W - x - 262
-        if i == 'training': u = f'{MEDIA}/okatana-portal-training.pptx'; n = '23 slides'; kb = os.path.getsize(f'{ST}/deck/okatana-portal-training.pptx')
+        if i == 'training': u = f'{MEDIA}/okatana-portal-training.pptx'; n = '25 slides'; kb = os.path.getsize(f'{ST}/deck/okatana-portal-training.pptx')
         else: u = f'{SITE}/guide/booklets/okatana-portal-{i}.pdf'; z = f'{ROOT}/public/guide/booklets/okatana-portal-{i}.pdf'; n = f'PDF, {len(PdfReader(z).pages)} pages'; kb = os.path.getsize(z)
         y = text(im, (x, 62), t, 44, 800, width=w, gap=1.08); y = text(im, (x, y + 14), a, 30, 450, (222, 232, 247), w, 1.22); text(im, (x, H - 78), f'{n}, {kb / 1048576:.1f} MB', 28, 650, GOLD); im.alpha_composite(qr(u, 210, False), (W - 242, (H - 210) // 2)); save(rounded(im, 26), f'booklets/{i}.webp', 88)
     for i, t, c, k in (('open', 'Open the portal', GOLD, NAVY), ('watch', 'Watch the films', SKY, (255, 255, 255)), ('print', 'Print a booklet', BLUE, (255, 255, 255)), ('demo', 'Try the demo', NAVY, (255, 255, 255))):
@@ -87,7 +87,7 @@ def words():
     D = '.github/readme'; book = lambda i: f'{SITE}/guide/booklets/okatana-portal-{i}.pdf'; deck = f'{MEDIA}/okatana-portal-training.pptx'; steps = lambda g: sum(len(c['steps']) for c in g['chapters'])
     def grid(cells): return '<table>\n' + '\n'.join('<tr>\n' + '\n'.join(f'<td width="50%" valign="top">{c}</td>' for c in cells[i:i + 2]) + '\n</tr>' for i in range(0, len(cells), 2)) + '\n</table>'
     def codes_row(L, w): return '<tr>' + ''.join(f'<td align="center" width="{w}%"><a href="{u}"><img src="{D}/qr/{n}.png" width="150" alt="QR code: {t}"></a><br><b>{t}</b></td>' for n, t, u in L) + '</tr>'
-    order = ['tour', 'marks', 'first-sign-in', 'teacher', 'parent', 'learner', 'principal', 'hostel', 'email', 'demo']; F = {g['id']: g for g in G}; R = dict(principal=('principal', 'principal'), admin=('principal', 'principal'), teacher=('teacher', 'teacher'), learner=('learner', 'learner'), lrc=('learner', 'learner'), parent=('parent', 'parent'), hostel=('hostel', 'hostel'))
+    order = ['tour', 'marks', 'first-sign-in', 'teacher', 'parent', 'learner', 'principal', 'staff', 'hostel', 'email', 'website', 'chat', 'tate-pasi', 'demo']; F = {g['id']: g for g in G}; R = dict(principal=('principal', 'principal'), admin=('principal', 'principal'), teacher=('teacher', 'teacher'), learner=('learner', 'learner'), lrc=('learner', 'learner'), parent=('parent', 'parent'), hostel=('hostel', 'hostel'))
     films = grid([f"<a href=\"{SITE}/guide/{i}\"><img src=\"{D}/films/{i}.webp\" width=\"100%\" alt=\"Film: {F[i]['title']}. Press to watch, or scan the QR code.\"></a><br>{F[i]['about']}<br><a href=\"{SITE}/guide/{i}\"><b>Watch it, with all {steps(F[i])} steps in pictures</b></a>" for i in order])
     books = grid([f'<a href="{deck if i == "training" else book(i)}"><img src="{D}/booklets/{i}.webp" width="100%" alt="{t}. Press to open, or scan the QR code."></a>' for i, t, _ in BOOK + [('training', 'PowerPoint for a training', '')]])
     who = '\n'.join(f"| **{p['name']}** | {p['place']} | {p['does']} | [Film]({SITE}/guide/{R[p['id']][0]}) | [Booklet]({book(R[p['id']][1])}) |" for p in J['people'] if p['id'] in R)
@@ -118,7 +118,7 @@ Point the camera of your phone at a code:
 
 <p align="center"><a href="{SITE}/guide/marks"><img src="{D}/way.webp" width="100%" alt="One: the teacher types the mark and a short comment. Two: the principal approves it, or sends it back with a note. Three: the family sees it on the phone. Learners and parents never see a mark that the principal has not approved."></a></p>
 
-## Ten short films
+## {len(order)} short films
 
 Press a picture to watch, or scan its code. All films have a voice and subtitles. The people and the marks in them are invented.
 
@@ -148,6 +148,10 @@ The **demo mode** is a second school with invented people: a principal, ten teac
 4. When the test is over, the principal switches it off. The practice users are gone at once.
 
 <p align="center"><a href="{SITE}/guide/demo"><b>Watch how it works</b></a> or <a href="{book('demo')}"><b>print who does what</b></a></p>
+
+## Before the start
+
+For the meeting with the principal there is a clip, three messages for WhatsApp, and a list of what is needed before the portal opens: [docs/principal](docs/principal/README.md).
 
 ## Questions
 
